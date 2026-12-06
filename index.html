@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Huyết Án Phố Catinat · Blood on Rue Catinat — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;800&family=Dancing+Script:wght@600&display=swap&subset=vietnamese" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=37">
+</head>
+<body>
+  <div id="stage">
+    <img id="bg" alt="">
+    <div id="world"></div>
+    <div id="scene-ui"></div>
+    <img id="cg" alt="" hidden>
+
+    <div id="portrait" hidden></div>
+    <div id="dialog" hidden>
+      <div id="nametag"></div>
+      <div id="text"></div>
+      <div id="next">▼</div>
+    </div>
+
+    <div id="hud">
+      <button id="btn-case" class="paper-btn" hidden data-i18n="caseFile"></button>
+      <div id="lang">
+        <button data-lang="vi">VI</button><button data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div id="toast" hidden></div>
+    <div id="modal" hidden></div>
+    <img id="stamp" alt="" hidden>
+    <div id="fade"></div>
+  </div>
+  <script src="assets/anim.js?v=37"></script>
+  <script src="strings.js?v=37"></script>
+  <script src="game.js?v=37"></script>
+</body>
+</html>

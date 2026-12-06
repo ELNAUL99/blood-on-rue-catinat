@@ -1,0 +1,520 @@
+:root {
+  --ink: #2b1d14;
+  --paper: #f1e6cc;
+  --wood: #3b2418;
+  --teal: #1f4a4f;
+  --red: #8c1c13;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0d0b09;
+  overflow: hidden;
+  font-family: "EB Garamond", Georgia, serif;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* Fixed 1920x1080 stage, scaled to fit the window (see fit() in game.js). */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 0.5));
+  overflow: hidden;
+  background: #000;
+}
+
+#bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#world, #scene-ui { position: absolute; inset: 0; }
+/* Inside the world everything is depth-sorted by where it meets the floor (z-index = floor y),
+   so a character whose feet are behind a piece of furniture is drawn behind it. */
+#world { isolation: isolate; }
+.prop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* The UI layer covers the world; let clicks through except on its own children. */
+#scene-ui { pointer-events: none; }
+#scene-ui > * { pointer-events: auto; }
+#scene-ui.catch-all { pointer-events: auto; }
+
+/* ---------- sprites & hotspots ---------- */
+.sprite {
+  position: absolute;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .35));
+}
+
+.hotspot {
+  position: absolute;
+  z-index: 5000; /* above every depth-sorted sprite and prop */
+  cursor: pointer;
+  border-radius: 14px;
+  outline: 3px dashed transparent;
+  transition: outline-color .15s, background .15s;
+}
+.hotspot:hover { outline-color: rgba(241, 230, 204, .85); background: rgba(241, 230, 204, .12); }
+.hotspot .label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -8px);
+  white-space: nowrap;
+  font: 600 30px "EB Garamond", serif;
+  color: var(--paper);
+  text-shadow: 0 2px 4px #000;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.hotspot:hover .label { opacity: 1; }
+.hotspot.seen::after {
+  content: "✓";
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  font: 700 30px sans-serif;
+  color: var(--paper);
+  text-shadow: 0 1px 3px #000;
+}
+
+.ground { position: absolute; left: 0; right: 0; bottom: 0; cursor: crosshair; }
+
+/* ---------- dialogue ---------- */
+#dialog {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: 28px;
+  height: 300px;
+  border: 46px solid transparent;
+  border-image: url(assets/ui_dialog.png) 80 fill / 46px stretch;
+  padding: 18px 40px 10px;
+  cursor: pointer;
+  z-index: 20;
+}
+#nametag {
+  position: absolute;
+  top: -92px;
+  left: 10px;
+  min-width: 220px;
+  padding: 6px 28px 4px;
+  background: var(--paper);
+  border: 5px solid var(--wood);
+  box-shadow: inset 0 0 18px rgba(120, 80, 30, .35), 0 4px 8px rgba(0, 0, 0, .4);
+  font: 600 36px "Playfair Display", serif;
+  color: var(--wood);
+  text-align: center; /* short names sit in the middle of the tag, not against its left edge */
+}
+#nametag:empty { display: none; }
+#text {
+  font-size: 42px;
+  line-height: 1.32;
+  white-space: pre-wrap;
+}
+#text.narr { font-style: italic; color: #5a4632; }
+#next {
+  position: absolute;
+  right: 6px;
+  bottom: -10px;
+  font-size: 30px;
+  color: var(--wood);
+  animation: bob 1s ease-in-out infinite;
+}
+#next.hide { visibility: hidden; }
+
+#portrait {
+  position: absolute;
+  left: 110px;
+  bottom: 300px;
+  width: 300px;
+  height: 400px;
+  border: 10px solid var(--wood);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .55);
+  background: var(--paper) center / cover no-repeat;
+  z-index: 19;
+}
+/* Street scene: Đông walks along the bottom, so dialogue + portrait sit at the top. */
+#stage.dialog-top #dialog { top: 150px; bottom: auto; left: 440px; }
+#stage.dialog-top #portrait { top: 60px; bottom: auto; left: 70px; }
+/* the "new evidence" notice would sit on the top dialogue box: show it at the bottom instead */
+#stage.dialog-top #toast { top: auto; bottom: 40px; }
+/* During a cutscene: low and to the right (faces are up top, Cu Bi is bottom-left), no portrait. */
+#stage.dialog-cg #dialog { top: auto; bottom: 28px; left: 560px; height: 260px; }
+#stage.dialog-cg #portrait { display: none; }
+
+#portrait.pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: repeating-linear-gradient(135deg, #e5d6b4 0 18px, #ded0ac 18px 36px);
+  font: italic 30px "EB Garamond", serif;
+  color: #6b5640;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  z-index: 40;
+}
+#lang {
+  display: flex;
+  border: 4px solid var(--wood);
+  background: var(--paper);
+}
+#lang button {
+  font: 600 30px "Playfair Display", serif;
+  border: 0;
+  padding: 6px 20px;
+  background: transparent;
+  color: var(--wood);
+  cursor: pointer;
+}
+#lang button.on { background: var(--wood); color: var(--paper); }
+
+.paper-btn {
+  font: 600 34px "Playfair Display", serif;
+  color: var(--wood);
+  padding: 8px 40px;
+  border: 26px solid transparent;
+  border-image: url(assets/ui_btn_normal.png) 60 fill / 26px stretch;
+  background: none;
+  cursor: pointer;
+  min-width: 260px;
+  white-space: nowrap;
+}
+.paper-btn:hover { border-image-source: url(assets/ui_btn_hover.png); }
+.paper-btn:active { border-image-source: url(assets/ui_btn_pressed.png); }
+
+#toast {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 18px 40px;
+  background: var(--paper);
+  border: 6px solid var(--wood);
+  font: 600 34px "EB Garamond", serif;
+  z-index: 45;
+  animation: drop .3s ease-out;
+}
+
+/* ---------- title & cards ---------- */
+.title-logo {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--paper);
+  text-shadow: 0 4px 14px rgba(0, 0, 0, .9);
+}
+.title-logo .series {
+  margin-bottom: 10px;
+  font: italic 600 44px "EB Garamond", serif;
+  letter-spacing: 6px;
+}
+.title-logo h1 {
+  margin: 0;
+  font: 800 78px/1.05 "Playfair Display", serif;
+  letter-spacing: 4px;
+}
+.title-logo h1::after {
+  content: "";
+  display: block;
+  width: 460px;
+  height: 10px;
+  margin: 16px auto 0;
+  background: var(--red);
+  border-radius: 50%;
+  transform: rotate(-1.5deg);
+}
+.title-logo p { margin: 14px 0 0; font: italic 46px "EB Garamond", serif; }
+.title-menu {
+  position: absolute;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.demo-note {
+  position: absolute;
+  left: 30px;
+  bottom: 22px;
+  font: italic 26px "EB Garamond", serif;
+  color: rgba(241, 230, 204, .75);
+}
+
+.card-text {
+  position: absolute;
+  top: 270px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--wood);
+}
+.card-text .kicker { font: 600 44px "EB Garamond", serif; letter-spacing: 8px; text-transform: uppercase; }
+.card-text h2 { margin: 18px 0 0; font: 800 96px "Playfair Display", serif; }
+.card-text .hint { margin-top: 60px; font: italic 32px "EB Garamond", serif; opacity: .7; }
+
+/* ---------- testimony ---------- */
+.testimony-head {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 46px;
+  background: var(--teal);
+  color: var(--paper);
+  font: 600 44px "Playfair Display", serif;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+}
+.tm-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 340px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 24px;
+  z-index: 25;
+}
+.tm-arrow { min-width: 120px; }
+.tm-count {
+  position: absolute;
+  right: 200px;
+  bottom: 345px;
+  font: 600 34px "Playfair Display", serif;
+  color: var(--paper);
+  text-shadow: 0 2px 6px #000;
+  z-index: 25;
+}
+
+#gauge {
+  position: absolute;
+  right: 40px;
+  top: 120px;
+  width: 104px;
+  height: 405px;
+  z-index: 30;
+}
+#gauge img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gauge .full { transition: clip-path .5s ease; }
+#gauge .label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 6px;
+  white-space: nowrap;
+  font: 600 26px "EB Garamond", serif;
+  color: var(--paper);
+  text-shadow: 0 2px 4px #000;
+}
+
+/* ---------- case file modal ---------- */
+#modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 8, 6, .72);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.casefile {
+  width: 1500px;
+  height: 840px;
+  padding: 60px 80px;
+  background: url(assets/ui_board.jpg) center / 100% 100%;
+  position: relative;
+}
+.casefile h3 {
+  margin: 0 0 30px;
+  display: inline-block;
+  padding: 6px 30px;
+  background: var(--paper);
+  border: 5px solid var(--wood);
+  font: 800 46px "Playfair Display", serif;
+  color: var(--wood);
+}
+.casefile .hint { margin-left: 24px; font: italic 32px "EB Garamond", serif; color: var(--paper); text-shadow: 0 2px 4px #000; }
+.ev-grid { display: flex; gap: 46px; flex-wrap: wrap; }
+.ev-grid { gap: 18px; }
+.ev {
+  width: 172px;
+  height: 196px;
+  background: url(assets/ui_evidence_frame.png) center / 100% 100%;
+  padding: 34px 18px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .12s;
+}
+.ev:hover { transform: translateY(-6px) rotate(-1deg); }
+.ev.sel { transform: scale(1.06); filter: drop-shadow(0 0 14px #f6d27a); }
+.ev-thumb { width: 104px; height: 104px; object-fit: cover; display: block; margin: 0 auto 4px; border: 2px solid rgba(59, 36, 24, .4); }
+.ev .name { font: 600 19px/1.05 "EB Garamond", serif; }
+.ev-detail { display: flex; gap: 26px; align-items: stretch; margin-top: 22px; }
+.ev-desc {
+  flex: 1;
+  min-height: 150px;
+  padding: 16px 26px;
+  background: rgba(241, 230, 204, .94);
+  border: 5px solid var(--wood);
+  font-size: 30px;
+  line-height: 1.28;
+}
+.ev-desc b { font: 700 32px "Playfair Display", serif; }
+.ev-desc p { margin: 8px 0 0; }
+
+/* evidence picture, with the father's handwriting laid over the blank card */
+.ev-art { position: relative; flex: none; }
+.ev-art img { display: block; width: 100%; height: 100%; object-fit: cover; border: 4px solid var(--wood); }
+.ev-art.big { width: 250px; height: 250px; }
+.ev-art.huge { width: 720px; height: 720px; }
+.note-hand {
+  /* sits inside the blank sheet of ev_note.jpg (sheet: x 18-82%, y 5-94% of the picture) */
+  position: absolute;
+  left: 24%;
+  top: 16%;
+  width: 52%;
+  font: 600 13px/1.5 "Dancing Script", cursive;
+  color: #3a2414;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.ev-art.huge .note-hand { font-size: 38px; }
+.ev-art.zoomable { cursor: zoom-in; }
+.ev-art.zoomable::after {
+  content: "🔍";
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-size: 30px;
+  filter: drop-shadow(0 1px 2px #000);
+  pointer-events: none;
+}
+.ev-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(10, 8, 6, .82);
+  cursor: zoom-out;
+}
+.ev-zoom .hint { font: italic 30px "EB Garamond", serif; color: var(--paper); }
+.note-view { display: flex; flex-direction: column; align-items: center; gap: 22px; cursor: pointer; }
+.note-view .hint { font: italic 30px "EB Garamond", serif; color: var(--paper); }
+
+/* scene choice button (go upstairs / question again) */
+.scene-btn { position: absolute; top: 470px; right: 40px; z-index: 25; }
+
+/* NPCs */
+.actor.enter { animation: enter .5s ease-out; }
+@keyframes enter { from { opacity: 0; translate: -40px 0; } }
+
+/* cigarette smoke drifting from the office ashtray */
+.smoke {
+  position: absolute;
+  width: 100px; /* a cigarette's thin curl, not a chimney */
+  opacity: .85;
+  pointer-events: none;
+  /* pale smoke on a cream wall: darken it so the wisps read */
+  filter: brightness(.35) contrast(1.6);
+  mix-blend-mode: multiply;
+  transform-origin: 50% 100%;
+  animation: smoke 6s ease-in-out infinite;
+}
+@keyframes smoke {
+  0% { transform: translateY(20px) scaleY(.9) skewX(4deg); opacity: 0; }
+  20% { opacity: .85; }
+  50% { transform: translateY(-10px) scaleY(1.05) skewX(-6deg); }
+  100% { transform: translateY(-40px) scaleY(1.1) skewX(5deg); opacity: 0; }
+}
+
+/* cutscene image over the scene; the dialogue box stays on top */
+#cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 15; animation: cg .8s ease-out; }
+@keyframes cg { from { opacity: 0; transform: scale(1.04); } }
+.tm-count.done { color: #f6d27a; }
+.casefile .actions { position: absolute; right: 80px; bottom: 50px; display: flex; gap: 20px; }
+
+/* ---------- stamp & fade ---------- */
+#stamp {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 760px;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  pointer-events: none;
+}
+#stamp.go { animation: stamp 1.3s ease-out forwards; }
+
+#fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s;
+  z-index: 100;
+}
+#fade.on { opacity: 1; }
+
+.shake { animation: shake .4s; }
+
+@keyframes stamp {
+  0% { transform: translate(-50%, -50%) scale(2.4) rotate(-18deg); opacity: 0; }
+  22% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); opacity: 1; }
+  75% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.05) rotate(-8deg); opacity: 0; }
+}
+@keyframes bob { 50% { transform: translateY(6px); } }
+@keyframes drop { from { transform: translate(-50%, -30px); opacity: 0; } }
+@keyframes shake {
+  20% { transform: translate(-50%, -50%) scale(var(--s)) translateX(-18px); }
+  40% { transform: translate(-50%, -50%) scale(var(--s)) translateX(16px); }
+  60% { transform: translate(-50%, -50%) scale(var(--s)) translateX(-10px); }
+  80% { transform: translate(-50%, -50%) scale(var(--s)) translateX(6px); }
+}
+
+/* the plantation name stamped round the ring on the rubber ball */
+.stamp-letters { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
+.stamp-letters text { fill: #24474b; opacity: .82; font-family: "Playfair Display", serif; font-weight: 600; letter-spacing: .3px; }
+
+/* end card: Đông's bust portrait, framed, beside the "to be continued" text */
+.end-bust {
+  position: absolute;
+  left: 150px;
+  top: 250px;
+  width: 300px;
+  height: 410px;
+  border: 10px solid var(--wood);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+  background: var(--paper) center top / cover no-repeat;
+  transform: rotate(-2deg);
+}
