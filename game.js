@@ -1,11 +1,11 @@
-// Đông Tóc Đỏ — web demo: the whole Prologue, "Madame Duval's Cat". Plain JS, no build step.
+// Đông Tóc Đỏ — web demo: the Prologue, "Madame Duval's Cat" (Chapter 1 is in chapter1.js). Plain JS, no build step.
 // ASSET_VERSION (assets/anim.js) busts the browser cache whenever prepare_assets.py re-exports art.
 const A = (f) => `assets/${f}` + (typeof ASSET_VERSION === "number" ? `?v=${ASSET_VERSION}` : "");
 const $ = (s) => document.querySelector(s);
 
-// Backgrounds are cropped by BG_CROP on every side in tools/prepare_assets.py (the paper margin).
-// Hotspot coordinates are measured on the uncropped art; artX/artY map them onto the stage.
-const BG_CROP = 0.045;
+// The v3 Prologue art is full-bleed (tools/export_prologue.py only resizes it to 1920x1080), so
+// BG_CROP is 0 and art coordinates are stage pixels. (The old paper-margin art was cropped by 0.045.)
+const BG_CROP = 0;
 const BG_K = 1 / (1 - 2 * BG_CROP);
 const artX = (v) => (v - BG_CROP * 1920) * BG_K;
 const artY = (v) => (v - BG_CROP * 1080) * BG_K;
@@ -22,7 +22,11 @@ const state = {
   evidence: [],
   flags: {},
   pressure: 0,
-  inDialog: false,
+  // While a conversation is on screen the stage carries .talking: hotspots and the pavement stop
+  // reacting (no hover outline, no label, no click) so nothing looks clickable under the dialogue.
+  _inDialog: false,
+  get inDialog() { return this._inDialog; },
+  set inDialog(v) { this._inDialog = v; document.getElementById("stage")?.classList.toggle("talking", v); },
   rerender: null, // current scene's language refresh
   lineHook: null, // current scene's reaction to dialogue lines (enter/exit/cg)
 };
@@ -62,7 +66,7 @@ async function fadeTo(fn) {
 function clearScene() {
   $("#world").innerHTML = "";
   $("#scene-ui").innerHTML = "";
-  $("#stage").classList.remove("dialog-top", "dialog-cg");
+  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "busy");
   $("#cg").hidden = true;
   $("#bg").style.filter = "";
   state.rerender = null;
@@ -91,6 +95,12 @@ function giveEvidence(id) {
   state.evidence.push(id);
   toast(t(UI.newEvidence) + t(EVIDENCE[id].name));
 }
+// Evidence that leaves the bag (P7: the ball handed to Lemaire).
+function takeEvidence(id) {
+  if (!state.evidence.includes(id)) return;
+  state.evidence = state.evidence.filter((e) => e !== id);
+  toast(t(UI.lostEvidence) + t(EVIDENCE[id].name));
+}
 const has = (...ids) => ids.every((id) => state.evidence.includes(id));
 
 /* ---------------- dialogue ---------------- */
@@ -107,7 +117,13 @@ function portraitFor(line) {
     case "lemaire": return `lemaire_${face || "charm"}.png`;
     case "duval": return "portrait_duval.jpg";
     case "sang": return "portrait_sang.jpg";
-    default: return null;
+    default: {
+      // Chapter 1 cast: one bust per rig head (portrait_<cid>[_<head layer>].jpg, tools/make_portraits.py)
+      const map = typeof RIG_FACES === "object" && RIG_FACES[line.who];
+      if (!map) return null;
+      const layer = face && face in map ? map[face] : "";
+      return `portrait_${line.who}${layer ? "_" + layer : ""}.jpg`;
+    }
   }
 }
 
@@ -119,7 +135,7 @@ function showLine(line, instant) {
   box.hidden = false;
   const isNarr = line.who === "narr" || line.who === "sfx";
   $("#nametag").textContent = isNarr ? "" : t(NAMES[line.who]);
-  txt.className = isNarr ? "narr" : "";
+  txt.className = isNarr || line.who === "future" ? "narr" : ""; // Đông looking back years later: told, not spoken
 
   const pic = portraitFor(line);
   port.hidden = !pic;
@@ -127,6 +143,7 @@ function showLine(line, instant) {
 
   const full = t(line);
   clearInterval(typing);
+  if (typeof rigSpeak === "function") rigSpeak(line.who, line.face, !instant);
   if (instant) {
     txt.textContent = full;
     $("#next").classList.remove("hide");
@@ -142,15 +159,19 @@ function showLine(line, instant) {
     if (i >= full.length) {
       clearInterval(typing);
       typing = null;
+      if (typeof rigSpeak === "function") rigSpeak(line.who, undefined, false);
       $("#next").classList.remove("hide");
     }
   }, 24);
 }
 
+// A line may carry `hold` (ms of silence before its text appears) or be a bare `pause` (a picture
+// shown with no dialogue for that long, then the next line follows by itself).
 function say(lines) {
   return new Promise((resolve) => {
     state.inDialog = true;
     let i = 0;
+    let held = false;
     const step = () => {
       if (i >= lines.length) {
         $("#dialog").hidden = true;
@@ -163,10 +184,20 @@ function say(lines) {
       }
       const line = lines[i++];
       if (state.lineHook) state.lineHook(line);
-      showLine(line);
-      if (line.give) giveEvidence(line.give);
+      const show = () => {
+        held = false;
+        showLine(line);
+        if (line.give) giveEvidence(line.give);
+        if (line.take) takeEvidence(line.take);
+      };
+      if (line.pause || line.hold) {
+        held = true;
+        $("#dialog").hidden = true;
+        $("#portrait").hidden = true;
+        setTimeout(line.pause ? () => { held = false; step(); } : show, line.pause || line.hold);
+      } else show();
     };
-    advance = () => (typing ? showLine(dialogLine, true) : step());
+    advance = () => (held ? null : typing ? showLine(dialogLine, true) : step());
     step();
   });
 }
@@ -219,13 +250,33 @@ function stampLettering({ x, y, r }) {
   return svg;
 }
 
+// Short lettering laid on the art at a spot given in fractions of its width ({ x, y, size, w, rot }).
+function artLettering(spot, text, cls) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.classList.add("stamp-letters", cls);
+  const tx = document.createElementNS(NS, "text");
+  const cx = spot.x * 100, cy = spot.y * 100;
+  Object.entries({ x: cx, y: cy, "text-anchor": "middle", "dominant-baseline": "central", "font-size": spot.size }).forEach(([k, v]) => tx.setAttribute(k, v));
+  if (spot.w) { tx.setAttribute("textLength", spot.w); tx.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+  if (spot.rot) tx.setAttribute("transform", `rotate(${spot.rot} ${cx} ${cy})`);
+  tx.textContent = text;
+  svg.appendChild(tx);
+  return svg;
+}
+
 function evidenceArt(id, parent, big) {
   const wrap = el("div", "ev-art" + (big ? " big" : ""), parent);
   const img = el("img", "", wrap);
   img.src = A(EVIDENCE[id].img);
   img.alt = "";
   if (id === "note") el("div", "note-hand", wrap, "").textContent = t(UI.fatherNote);
-  if (id === "ball" && typeof BALL_STAMP === "object" && BALL_STAMP) wrap.appendChild(stampLettering(BALL_STAMP));
+  if (id === "ball" && typeof BALL_STAMP === "object" && BALL_STAMP) {
+    wrap.appendChild(stampLettering(BALL_STAMP)).classList.add("ball");
+    if (typeof BALL_NUMBERS === "object") wrap.appendChild(artLettering(BALL_NUMBERS, t(UI.ballNumbers), "ball"));
+  }
+  if (id === "photo" && typeof PHOTO_BELL === "object") wrap.appendChild(artLettering(PHOTO_BELL, t(UI.bellLetter), "bell"));
   return wrap;
 }
 
@@ -251,15 +302,18 @@ function openCaseFile(pickMode) {
     const h = el("h3", "", head);
     const hint = el("span", "hint", head);
     const grid = el("div", "ev-grid", box);
-    const detail = el("div", "ev-detail", box);
-    const actions = el("div", "actions", box);
+    // description and buttons share one row, so a long description never runs under the buttons
+    const row = el("div", "ev-row", box);
+    const detail = el("div", "ev-detail", row);
+    const actions = el("div", "actions", row);
     const presentBtn = pickMode ? el("button", "paper-btn", actions) : null;
     const closeBtn = el("button", "paper-btn", actions);
     let selected = null;
 
+    // pickMode: true (present evidence) or a UI string to ask instead (the evening deduction)
     const render = () => {
       h.textContent = t(UI.caseFile);
-      hint.textContent = pickMode ? t(UI.pickEvidence) : "";
+      hint.textContent = pickMode ? t(pickMode === true ? UI.pickEvidence : pickMode) : "";
       closeBtn.textContent = t(UI.close);
       if (presentBtn) presentBtn.textContent = t(UI.present);
       grid.innerHTML = "";
@@ -317,10 +371,17 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
   refresh();
   hs.onclick = async (e) => {
     e.stopPropagation();
-    if (state.inDialog || !$("#modal").hidden || walker?.locked) return;
-    if (walker && walkTo != null) await walker.goTo(walkTo);
-    hs.classList.add("seen");
-    await onUse();
+    if (state.inDialog || !$("#modal").hidden || walker?.locked || $("#stage").classList.contains("busy")) return;
+    // Busy from the click until the action ends (walking over, gaps between lines) so a second
+    // spot can't be clicked in between.
+    $("#stage").classList.add("busy");
+    try {
+      if (walker && walkTo != null) await walker.goTo(walkTo);
+      hs.classList.add("seen");
+      await onUse();
+    } finally {
+      $("#stage").classList.remove("busy");
+    }
   };
   hs.refresh = refresh;
   return hs;
@@ -338,7 +399,16 @@ function addProp(file, floorY) {
 }
 
 // A standing character drawn at `scale` of the common sprite scale, feet at baseY.
+// Characters with a cut-out rig (rig.js) replace their old flat sprite here, at the same height.
+const RIG_OF = { "npc_duval.png": ["duval", 720], "npc_cubi.png": ["cubi", 560], "npc_sang.png": ["sang", 730], "npc_lemaire.png": ["lemaire", 760], "dong_idle.png": ["dong", 760] };
 function addActor({ img, x, baseY, scale, flip = false, hidden = false }) {
+  if (RIG_OF[img] && typeof addRigActor === "function") {
+    const [cid, h] = RIG_OF[img];
+    // The old flat NPC sprites faced right; every rig drawing faces left. Keep who-faces-whom.
+    const r = addRigActor({ cid, x, baseY, height: h * scale, flip: cid === "dong" ? flip : !flip, hidden });
+    r.classList.add("sprite");
+    return r;
+  }
   const a = el("img", "sprite actor", $("#world"));
   a.src = A(img);
   a.still = img;
@@ -365,7 +435,7 @@ function addActor({ img, x, baseY, scale, flip = false, hidden = false }) {
 // then stop on their standing sprite.
 const showActor = (a) => {
   a.hidden = false;
-  if (!ANIMS[a.walkPrefix] || !a.box) {
+  if (a.rig || !ANIMS[a.walkPrefix] || !a.box) {
     a.classList.remove("enter");
     void a.offsetWidth;
     a.classList.add("enter");
@@ -401,7 +471,7 @@ const OFFICE_DOOR = {
   threshold: (x) => 1000 - ((x - 83) * 50) / 141, // where the hallway floor meets the room's (stage y)
 };
 function enterThroughDoor(a) {
-  if (!ANIMS[a.walkPrefix] || !a.box) return showActor(a);
+  if (a.rig || !ANIMS[a.walkPrefix] || !a.box) return showActor(a);
   const open = addProp("fg_office_door_open.png", 2);
   const frame = addProp("fg_office_door_frame.png", 1000);
   const filter = $("#bg").style.filter; // the evening tint must cover the door too
@@ -444,7 +514,8 @@ function talkSpot(actor, onUse, walkTo) {
   const b = actor.box || { x: 0, y: 0, w: 0, h: 0 };
   return addHotspot({ x: b.x - 10, y: b.y, w: b.w + 20, h: b.h, onUse, walkTo, label: UI.talk, stage: true });
 }
-const whenPlaced = (a) => (a.box ? Promise.resolve() : new Promise((r) => a.addEventListener("load", () => r(), { once: true })));
+// Rigged actors are placed once their rig.json has loaded; flat sprites once their image has.
+const whenPlaced = (a) => (a.box ? Promise.resolve() : a.rig ? a.rig.ready : new Promise((r) => a.addEventListener("load", () => r(), { once: true })));
 
 function makeWalker({ x, baseY, height, minX, maxX }) {
   const img = el("img", "sprite", $("#world"));
@@ -501,7 +572,7 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
     }
     if (v) {
       W.dir = v;
-      W.x = Math.max(minX, Math.min(maxX, W.x + v * (W.running ? 820 : 420) * dt));
+      W.x = Math.max(minX, Math.min(maxX, W.x + v * (W.running ? 820 : 420) * (height / 340) * dt));
       W.bobT += dt;
       const moving = W.running ? "run" : "walk";
       if (W.pose !== moving) W.pose = moving;
@@ -538,24 +609,33 @@ function sceneButton(label, onClick) {
   return b;
 }
 
-// Office: Đông and a curl of smoke from the ashtray.
-const OFFICE_DESK_FLOOR = 1060; // where the desk's front legs meet the floor
+// Office (v3 art, bible bg.office): door on the left, coat stand with the hat, corkboard, filing cabinet,
+// desk with phone and lamp, window on the right. The desk and the client chair are cut-out layers
+// (assets/v3/layers) standing on the floor at the y below; anyone with feet higher up is behind them.
+const OFFICE_DESK_FLOOR = 993; // where the desk's front legs meet the floor
+const OFFICE_CHAIR_FLOOR = 1050; // the client chair's front legs
+// Sizes: the coat stand (≈1.9 m) is 536 px tall at y 864 and the door (≈2.1 m) 936 px at y 1029, so
+// a 1.78 m man is ≈495 px behind the desk and ≈780 px by the door; Madame Duval, shorter, ≈720.
+const OFFICE_VISITOR = { x: 690, baseY: 1045 };
 
-function officeSet() {
-  $("#bg").src = A("bg_office.jpg");
-  $("#stage").classList.add("dialog-top");
+function officeSet(evening) {
+  $("#bg").src = A(evening ? "bg_office_evening.jpg" : "bg_office.jpg");
+  // Dialogue at the bottom: life-size visitors by the door have their heads where a top box would be.
   const smoke = el("img", "smoke", $("#world"));
   smoke.src = A("fx_smoke.png");
-  addProp("fg_office_desk.png", OFFICE_DESK_FLOOR);
+  const desk = addProp("fg_office_desk.png", OFFICE_DESK_FLOOR);
+  const chair = addProp("fg_office_chair.png", OFFICE_CHAIR_FLOOR);
+  // the cut-outs come from the morning picture: dim them to the evening light
+  if (evening) desk.style.filter = chair.style.filter = "brightness(.8) sepia(.25) saturate(.9)";
   // The smoke rises from the ashtray on the desk, so it sits just in front of the desk.
-  Object.assign(smoke.style, { left: artX(1088) - 50 + "px", top: artY(724) - 235 + "px", zIndex: OFFICE_DESK_FLOOR + 1 });
-  // Đông stands behind his desk, between the stack of papers and his chair; the desk hides his legs.
-  // Height from the flat's depth rule: a little further back than the visitors at y 1045.
+  Object.assign(smoke.style, { left: 1021 - 50 + "px", top: 693 - 235 + "px", zIndex: OFFICE_DESK_FLOOR + 1 });
+  // Đông stands behind his desk, between the ashtray and the telephone; the desk hides his legs.
   const dong = el("img", "sprite", $("#world"));
   dong.src = A("dong_idle.png");
-  const h = 490, feet = 965;
-  dong.onload = () => (dong.style.left = 1300 - (dong.naturalWidth * h) / dong.naturalHeight / 2 + "px");
+  const h = 495, feet = 875;
+  dong.onload = () => (dong.style.left = 1150 - (dong.naturalWidth * h) / dong.naturalHeight / 2 + "px");
   Object.assign(dong.style, { height: h + "px", top: feet - h + "px", zIndex: feet });
+  if (evening) dong.style.filter = "brightness(.85) sepia(.15)";
   return dong;
 }
 
@@ -570,18 +650,72 @@ function titleScreen() {
   const series = el("div", "series", logo);
   const h1 = el("h1", "", logo);
   const sub = el("p", "", logo);
+  const tag = el("div", "tagline", logo);
   const menu = el("div", "title-menu");
   const start = el("button", "paper-btn", menu);
+  const ch1 = typeof ch1Card === "function" ? el("button", "paper-btn", menu) : null;
   const note = el("div", "demo-note");
   state.rerender = () => {
     series.textContent = t(UI.series);
     h1.textContent = t(UI.title);
     sub.textContent = t(UI.subtitle);
+    tag.textContent = t(UI.tagline);
     start.textContent = t(UI.start);
+    if (ch1) ch1.textContent = t(UI.playCh1);
     note.textContent = t(UI.demoNote);
   };
   state.rerender();
-  start.onclick = () => fadeTo(chapterCard);
+  start.onclick = () => fadeTo(coldOpen);
+  if (ch1) ch1.onclick = () => fadeTo(ch1Card);
+}
+
+// Rain, a white flash and a fade to black, laid over a cutscene picture shown as the background.
+function nightFx() {
+  const rain = el("div", "rain", $("#world"));
+  const black = el("div", "blackout", $("#world"));
+  const flash = el("div", "flash", $("#world"));
+  return {
+    rain,
+    black,
+    // a line's bg / fx (see SCRIPT.coldOpen)
+    hook(line) {
+      if (line.bg) {
+        const bg = $("#bg");
+        bg.src = A(line.bg);
+        bg.style.animation = "none";
+        void bg.offsetWidth;
+        bg.style.animation = "cg .8s ease-out";
+        black.classList.remove("on");
+        // "side": a narrow box on the right, clear of what the picture is about (the cat)
+        $("#stage").classList.toggle("dialog-side", line.box === "side");
+      }
+      if (line.fx === "crash") {
+        flash.classList.remove("go");
+        void flash.offsetWidth;
+        flash.classList.add("go");
+        const stage = $("#stage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+      }
+      if (line.fx === "black") black.classList.add("on");
+    },
+  };
+}
+
+// Cold open: 3 a.m. the night before, seen from Madame Duval's balcony. Nobody is named; the player
+// meets every piece of it again in daylight (the boarded window, the ball, the bell, the cat's blue eyes).
+async function coldOpen() {
+  $("#btn-case").hidden = true;
+  $("#bg").src = A("cg_night_street.jpg");
+  $("#stage").classList.add("dialog-cg");
+  for (const l of SCRIPT.coldOpen) if (l.bg) new Image().src = A(l.bg); // no blank frame on a cut
+  const fx = nightFx();
+  state.lineHook = (line) => fx.hook(line);
+  await wait(900);
+  await say(SCRIPT.coldOpen);
+  await wait(700);
+  fadeTo(chapterCard);
 }
 
 function chapterCard() {
@@ -611,16 +745,16 @@ function chapterCard() {
 async function office() {
   officeSet();
   $("#btn-case").hidden = false;
-  const duval = addActor({ img: "npc_duval.png", x: 640, baseY: 1045, scale: 560 / SPRITE_FULL, hidden: true });
+  const duval = addActor({ img: "npc_duval.png", ...OFFICE_VISITOR, scale: 1, hidden: true });
   state.lineHook = (line) => line.enter && line.who === "duval" && enterThroughDoor(duval);
 
   const examined = new Set(); // distinct objects looked at
   let knocked = false;
   const spots = [
-    { key: "board", x: 570, y: 390, w: 360, h: 255 },
-    { key: "phone", x: 975, y: 620, w: 95, h: 120 },
-    { key: "window", x: 1560, y: 90, w: 280, h: 560 },
-    { key: "hat", x: 390, y: 420, w: 150, h: 200 },
+    { key: "board", x: 590, y: 283, w: 440, h: 303 },
+    { key: "phone", x: 1215, y: 560, w: 95, h: 135 },
+    { key: "window", x: 1370, y: 60, w: 450, h: 650 },
+    { key: "hat", x: 380, y: 320, w: 175, h: 230 },
   ];
   const hs = spots.map((s) =>
     addHotspot({
@@ -628,7 +762,8 @@ async function office() {
       onUse: async () => {
         await say(SCRIPT.officeSpots[s.key]);
         examined.add(s.key);
-        if (examined.size === spots.length && !knocked) { // she knocks once the player has looked at everything
+        // She knocks after the window (the boarded pane down the block) or any two things.
+        if ((s.key === "window" || examined.size >= 2) && !knocked) {
           knocked = true;
           await say(SCRIPT.knock);
           fadeTo(street);
@@ -645,10 +780,14 @@ async function street() {
   $("#bg").src = A("bg_street.jpg");
   // Đông walks along the bottom of the screen here, so the dialogue box goes to the top.
   $("#stage").classList.add("dialog-top");
-  const k = 340 / SPRITE_FULL; // street sprite scale (Đông is 340 px tall here)
-  const cubi = addActor({ img: "npc_cubi.png", x: 500, baseY: 990, scale: k });
-  const sang = addActor({ img: "npc_sang.png", x: 1720, baseY: 990, scale: k, flip: true });
-  const W = makeWalker({ x: 260, baseY: 990, height: 340, minX: 120, maxX: 1800 });
+  // Life-size on the near pavement (baseY 1040): the bicycle's 0.7 m wheels are ~100 px and the gas lamp
+  // ~520 px, about 150 px a metre, so Đông is 270 px tall here. No. 14 (with the drainpipe) is across the street.
+  const STREET_Y = 1040, DONG_H = 270;
+  const k = DONG_H / SPRITE_FULL;
+  // Cu Bi in the café corner on the left; Sang at the right end of the short street.
+  const cubi = addActor({ img: "npc_cubi.png", x: 250, baseY: STREET_Y, scale: k });
+  const sang = addActor({ img: "npc_sang.png", x: 1740, baseY: STREET_Y, scale: k, flip: true });
+  const W = makeWalker({ x: 480, baseY: STREET_Y, height: DONG_H, minX: 120, maxX: 1820 });
   const ground = el("div", "ground", $("#world"));
   ground.style.height = "200px";
   ground.onclick = (e) => {
@@ -658,17 +797,16 @@ async function street() {
   };
 
   let upBtn = null;
-  // The player sees and hears everything on the street, red herrings included, before Đông
-  // suggests going up. Remembered in state.flags so a reload of the scene keeps it.
+  // Đông suggests going up once he has the fur, both of Cu Bi's statements and Sang's.
+  // The glass in the gutter is optional; the other spots are atmosphere.
   const seen = (state.flags.streetSeen ||= new Set());
-  const STREET_SPOTS = 7; // 5 things to examine + Cu Bi + Sang
-  const ready = () => seen.size >= STREET_SPOTS && has("fur", "cubi");
+  const ready = () => has("fur", "cubi", "night", "sang");
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
     upBtn.parentElement.hidden = true;
     W.locked = true; // no clicks or keys can redirect him now, or the scene would never change
     W.running = true;
-    await W.goTo(1800);
+    await W.goTo(1820);
     fadeTo(flat);
   };
   const checkReady = async () => {
@@ -684,11 +822,11 @@ async function street() {
     await checkReady();
   };
   const spots = [
-    addHotspot({ x: 900, y: 90, w: 130, h: 780, walkTo: 1040, onUse: examine("pipe", "magnify") }),
-    addHotspot({ x: 600, y: 690, w: 300, h: 200, walkTo: 750, onUse: examine("cafe") }),
-    addHotspot({ x: 1370, y: 690, w: 170, h: 220, walkTo: 1300, onUse: examine("rickshaw") }),
-    addHotspot({ x: 1180, y: 740, w: 160, h: 160, walkTo: 1150, onUse: examine("bicycle") }),
-    addHotspot({ x: 80, y: 820, w: 420, h: 110, walkTo: 330, onUse: examine("pigeons", "crouch") }),
+    addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: examine("pipe", "magnify") }), // No. 14's drainpipe
+    addHotspot({ x: 40, y: 400, w: 300, h: 420, walkTo: 330, onUse: examine("cafe") }), // awning, stacked chairs, rolled mat
+    addHotspot({ x: 355, y: 780, w: 230, h: 165, walkTo: 560, onUse: examine("rickshaw") }),
+    addHotspot({ x: 590, y: 855, w: 230, h: 160, walkTo: 700, onUse: examine("bicycle") }),
+    addHotspot({ x: 870, y: 835, w: 290, h: 95, walkTo: 1010, onUse: examine("pigeons", "crouch") }), // pigeons at the gutter
   ];
   await Promise.all([whenPlaced(cubi), whenPlaced(sang)]);
   spots.push(
@@ -697,12 +835,12 @@ async function street() {
       seen.add("cubi");
       await say(has("cubi") ? SCRIPT.cubiAgain : SCRIPT.cubiFirst);
       await checkReady();
-    }, 640),
+    }, 380),
     talkSpot(sang, async () => {
       seen.add("sang");
       await say(has("sang") ? SCRIPT.sangAgain : SCRIPT.sangFirst);
       await checkReady();
-    }, 1560)
+    }, 1620)
   );
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
@@ -716,32 +854,32 @@ async function street() {
 // Staging in Madame Duval's flat (stage pixels). Actors are drawn in the order they are added,
 // so add Đông last to keep him in front.
 // Every character shares ONE scale that depends only on how far forward they stand (baseY), so
-// their true heights show: Lemaire ≈ Đông, Sang a little shorter, Duval shorter even with her hat,
-// Cu Bi a child. A man of Đông's height standing at baseY 1035 is 600 px tall here.
-const flatActor = (img, x, baseY) => ({ img, x, baseY, scale: (600 / SPRITE_FULL) * (1 + (baseY - 1035) / 700) });
+// their true heights show: Lemaire ≈ Đông, Sang a little shorter, Duval shorter even with her hat.
+// Measured on the v3 salon: the kitchen door's leaf (≈2.1 m) is 379 px at y 707 (180 px/m) and the
+// front door (≈2.3 m) 936 px at y 1021 (≈400 px/m); a 1.78 m man is 1.78 × that many px a metre.
+const flatPxPerM = (baseY) => 180 + (baseY - 707) * 0.7;
+const flatActor = (img, x, baseY) => ({ img, x, baseY, scale: (1.78 * flatPxPerM(baseY)) / SPRITE_FULL });
 const FLAT = {
-  // Duval by the lamp table, left of the cat basket (the basket stays visible: it's a clue).
-  duval: flatActor("npc_duval.png", 560, 1035),
-  // Đông in front of Duval and the balcony door: a touch further forward, hence ~2% larger.
-  dong: flatActor("dong_idle.png", 1010, 1050),
-  // Lemaire and Sang (never on stage together) stand left of the armchair, clear of it.
-  lemaire: flatActor("npc_lemaire.png", 110, 1035),
-  sang: flatActor("npc_sang.png", 110, 1035),
+  // Duval in the middle of the room on the rug; the cat basket on her left stays visible (a clue).
+  duval: flatActor("npc_duval.png", 1000, 930),
+  // Đông by the plant, left of the French doors to the balcony.
+  dong: flatActor("dong_idle.png", 1250, 960),
+  // Lemaire comes in by the front door on the left; Sang appears at the kitchen door at the back.
+  lemaire: flatActor("npc_lemaire.png", 380, 1000),
+  sang: flatActor("npc_sang.png", 832, 712),
 };
 
 // Madame Duval's flat: search the room, then question her.
 async function flat() {
   $("#bg").src = A("bg_duval.jpg");
-  $("#stage").classList.add("dialog-top");
   const duval = addActor(FLAT.duval);
   const dong = addActor(FLAT.dong);
   dong.classList.add("still");
 
   let qBtn = null;
-  // Same rule as the street: every spot in the room is looked at before Đông questions her.
+  // Đông questions her once he has the saucer and the ball and has looked round a little.
   const looked = (state.flags.flatLooked ||= new Set());
-  const FLAT_SPOTS = 5;
-  const ready = () => looked.size >= FLAT_SPOTS && has("fish");
+  const ready = () => looked.size >= 3 && has("fish", "ball");
   const offerQuestion = () => {
     if (qBtn || !ready()) return;
     qBtn = sceneButton(UI.questionDuval, async () => {
@@ -755,11 +893,11 @@ async function flat() {
     offerQuestion();
   };
   const spots = [
-    addHotspot({ x: 680, y: 720, w: 190, h: 190, onUse: look("basket") }),
-    addHotspot({ x: 1150, y: 260, w: 180, h: 640, onUse: look("door") }),
-    addHotspot({ x: 1390, y: 40, w: 150, h: 780, onUse: look("pipe") }),
-    addHotspot({ x: 1560, y: 900, w: 340, h: 172, onUse: look("balcony") }), // the fish saucer
-    addHotspot({ x: 290, y: 620, w: 300, h: 300, onUse: look("chair") }),
+    addHotspot({ x: 540, y: 785, w: 210, h: 120, onUse: look("basket") }),
+    addHotspot({ x: 1385, y: 140, w: 160, h: 820, onUse: look("door") }), // the French doors, one leaf ajar
+    addHotspot({ x: 1548, y: 170, w: 72, h: 530, onUse: look("pipe") }), // No. 14's pipe beside the balcony end
+    addHotspot({ x: 1555, y: 720, w: 115, h: 190, onUse: look("balcony") }), // the fish saucer and the wet ball
+    addHotspot({ x: 310, y: 565, w: 280, h: 315, onUse: look("chair") }),
   ];
   await whenPlaced(duval);
   spots.push(talkSpot(duval, async () => {
@@ -783,9 +921,11 @@ async function flat() {
 // Cross-examination: three statements contradict the evidence; one is a red herring.
 async function testimony() {
   $("#bg").src = A("bg_duval.jpg");
+  addActor(FLAT.duval);
+  addActor(FLAT.dong).classList.add("still");
   state.pressure = 0;
   const solved = new Set();
-  const need = SCRIPT.statements.filter((s) => s.answer).length;
+  const need = SCRIPT.statements.filter((s) => s.solve).length;
   let idx = 0;
   let busy = false;
 
@@ -846,9 +986,9 @@ async function testimony() {
     if (!id) return showStatement();
     const s = SCRIPT.statements[idx];
     await stamp("objection");
-    if (s.answer === id && !solved.has(idx)) {
+    if (s.solve && s.solve[id] && !solved.has(idx)) {
       await stamp("contradiction");
-      await say(s.solve);
+      await say(s.solve[id]);
       solved.add(idx);
       state.rerender();
       if (solved.size === need) {
@@ -861,7 +1001,7 @@ async function testimony() {
     }
     state.pressure += 1;
     setGauge();
-    await say(id === "sang" && s.answer === "cubi" ? SCRIPT.wrongSang : SCRIPT.wrong);
+    await say(SCRIPT[(s.wrong && s.wrong[id]) || "wrong"]);
     if (state.pressure >= 4) {
       await say(SCRIPT.fail);
       state.pressure = 0;
@@ -876,10 +1016,33 @@ async function testimony() {
   showStatement();
 }
 
-// Lemaire knocks with the cat: cutscene, the rubber ball, Sang cleared.
+// The player's answer: paper buttons in the middle of the screen; resolves with the chosen index.
+function choosePrologue(labels) {
+  return new Promise((resolve) => {
+    state.inDialog = true; // nothing else is clickable meanwhile
+    const bar = el("div", "choice-bar");
+    const btns = labels.map((label, i) => {
+      const b = el("button", "paper-btn", bar);
+      b.onclick = () => {
+        bar.remove();
+        state.rerender = prev;
+        state.inDialog = false;
+        resolve(i);
+      };
+      return [b, label];
+    });
+    const prev = state.rerender;
+    state.rerender = () => {
+      if (prev) prev();
+      btns.forEach(([b, label]) => (b.textContent = t(label)));
+    };
+    state.rerender();
+  });
+}
+
+// Lemaire knocks with the cat: cutscene, the ball question and the player's choice, Sang cleared.
 async function resolution() {
   $("#bg").src = A("bg_duval.jpg");
-  $("#stage").classList.add("dialog-top");
   addActor(FLAT.duval);
   const lemaire = addActor({ ...FLAT.lemaire, hidden: true });
   const sang = addActor({ ...FLAT.sang, hidden: true });
@@ -889,48 +1052,92 @@ async function resolution() {
     if (line.cg) {
       $("#cg").src = A("cg_cat_return.jpg");
       $("#cg").hidden = false;
-      $("#stage").classList.replace("dialog-top", "dialog-cg");
+      $("#stage").classList.add("dialog-cg");
+    }
+    if (line.exitCg) { // back to the room, Lemaire still standing there
+      $("#cg").hidden = true;
+      $("#stage").classList.remove("dialog-cg");
     }
     if (line.exit) {
       $("#cg").hidden = true;
-      $("#stage").classList.replace("dialog-cg", "dialog-top");
+      $("#stage").classList.remove("dialog-cg");
       hideActor(lemaire);
     }
     if (line.show === "sang") showActor(sang);
   };
   await wait(600);
   await say(SCRIPT.lemaire);
+  // A flash of the ball in Đông's mind (it stays in his pocket; Lemaire sees nothing).
+  await paperView("note-view", (box) => {
+    const art = evidenceArt("ball", box, true);
+    art.classList.add("huge");
+    return () => {};
+  });
+  const pick = await choosePrologue([UI.choiceKeep, UI.choiceGive]);
+  if (pick === 1) state.flags.gaveBallBack = true; // gave_ball_back: the ball leaves the bag
+  await say(pick === 1 ? SCRIPT.giveBall : SCRIPT.keepBall);
+  await say(SCRIPT.lemaireAfter);
   fadeTo(evening);
 }
 
-// That evening: Cu Bi brings Father's note.
+// That evening: the silent newspaper, who could silence it, then Father's note.
 async function evening() {
-  const dong = officeSet();
-  void dong;
-  $("#bg").style.filter = "sepia(.25) brightness(.85)";
-  document.querySelectorAll("#world .prop").forEach((p) => (p.style.filter = $("#bg").style.filter)); // the desk too
-  const cubi = addActor({ img: "npc_cubi.png", x: 640, baseY: 1045, scale: 560 / SPRITE_FULL, hidden: true });
+  officeSet(true);
+  // Cu Bi is a child (≈1.25 m): ≈540 px by the door, his rig drawn 560 px at scale 1.
+  const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true });
   state.lineHook = (line) => line.enter && line.who === "cubi" && enterThroughDoor(cubi);
   await wait(600);
   await say(SCRIPT.evening);
+  await showPaper();
+  giveEvidence("paper");
+  await say(SCRIPT.afterPaper);
+  // Which flat needs investigating? Lemaire's words always; the ball too if Đông kept it.
+  // No penalty here: wrong answers (or closing the file) just get a nudge and the question again.
+  const right = state.flags.gaveBallBack ? ["words"] : ["words", "ball"];
+  for (;;) {
+    const id = await openCaseFile(UI.deducePrompt);
+    if (right.includes(id)) break;
+    await say(SCRIPT.deduceWrong);
+  }
+  await stamp("objection");
+  if (state.flags.gaveBallBack) await say(SCRIPT.deduceGaveBall);
+  await say(SCRIPT.deduceRight);
+  await say(SCRIPT.beforeNote);
   await showNote();
   await say(SCRIPT.afterNote);
   $("#bg").style.filter = "";
+  fadeTo(epilogue);
+}
+
+// Đông, years later, over black; then the same evening at the post office: Father's other letter.
+async function epilogue() {
+  $("#btn-case").hidden = true;
+  $("#bg").src = A("cg_postoffice.jpg");
+  $("#stage").classList.add("dialog-cg");
+  const fx = nightFx();
+  fx.rain.remove(); // indoors
+  fx.black.classList.add("on");
+  await wait(700);
+  await say(SCRIPT.future);
+  fx.black.classList.remove("on");
+  await wait(1000);
+  await say(SCRIPT.stinger);
+  await wait(400);
   fadeTo(theEnd);
 }
 
-// Full-screen look at the father's note, handwriting in the current language.
-function showNote() {
+// A full-screen paper (note, newspaper) over the scene; a click or Enter closes it.
+// build(box) lays it out and returns the function that (re)writes its text in the current language.
+function paperView(cls, build) {
   return new Promise((resolve) => {
     const m = $("#modal");
     m.hidden = false;
     m.innerHTML = "";
-    const box = el("div", "note-view", m);
-    const art = evidenceArt("note", box, true);
-    art.classList.add("huge");
+    const box = el("div", cls, m);
+    const write = build(box);
     const hint = el("div", "hint", box);
     state.modalRender = () => {
-      art.querySelector(".note-hand").textContent = t(UI.fatherNote);
+      write();
       hint.textContent = t(UI.clickToContinue);
     };
     state.modalRender();
@@ -950,6 +1157,36 @@ function showNote() {
   });
 }
 
+// Father's note, handwriting in the current language.
+const showNote = () =>
+  paperView("note-view", (box) => {
+    const art = evidenceArt("note", box, true);
+    art.classList.add("huge");
+    return () => (art.querySelector(".note-hand").textContent = t(UI.fatherNote));
+  });
+
+// The evening paper: every headline but the one that matters. Body text is drawn as grey rules.
+const showPaper = () =>
+  paperView("note-view", (box) => {
+    const sheet = el("div", "newspaper", box);
+    const mast = el("div", "np-mast", sheet);
+    const date = el("div", "np-date", sheet);
+    const lead = el("h2", "np-lead", sheet);
+    const cols = el("div", "np-cols", sheet);
+    const heads = PAPER.items.map(() => {
+      const item = el("div", "np-item", cols);
+      const h = el("h4", "", item);
+      el("p", "", item);
+      return h;
+    });
+    return () => {
+      mast.textContent = t(PAPER.masthead);
+      date.textContent = t(PAPER.date);
+      lead.textContent = t(PAPER.lead);
+      heads.forEach((h, i) => (h.textContent = t(PAPER.items[i])));
+    };
+  });
+
 function theEnd() {
   $("#bg").src = A("card_chapter.jpg");
   $("#btn-case").hidden = true;
@@ -959,6 +1196,7 @@ function theEnd() {
   const nxt = el("div", "hint", box);
   const menu = el("div", "title-menu");
   menu.style.bottom = "260px";
+  const on = typeof ch1Card === "function" ? el("button", "paper-btn", menu) : null;
   const back = el("button", "paper-btn", menu);
   const bust = el("div", "end-bust");
   bust.style.backgroundImage = `url(${A("dong_bust.png")})`;
@@ -967,11 +1205,16 @@ function theEnd() {
     h2.textContent = t(UI.toBeContinued);
     nxt.textContent = t(UI.nextChapter);
     back.textContent = t(UI.backToTitle);
+    if (on) on.textContent = t(UI.continueCh1);
   };
   state.rerender();
   back.onclick = () => fadeTo(titleScreen);
+  if (on) on.onclick = () => fadeTo(ch1Card);
 }
 
 /* ---------------- boot ---------------- */
-setLang(state.lang);
-titleScreen();
+// After every script has loaded (chapter1.js comes after this file and adds the Chapter 1 buttons).
+addEventListener("DOMContentLoaded", () => {
+  setLang(state.lang);
+  titleScreen();
+});

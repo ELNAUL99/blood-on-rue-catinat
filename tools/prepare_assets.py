@@ -326,6 +326,37 @@ def main():
     img = load("3.10_base.jpg")
     if img:
         save_jpg(img, "cg_cat_return.jpg")
+    # Cold open (3 a.m., seen by the cat) and the post-office stinger after the evening scene.
+    # Full-screen, so the ragged paper margin is cropped off like the backgrounds.
+    for code, name in [("P.1", "cg_night_street.jpg"), ("P.2", "cg_night_pipe.jpg"), ("P.3", "cg_night_watcher.jpg"),
+                       ("P.4", "cg_night_eyes.jpg"), ("P.5", "cg_postoffice.jpg")]:
+        img = load(f"{code}_base.jpg")
+        if img:
+            w, h = img.size
+            dx, dy = round(w * BG_CROP), round(h * BG_CROP)
+            save_jpg(img.crop((dx, dy, w - dx, h - dy)), name)
+    # Rain for the cold open: a tileable 512 px sheet of thin slanted streaks (8 down for every 1 left,
+    # matching the scroll in style.css). Each streak is also drawn shifted by ±512 so the tile wraps.
+    from PIL import ImageDraw
+    rng = np.random.default_rng(7)
+    rain = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(rain)
+    for _ in range(170):
+        x, y = rng.uniform(0, 512), rng.uniform(0, 512)
+        ln = rng.uniform(26, 70)
+        a = int(rng.uniform(50, 140))
+        wdt = 2 if rng.random() < 0.25 else 1
+        for ox in (-512, 0, 512):
+            for oy in (-512, 0, 512):
+                d.line([(x + ox, y + oy), (x + ox - ln / 8, y + oy + ln)], fill=(215, 228, 255, a), width=wdt)
+    rain.save(OUT / "fx_rain.png", optimize=True)
+    print("  fx_rain.png")
+    img = load("P.1_base.jpg")
+    if img:  # "What Cu Bi heard at 3 a.m.": the bursting window, square crop of the cold-open street
+        w, h = img.size
+        s = round(h * 0.75)
+        x0, y0 = round(w * 0.38), round(h * 0.04)
+        save_jpg(img.crop((x0, y0, x0 + s, y0 + s)), "ev_night.jpg", width=360, quality=86)
     img = load("1.3_base.jpg")
     if img:  # smoke on black -> brightness becomes alpha, so it overlays any scene
         rgb = np.array(img)
@@ -341,6 +372,11 @@ def main():
             w, h = img.size
             m = round(min(w, h) * 0.18)  # icons are drawn with a wide paper margin
             save_jpg(img.crop((m, m, w - m, h - m)), f"ev_{stem}.jpg", width=360, quality=86)
+    img = load("3.11_base.jpg")
+    if img:  # the smear on the drainpipe (already cut from Gemini's card, so only a small margin)
+        w, h = img.size
+        m = round(min(w, h) * 0.08)
+        save_jpg(img.crop((m, m, w - m, h - m)), "ev_blood.jpg", width=360, quality=86)
     img = load("3.9f_base.jpg")
     if img:  # Father's note: a blank sheet seen flat; the game writes the words on it (style.css .note-hand)
         w, h = img.size

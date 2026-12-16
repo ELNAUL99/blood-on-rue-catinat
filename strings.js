@@ -1,10 +1,12 @@
 // All player-facing text, in Vietnamese and English. Edit wording here only.
+// Prologue text follows the final script: game-script-full.md (EN) and game-script-full.vi.md (VI), P0–P10.
 const UI = {
   series: { vi: "Đông Tóc Đỏ", en: "The Red-Haired Detective" },
   title: { vi: "HUYẾT ÁN PHỐ CATINAT", en: "BLOOD ON RUE CATINAT" },
   subtitle: { vi: "Sài Gòn · 1930", en: "Saigon · 1930" },
+  tagline: { vi: "Nhân chứng duy nhất là một con mèo.", en: "The only witness is a cat." },
   start: { vi: "Bắt đầu", en: "Start" },
-  demoNote: { vi: "Bản demo — Mở đầu", en: "Demo build — Prologue" },
+  demoNote: { vi: "Bản demo — Mở đầu và Chương 1", en: "Demo build — Prologue and Chapter 1" },
   caseFile: { vi: "Hồ sơ", en: "Case File" },
   close: { vi: "Đóng", en: "Close" },
   present: { vi: "Đưa vật chứng", en: "Present" },
@@ -12,9 +14,10 @@ const UI = {
   examine: { vi: "Xem xét", en: "Examine" },
   talk: { vi: "Nói chuyện", en: "Talk" },
   newEvidence: { vi: "Vật chứng mới: ", en: "New evidence: " },
+  lostEvidence: { vi: "Đã trao lại: ", en: "Handed over: " },
   pickEvidence: { vi: "Chọn vật chứng để đưa ra", en: "Choose evidence to present" },
   noEvidence: { vi: "Chưa có vật chứng nào.", en: "No evidence yet." },
-  clickAnItem: { vi: "Nhấp vào một vật chứng để xem.", en: "Click an item to read it." },
+  clickAnItem: { vi: "Nhấp vào một vật chứng để xem.", en: "Select an item to examine it." },
   goUpstairs: { vi: "Lên căn hộ bà Duval", en: "Go up to Mme Duval's flat" },
   questionDuval: { vi: "Hỏi lại bà Duval", en: "Question Mme Duval again" },
   pressure: { vi: "Áp lực", en: "Pressure" },
@@ -27,10 +30,30 @@ const UI = {
   clickToClose: { vi: "Nhấp để đóng", en: "Click to close" },
   endKicker: { vi: "Hết phần Mở đầu", en: "End of the Prologue" },
   toBeContinued: { vi: "Còn tiếp…", en: "To be continued…" },
-  nextChapter: { vi: "Chương 1 — Người chết trong phòng khoá", en: "Chapter 1 — The Dead Man in the Locked Room" },
+  nextChapter: { vi: "Chương 1 — Người chết trong phòng khoá", en: "Chapter 1 — Death in a Locked Room" },
   backToTitle: { vi: "Màn hình chính", en: "Title screen" },
-  fatherNote: { vi: "Tối nay về nhà ăn cơm.\nCó chuyện hệ trọng.\n— Cha", en: "Come home for dinner tonight.\nIt is important.\n— Father" },
+  fatherNote: { vi: "Tối nay về nhà ăn cơm.\nCó chuyện hệ trọng.\n— Cha", en: "Come home for dinner tonight.\nIt's important.\n— Father" },
+  // lettering the game lays over the blank evidence art
   ballStamp: { vi: "ĐỒN ĐIỀN ĐẤT ĐỎ", en: "RED EARTH PLANTATION" },
+  ballNumbers: { vi: "41 · 9/1930", en: "41 · 9/1930" }, // pressed into the four boxes beside the stamp
+  bellLetter: { vi: "B", en: "B" },
+  deducePrompt: { vi: "Phải điều tra căn hộ nào?", en: "Which flat needs investigating?" },
+  // P7: Lemaire asks for the ball
+  choiceKeep: { vi: "«Không, thưa ông. Tôi không thấy.»", en: "“No, monsieur. I haven't seen it.”" },
+  choiceGive: { vi: "«Có, nó đây.»", en: "“Yes, here it is.”" },
+};
+
+// The evening paper (shown full-screen; every headline is about something else).
+const PAPER = {
+  masthead: { vi: "SÀI THÀNH THỜI BÁO", en: "THE SAIGON EVENING NEWS" },
+  date: { vi: "Chủ nhật, 14 tháng Chín 1930 · Số chiều · Giá 3 xu", en: "Sunday, 14 September 1930 · Evening edition · 3 cents" },
+  lead: { vi: "Quan Thống đốc Nam Kỳ tiếp phái đoàn các nhà xuất cảng gạo", en: "Governor of Cochinchina receives the rice exporters' delegation" },
+  items: [
+    { vi: "Giá gạo Chợ Lớn tăng nhẹ sau mùa mưa", en: "Chợ Lớn rice prices edge up after the rains" },
+    { vi: "Đoàn cải lương Phước Cương diễn tối thứ Bảy", en: "Phước Cương opera troupe plays Saturday night" },
+    { vi: "Sở Mật thám: một tuần bình yên trên địa bàn Sài Gòn", en: "Sûreté reports a quiet week in Saigon" },
+    { vi: "Mưa lớn đêm qua, nhiều phố ngập nước", en: "Heavy rain last night floods several streets" },
+  ],
 };
 
 const NAMES = {
@@ -39,6 +62,13 @@ const NAMES = {
   cubi: { vi: "Cu Bi", en: "Cu Bi" },
   sang: { vi: "Anh Sang", en: "Sang" },
   lemaire: { vi: "Ông Lemaire", en: "Monsieur Lemaire" },
+  // cold open: voices in the dark, nobody named
+  voice: { vi: "Một người đàn ông", en: "A man" },
+  brute: { vi: "Một giọng khàn", en: "A gravelly voice" },
+  french: { vi: "Một giọng Pháp", en: "A French voice" },
+  cat: { vi: "Con mèo", en: "The cat" },
+  // Đông, long afterwards, telling the story
+  future: { vi: "Đông", en: "Đông" },
 };
 
 // img: file in assets/ shown on the evidence card.
@@ -47,48 +77,80 @@ const EVIDENCE = {
     img: "ev_photo.jpg",
     name: { vi: "Ảnh con Bijou", en: "Photo of Bijou" },
     desc: {
-      vi: "Mèo Xiêm lông kem, mặt và tai sẫm màu. Bà Duval đưa cho Đông.",
-      en: "A cream Siamese with a dark face and ears. Given to Đông by Madame Duval.",
+      vi: "Mèo Xiêm lông kem, mắt xanh biếc. Cổ đeo nơ nhung xanh có cái chuông bạc khắc chữ B. Bà Duval đưa cho Đông.",
+      en: "A cream Siamese with sapphire-blue eyes, wearing a blue velvet ribbon with a little silver bell engraved “B”. Madame Duval gave it to Đông.",
     },
   },
   fur: {
     img: "ev_fur.jpg",
     name: { vi: "Lông mèo trên ống máng", en: "Cat fur on the drainpipe" },
     desc: {
-      vi: "Nhúm lông màu kem mắc trên đinh tán ống máng, sát ban công tầng hai nhà bà Duval. Ống máng chạy tiếp lên tầng trên.",
-      en: "A tuft of cream fur caught on a drainpipe rivet beside Madame Duval's second-floor balcony. The pipe runs on up to the floor above.",
+      vi: "Nhúm lông màu kem mắc trên đinh tán ống máng số 14, sát ban công tầng hai nhà bà Duval. Ống máng chạy tiếp lên sát lan can tầng ba; mấy cái đai sắt nhô ra như bậc thang.",
+      en: "A tuft of cream fur snagged on a rivet of No. 14's drainpipe, beside Madame Duval's second-floor balcony. The pipe carries on up beside the third-floor railing; its iron brackets stick out like rungs.",
+    },
+  },
+  glass: {
+    img: "ev_glass.jpg",
+    name: { vi: "Mảnh kính vỡ dưới rãnh nước", en: "Glass shards in the gutter" },
+    desc: {
+      vi: "Mấy mảnh kính vụn dưới rãnh nước trước số 14. Ai đó đã quét, nhưng sót lại. Có thứ gì trên kia đã vỡ đêm qua.",
+      en: "A few shards of glass in the gutter outside No. 14. Someone swept up, but missed these. Something up there broke last night.",
     },
   },
   cubi: {
     img: "ev_cubi.jpg",
     name: { vi: "Lời khai của Cu Bi", en: "Cu Bi's statement" },
     desc: {
-      vi: "Sáu giờ sáng, anh Sang xách giỏ không đi chợ. Lúc đó con mèo kem vẫn ngồi liếm lông trên ban công. Sau đó ông Tây tầng trên thò tay đặt đĩa cá ra lan can.",
-      en: "At six this morning Sang left for the market with an empty basket. The cream cat was still on the balcony, washing itself. Later the Frenchman upstairs set a saucer of fish out on his railing.",
+      vi: "Sáu giờ, anh Sang xách giỏ không đi chợ; con mèo còn ngồi liếm lông trên ban công. Lát sau ông Tây tầng trên đặt một đĩa cá lên lan can nhà ổng. Cu Bi ngước lên lần nữa thì con mèo đã ngồi trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang vẫn còn xách giỏ ở tít đầu đường.",
+      en: "At six, Sang went off to market with an empty basket; the cat was still on the balcony, licking herself clean. A bit later the Frenchman upstairs put a saucer of fish on his railing. Next time Cu Bi looked up, the cat was on the upstairs railing by the saucer — and Sang was still way up the street with his basket.",
+    },
+  },
+  night: {
+    img: "ev_night.jpg",
+    name: { vi: "Điều Cu Bi nghe lúc 3 giờ", en: "What Cu Bi heard at 3 a.m." },
+    desc: {
+      vi: "Cu Bi ngủ trong góc quán cà phê bên kia đường. Khoảng ba giờ sáng: tiếng kính vỡ trên lầu, cao hơn nhà bà Duval một tầng. Một người đàn ông kêu lên, lắp bắp, rồi tắt ngấm, như bị ai bịt miệng.",
+      en: "Cu Bi sleeps in a corner of the café across the street. Around three a.m. he heard glass break upstairs, one floor above Madame Duval's. A man cried out, stammering — then nothing, as if someone had clapped a hand over his mouth.",
     },
   },
   sang: {
     img: "ev_sang.jpg",
     name: { vi: "Lời khai của anh Sang", en: "Sang's statement" },
     desc: {
-      vi: "Đi chợ Bến Thành từ sáu giờ, về lúc gần chín giờ với giỏ rau đầy. Không hề thấy con Bijou trên đường.",
-      en: "Went to Bến Thành market at six, came back near nine with a full basket of vegetables. Never saw Bijou on the way.",
+      vi: "Đi chợ Bến Thành từ sáu giờ, gần chín giờ mới về. «Tôi không ghét con Bijou.» Mắt đỏ hoe: «đêm qua tôi ngủ không được». Lời của chính anh thì bà Duval khó tin.",
+      en: "Went to Bến Thành market at six and didn't get back until nearly nine. “I don't hate Bijou.” Red-eyed: “I couldn't sleep last night.” Madame Duval won't take his word for it.",
     },
   },
   fish: {
     img: "ev_fish.jpg",
     name: { vi: "Đĩa cá trên ban công", en: "Fish saucer on the balcony" },
     desc: {
-      vi: "Đĩa sứ mẻ, còn xương cá và đuôi cá. Tìm thấy dưới chân ống máng ngoài ban công. Không phải đĩa nhà bà Duval.",
-      en: "A chipped porcelain saucer with fish bones and a tail, found at the foot of the drainpipe on the balcony. Not one of Madame Duval's dishes.",
+      vi: "Đĩa sứ mẻ, còn xương cá. Tìm thấy dưới chân ống máng ngoài ban công nhà bà Duval. Không cùng bộ với chén đĩa trong nhà. Đĩa khô — còn quả bóng nằm cạnh thì ướt sũng.",
+      en: "A chipped porcelain saucer with fish bones on it, found at the foot of the drainpipe on Madame Duval's balcony. It doesn't match the china in the flat. The saucer is dry — the ball beside it is soaked.",
     },
   },
   ball: {
     img: "ev_ball.jpg",
     name: { vi: "Quả bóng cao su", en: "Rubber ball" },
     desc: {
-      vi: "Bóng cao su nguyên chất, có con dấu tròn: «Đồn điền Đất Đỏ». Ông Lemaire bảo là quà của «ông bạn Delmas trên đồn điền».",
-      en: "A ball of raw rubber with a round stamp: “Red Earth Plantation”. Monsieur Lemaire said it was a gift from “my friend Delmas at the plantation”.",
+      vi: "Kẹt sát chân lan can ban công, ướt sũng. Con dấu «Đồn điền Đất Đỏ», số dập chìm «Mẫu 41 · 9/1930». Mép có vết khía lưỡi liềm gọn như dao cắt, trong lòng có cái móc nhỏ như ba-via. Vệt nâu đỏ đã khô trong rãnh con dấu. Có vết răng mèo.",
+      en: "Wedged against the balcony railing, soaking wet. Stamped “Red Earth Plantation”, with pressed numbers: “Sample 41 · 9/1930”. A crescent-shaped nick on the rim, clean as a knife cut, with a tiny hook of rubber inside like a burr. A dried reddish-brown stain in the grooves of the stamp. Cat's tooth marks.",
+    },
+  },
+  words: {
+    img: "ev_words.jpg",
+    name: { vi: "Lời Lemaire về quả bóng", en: "Lemaire's words about the ball" },
+    desc: {
+      vi: "Ông Lemaire hỏi về «quả bóng cao su con Bijou hay chơi»: «Chắc nó lăn từ ban công nhà tôi xuống.» Ông ta muốn lấy lại.",
+      en: "Monsieur Lemaire asked after “a rubber ball Bijou likes to play with”: “It must have rolled off my balcony.” He wants it back.",
+    },
+  },
+  paper: {
+    img: "ev_paper.jpg",
+    name: { vi: "Báo chiều 14/9", en: "14 Sept evening paper" },
+    desc: {
+      vi: "Sài Thành Thời Báo, số chiều Chủ nhật 14/9/1930. Không một dòng nào về số 14 phố Catinat. «Sở Mật thám: một tuần bình yên trên địa bàn Sài Gòn.»",
+      en: "The Saigon Evening News, Sunday 14 September 1930. Not a word about No. 14 rue Catinat. “Sûreté reports a quiet week in Saigon.”",
     },
   },
   note: {
@@ -96,213 +158,317 @@ const EVIDENCE = {
     name: { vi: "Thư tay của cha", en: "Father's note" },
     desc: {
       vi: "«Tối nay về nhà ăn cơm. Có chuyện hệ trọng. — Cha»",
-      en: "“Come home for dinner tonight. It is important. — Father”",
+      en: "“Come home for dinner tonight. It's important. — Father”",
     },
   },
 };
 
-// who: dong | duval | cubi | sang | lemaire | narr | sfx
+// who: dong | duval | cubi | sang | lemaire | voice | brute | french | cat | future | narr | sfx
 // face: Đông (smile, neutral, angry, surprised, thinking, sad, bust) ·
 //       Cu Bi (grin, proud, scared, crying, whisper, surprised) ·
 //       Lemaire (charm, polite, smirk, cold, irritated, panic)
 // give: evidence id handed to the player on this line.
+// Cold open only — bg: cutscene picture to show; fx: "crash" (white flash + shake) | "black" (screen goes dark);
+// box: "side" moves the dialogue box aside; hold: ms of darkness before the line appears;
+// pause: a picture shown with no line for that many ms.
 const SCRIPT = {
-  /* ---------- office ---------- */
+  /* ---------- P1 · cold open: 3 a.m., the night before ---------- */
+  coldOpen: [
+    { who: "narr", bg: "cg_night_street.jpg", vi: "Sài Gòn, tháng Chín năm 1930. Ba giờ sáng.", en: "Saigon, September 1930. Three in the morning." },
+    { who: "narr", vi: "Mưa trút xuống phố Catinat. Cả con phố đã ngủ, trừ một ô cửa sổ trên lầu ba.", en: "Rain hammers down on rue Catinat. The whole street is asleep — all but one window on the third floor." },
+    { who: "voice", bg: "cg_night_window.jpg", vi: "Kh-khoan! Khoan đã! T-tôi sẽ im, tôi thề—", en: "W-wait! Please! I won't say a word, I swear—" },
+    { who: "brute", vi: "Im thì im cho hẳn.", en: "Oh, you'll keep quiet. For good." },
+    { who: "sfx", fx: "crash", vi: "XOẢNG! — Một cái bóng bị dúi mạnh vào khung cửa sổ. Kính vỡ tung ra màn mưa, và một vật nhỏ văng qua ô kính vỡ.", en: "CRASH! — A shadow is slammed hard into the window frame. Glass explodes out into the rain, and something small flies through the broken pane." },
+    { who: "narr", vi: "Vật nhỏ rơi xuống ban công lầu ba, nảy hai lần — rồi mất hút trong màn mưa.", en: "The small thing lands on the third-floor balcony and bounces twice — then vanishes into the rain." },
+    { who: "sfx", fx: "black", vi: "Tiếng người đàn ông nghẹn lại… rồi tắt ngấm. Chỉ còn tiếng mưa.", en: "The man's voice chokes… and stops. Nothing but the rain." },
+    { who: "sfx", hold: 1500, vi: "Leng keng. — Một tiếng chuông nhỏ xíu vọng lên từ ban công tầng dưới.", en: "Ting-a-ling. — A tiny bell, somewhere on the balcony below." },
+    { who: "brute", bg: "cg_night_window_one.jpg", vi: "Ai? Ai ở dưới đó?", en: "Who's there? Who's down there?" },
+    { pause: 2200, bg: "cg_night_watcher.jpg", box: "side" },
+    { who: "cat", bg: "cg_night_eyes.jpg", box: "side", vi: "Meo… meo.", en: "Mrrow… mrrow." },
+    { who: "french", vi: "«Ce n'est que le chat.» — Hoá ra chỉ là con mèo thôi.", en: "“Ce n'est que le chat.” — Only the cat." },
+    { who: "narr", fx: "black", vi: "Sáng hôm sau, con mèo biến mất.", en: "By morning, the cat was gone." },
+  ],
+
+  /* ---------- P3 · office ---------- */
   officeIntro: [
-    { who: "dong", face: "thinking", vi: "Ba tháng. Văn phòng mở được đúng ba tháng, và chưa có nổi một khách hàng.", en: "Three months. This office has been open exactly three months, and not one client." },
+    { who: "dong", face: "thinking", vi: "Ba tháng. Văn phòng mở được đúng ba tháng, và chưa có nổi một khách hàng.", en: "Three months. This office has been open three whole months, and not a single client." },
     { who: "dong", face: "sad", vi: "Cha bảo nghề thám tử là trò chơi của cậu ấm. Có khi cha nói đúng.", en: "Father calls detective work a rich boy's hobby. Maybe he's right." },
     { who: "narr", vi: "(Nhấp vào đồ vật trong phòng để xem xét.)", en: "(Click on objects in the room to examine them.)" },
   ],
   officeSpots: {
-    board: [{ who: "dong", face: "neutral", vi: "Bảng ghim. Trống trơn. Thám tử gì mà chưa ghim nổi một manh mối.", en: "The corkboard. Empty. Some detective — not a single clue pinned." }],
-    phone: [{ who: "dong", face: "smile", vi: "Cái điện thoại này chưa reo lần nào. Mua về chủ yếu cho ra dáng.", en: "This telephone has never rung. I mostly bought it to look the part." }],
-    window: [{ who: "dong", face: "neutral", vi: "Đường Catinat. Cả Sài Gòn đi ngang qua dưới kia, mà chẳng ai ngước lên.", en: "Rue Catinat. All of Saigon walks by down there, and nobody looks up." }],
+    board: [{ who: "dong", face: "neutral", vi: "Bảng ghim. Trống trơn. Thám tử gì mà chưa ghim nổi một manh mối.", en: "The corkboard. Bare. Some detective — not one clue on it." }],
+    phone: [{ who: "dong", face: "smile", vi: "Cái điện thoại này chưa reo lần nào. Mua về chủ yếu cho ra dáng.", en: "This telephone has never rung. Mostly I bought it to look the part." }],
+    window: [{ who: "dong", face: "neutral", vi: "Đường Catinat. Đêm qua mưa như trút, giờ vỉa hè vẫn còn loang nước. Cả Sài Gòn đi ngang dưới kia, mà chẳng ai ngước lên. Xa xa, cuối dãy phố, một ô cửa sổ lầu ba bị chắn tạm bằng tấm ván.", en: "Rue Catinat. It poured all night; the pavement's still glistening. All of Saigon passes by down there, and nobody ever looks up. Far down the block, a third-floor window is boarded over." }],
     hat: [{ who: "dong", face: "smile", vi: "Mũ phớt. Thám tử nào cũng phải có một cái.", en: "A fedora. Every detective needs one." }],
   },
   knock: [
-    { who: "sfx", vi: "Cốc! Cốc! Cốc! — có người đập cửa dồn dập.", en: "Knock! Knock! Knock! — someone is pounding on the door." },
+    { who: "sfx", vi: "Cốc! Cốc! Cốc! — có người đập cửa dồn dập.", en: "Knock! Knock! Knock! — someone is hammering on the door." },
     { who: "dong", face: "surprised", vi: "Khách hàng? Thật à?", en: "A client? Really?" },
-    { who: "duval", enter: true, vi: "Cậu là thám tử đấy à? Trẻ thế này… Thôi, mặc kệ. Con mèo của tôi — con Bijou mất rồi!", en: "You are the detective? So young… Never mind. My cat — my Bijou is gone!" },
-    { who: "dong", face: "neutral", vi: "Bình tĩnh đã, thưa bà. Bà là…?", en: "Please, calm down, madame. And you are…?" },
-    { who: "duval", vi: "Bà Duval, tầng hai, số 14 phố này. Con Bijou là mèo Xiêm lông màu kem. Sáng nay nó biến mất khỏi giỏ!", en: "Madame Duval, second floor, number 14, this very street. Bijou is a cream Siamese. This morning she vanished from her basket!" },
-    { who: "duval", vi: "Chắc chắn là thằng bồi Sang! Bọn bồi An Nam đứa nào chả tắt mắt. Nó ghét con Bijou, nó bắt mang đi bán rồi!", en: "It must be my boy, Sang! These Annamite boys all have sticky fingers. He hates Bijou — he has taken her to sell!" },
-    { who: "duval", vi: "Đây, ảnh con Bijou. Năm đồng bạc nếu cậu tìm được nó. Người An Nam các cậu thì rành mánh khoé người An Nam.", en: "Here — her photograph. Five piastres if you find her. You natives understand native tricks.", give: "photo" },
-    { who: "dong", face: "smile", vi: "Một vụ mất mèo, năm đồng bạc. …Nhận.", en: "A missing cat, five piastres. …I'll take it." },
-    { who: "dong", face: "thinking", vi: "Nhưng trước khi buộc tội ai, phải xem hiện trường và hỏi han đã. Xuống phố thôi.", en: "But before anyone gets accused, I need to see the scene and ask around. Down to the street." },
+    { who: "duval", enter: true, vi: "Cậu là thám tử đấy à? Trẻ thế này… Thôi, mặc kệ. Con mèo của tôi — con Bijou mất rồi!", en: "You're the detective? You're just a boy… Oh, never mind. My cat — my Bijou has vanished!" },
+    { who: "dong", face: "neutral", vi: "Bình tĩnh đã, thưa bà. Bà là…?", en: "Please, calm yourself, madame. And you are…?" },
+    { who: "duval", vi: "Bà Duval, tầng hai, số 14 phố này. Con Bijou là mèo Xiêm lông kem, mắt xanh biếc, cổ đeo nơ nhung xanh có cái chuông bạc khắc chữ B. Sáng nay nó biến mất khỏi giỏ!", en: "Madame Duval. Second floor, number 14, this very street. Bijou is a cream Siamese with sapphire-blue eyes, and a blue velvet ribbon with a little silver bell engraved “B”. This morning she was gone from her basket!" },
+    { who: "duval", vi: "Chắc chắn là thằng bồi Sang! Bọn bồi An Nam đứa nào chả tắt mắt. Nó ghét con Bijou, nó bắt mang đi bán rồi!", en: "It was Sang, my houseboy — I'm certain of it! These Annamite servants are all light-fingered. He hates Bijou. He's taken her off to sell!" },
+    { who: "duval", vi: "Đây, ảnh con Bijou. Năm đồng bạc nếu cậu tìm được nó. Người An Nam các cậu thì rành mánh khoé người An Nam.", en: "Here — her photograph. Five piastres if you find her. You natives know how other natives think.", give: "photo" },
+    { who: "dong", face: "smile", vi: "Có mỗi con mèo mà được tận năm đồng bạc. …Nhận.", en: "Five whole piastres, for one cat. …Done." },
+    { who: "dong", face: "thinking", vi: "Nhưng trước khi buộc tội ai, phải xem hiện trường và hỏi han đã. Xuống phố thôi.", en: "But before anyone gets accused, I need to see where it happened and ask around. To the street." },
   ],
 
-  /* ---------- rue Catinat ---------- */
+  /* ---------- P4 · rue Catinat ---------- */
   streetIntro: [
-    { who: "dong", face: "neutral", vi: "Ban công nhà bà Duval ở ngay trên kia. Có ai ở phố này thấy gì không nhỉ?", en: "Madame Duval's balcony is right up there. Did anyone on this street see anything?" },
-    { who: "narr", vi: "(Đi bằng ← → hoặc A/D, hoặc nhấp xuống mặt đường. Nhấp vào người và đồ vật để nói chuyện, xem xét.)", en: "(Walk with ← → or A/D, or click the pavement. Click on people and things to talk or examine.)" },
+    { who: "dong", face: "neutral", vi: "Số 14. Ban công nhà bà Duval ở tầng hai, ngay trên kia. Có ai ở phố này thấy gì không nhỉ?", en: "Number 14. Madame Duval's balcony is the one on the second floor, just up there. Did anyone on this street see anything?" },
+    { who: "narr", vi: "(Đi bằng ← → hoặc A/D, hoặc nhấp xuống mặt đường. Nhấp vào người và đồ vật để nói chuyện, xem xét.)", en: "(Walk with ← → or A/D, or click on the pavement. Click on people and objects to talk to them or examine them.)" },
   ],
   streetSpots: {
     pipe: [
-      { who: "dong", face: "thinking", vi: "Ống máng chạy thẳng từ mặt đất lên sát ban công tầng hai…", en: "This drainpipe runs straight up from the pavement, right past the second-floor balcony…" },
-      { who: "dong", face: "surprised", vi: "Có một nhúm lông màu kem mắc trên đinh tán. Lông mèo!", en: "There's a tuft of cream fur caught on a rivet. Cat fur!", give: "fur" },
-      { who: "dong", face: "thinking", vi: "Ống máng còn chạy tiếp… lên tầng trên nữa.", en: "And the pipe keeps going… up to the floor above." },
+      { who: "dong", face: "thinking", vi: "Ống máng chạy thẳng từ mặt đất lên sát ban công tầng hai, rồi lên tiếp, sát lan can tầng ba. Mấy cái đai sắt giữ ống máng nhô ra như bậc thang.", en: "This drainpipe runs straight up from the pavement, past the second-floor balcony and on up beside the third-floor railing. Its iron brackets stick out like rungs." },
+      { who: "dong", face: "surprised", vi: "Có một nhúm lông màu kem mắc trên đinh tán. Lông mèo!", en: "There's a tuft of cream fur snagged on a rivet. Cat fur!", give: "fur" },
+      { who: "dong", face: "thinking", vi: "Cao hơn nữa là ban công tầng ba. Ô cửa sổ trên đó vỡ một mảng, đã chắn tạm bằng một tấm ván.", en: "Further up is the third-floor balcony. Its window is smashed, boarded over for now." },
+      { who: "dong", face: "thinking", vi: "Chuyện gì làm vỡ cửa sổ một căn nhà sang trọng như thế, giữa đêm mưa?", en: "What breaks a window in a fine house like this, in the middle of a rainy night?" },
     ],
-    cafe: [{ who: "dong", face: "neutral", vi: "Quán mở từ tờ mờ sáng cho dân đi làm. Giờ đã vãn khách, ghế mây trống trơn, còn mấy cái tách chưa dọn.", en: "The café opens at first light for people on their way to work. The early crowd has gone: empty wicker chairs, a few cups not yet cleared." }],
-    rickshaw: [{ who: "dong", face: "neutral", vi: "Xe kéo đậu chờ khách. Phu xe chắc đang uống trà đâu đó.", en: "A rickshaw waiting for a fare. The puller is probably off having tea." }],
-    pigeons: [{ who: "dong", face: "smile", vi: "Bồ câu sà xuống tận chân. Con mèo nào sống quanh đây chắc thèm lắm.", en: "The pigeons walk right up to my feet. Any cat around here would be drooling." }],
-    bicycle: [{ who: "dong", face: "neutral", vi: "Xe đạp của ai đó, khoá cẩn thận.", en: "Somebody's bicycle, carefully padlocked." }],
+    cafe: [{ who: "dong", face: "neutral", vi: "Quán cà phê bên kia đường, mái hiên rộng, trú mưa tốt. Trong góc khuất sau chồng ghế có một chiếc chiếu cói cuộn tròn: có người ngủ ở đây đêm qua.", en: "The café across the street — wide awning, good cover from the rain. In a hidden corner behind the stacked chairs there's a rolled-up rush mat. Someone slept here last night." }],
+    rickshaw: [{ who: "dong", face: "neutral", vi: "Xe kéo đậu chờ khách, đệm còn ướt nhẹp. Phu xe chắc đang uống trà đâu đó.", en: "A rickshaw waiting for a fare, the seat still soaked. The puller's probably off having tea somewhere." }],
+    pigeons: [
+      { who: "dong", face: "neutral", vi: "Bồ câu mổ lách cách quanh rãnh nước. Dưới rãnh… mấy mảnh kính vụn.", en: "Pigeons pecking along the gutter. And in the gutter… a few shards of glass." },
+      { who: "dong", face: "thinking", vi: "Ai đó đã quét, nhưng sót lại. Mảnh kính văng tận xuống đây. Có thứ gì trên kia đã vỡ đêm qua.", en: "Someone swept up, but missed these. Glass, all the way down here. Something up there broke last night.", give: "glass" },
+    ],
+    bicycle: [{ who: "dong", face: "neutral", vi: "Xe đạp của ai đó, khoá cẩn thận. Yên xe đọng một vũng nước mưa.", en: "Someone's bicycle, carefully padlocked. Rainwater has pooled on the saddle." }],
   },
   cubiFirst: [
-    { who: "cubi", face: "scared", vi: "Ơ… anh là cớm hả? Em đánh giày đàng hoàng mà, không có móc túi ai đâu!", en: "Uh… are you a cop? I just shine shoes, honest — I don't pick anybody's pocket!" },
-    { who: "dong", face: "smile", vi: "Không phải cớm. Thám tử tư. Mà giày anh cũng cần đánh thật.", en: "Not a cop. A private detective. And my shoes really do need a shine." },
-    { who: "cubi", face: "grin", vi: "Thám tử! Giày da xịn thế kia mà để bụi thì phí lắm. Ngồi đi anh!", en: "A detective! Fancy leather shoes like those, shame to let them get dusty. Sit down, mister!" },
-    { who: "dong", face: "smile", vi: "Đánh đi. Một xu — kèm một câu trả lời.", en: "Go on. One cent — and an answer with it." },
-    { who: "cubi", face: "proud", vi: "Hỏi gì cũng được! Cả phố Catinat này không có gì qua mắt Cu Bi.", en: "Ask me anything! Nothing on rue Catinat gets past Cu Bi." },
-    { who: "dong", face: "neutral", vi: "Sáng nay em có thấy con mèo Xiêm lông kem của bà đầm tầng hai không?", en: "This morning, did you see the cream Siamese cat from the French lady's flat on the second floor?" },
-    { who: "cubi", face: "proud", vi: "Thấy chứ! Sáu giờ, anh Sang nhà bà đầm xách giỏ không đi chợ. Lúc ấy con mèo còn ngồi liếm lông trên ban công.", en: "Sure did! At six, her houseboy Sang went off to market with an empty basket. The cat was still up on the balcony, washing itself." },
-    { who: "cubi", face: "whisper", vi: "Rồi lát sau, ông Tây tầng trên thò tay ra, đặt một đĩa cá lên lan can nhà ổng…", en: "Then a bit later, the Frenchman on the floor above reached out and put a saucer of fish on his railing…" },
-    { who: "cubi", face: "grin", vi: "Xong em mải đánh giày cho ông khách quen ngồi quán cà phê kia nên không nhìn tiếp. Nhưng mèo mà ngửi thấy cá thì…", en: "After that I was busy shining shoes for a regular at the café there, so I didn't watch after that. But a cat that smells fish…" },
-    { who: "dong", face: "thinking", vi: "…thì trèo. Cảm ơn, Cu Bi. Đây, hai xu.", en: "…climbs. Thanks, Cu Bi. Here — two cents.", give: "cubi" },
+    { who: "cubi", face: "scared", vi: "Ơ… anh là cớm hả? Em đánh giày đàng hoàng mà, không có móc túi ai đâu!", en: "Huh… you a cop? I just shine shoes, honest — I don't pick nobody's pockets!" },
+    { who: "dong", face: "smile", vi: "Không phải cớm. Thám tử tư. Mà giày anh cũng cần đánh thật.", en: "Not a cop. Private detective. Though my shoes could use a shine." },
+    { who: "cubi", face: "grin", vi: "Thám tử! Giày da xịn thế kia mà để bụi thì phí lắm. Ngồi đi anh!", en: "A detective! Nice leather shoes like those — shame to let 'em get dusty. Sit down, mister!" },
+    { who: "dong", face: "smile", vi: "Đánh đi. Một xu — kèm một câu trả lời.", en: "Go on, then. One cent — and an answer thrown in." },
+    { who: "dong", face: "neutral", vi: "Sáng nay em có thấy con mèo Xiêm lông kem của bà đầm tầng hai không?", en: "Did you see a cream Siamese cat this morning? She belongs to the French lady on the second floor." },
+    { who: "cubi", face: "proud", vi: "Thấy chứ! Sáu giờ, anh Sang nhà bà đầm xách giỏ không đi chợ. Lúc ấy con mèo còn ngồi liếm lông trên ban công.", en: "Sure did! At six, the lady's houseboy, Sang, went off to market with an empty basket. The cat was still up on the balcony, licking herself clean." },
+    { who: "cubi", face: "whisper", vi: "Rồi lát sau, ông Tây tầng trên thò tay ra, đặt một đĩa cá lên lan can nhà ổng. Em ngước lên lần nữa thì con mèo đã ngồi chễm chệ trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang thì vẫn còn đang xách giỏ ở tít đầu đường, chưa khuất. Nó lên bằng cách nào thì em không thấy.", en: "Then a bit later, the Frenchman upstairs reached out and put a saucer of fish on his railing. Next time I looked up, the cat was sitting pretty on the upstairs railing, right by the saucer — and Sang was still way up the street with his basket, not out of sight yet. How she got up there, I didn't see.", give: "cubi" },
+    { who: "dong", face: "thinking", vi: "Còn đêm qua? Chiếc chiếu trong góc quán bên kia đường là của em, phải không?", en: "And last night? That mat in the corner of the café across the street — that's yours, isn't it?" },
+    { who: "cubi", face: "scared", vi: "…Dạ. Em ngủ ở góc đó, khuất sau chồng ghế. Khoảng ba giờ, có tiếng kính vỡ trên lầu, cao hơn nhà bà đầm một tầng.", en: "…Yeah. I sleep in that corner, behind the chairs. Around three, I heard glass break upstairs — one floor above the French lady's." },
+    { who: "cubi", face: "scared", vi: "Một ông kêu lên, lắp ba lắp bắp… rồi tắt ngấm. Như bị ai bịt miệng.", en: "Some man cried out, stammering away… then nothing. Like someone clapped a hand over his mouth.", give: "night" },
+    { who: "cubi", face: "whisper", vi: "Em trùm chiếu nằm im re, không dám ngóc đầu dậy nhìn. Ở phố này, nghe thấy gì thì cũng coi như không nghe, anh ạ.", en: "I pulled the mat over my head and kept dead still — didn't dare look up. Round here, mister, what you hear, you didn't hear." },
+    { who: "dong", face: "thinking", vi: "Ba giờ sáng. Tầng ba. Cảm ơn, Cu Bi. Đây, hai xu.", en: "Three in the morning. Third floor. Thanks, Cu Bi. Here — two cents." },
   ],
-  cubiAgain: [{ who: "cubi", face: "grin", vi: "Cần gì cứ gọi Cu Bi nha anh thám tử!", en: "Need anything, just shout for Cu Bi, mister detective!" }],
+  cubiAgain: [{ who: "cubi", face: "whisper", vi: "Chuyện đêm qua… anh đừng nói là em kể nha.", en: "About last night… don't tell nobody you heard it from me." }],
   sangFirst: [
-    { who: "sang", vi: "Dạ… cậu là người bà chủ thuê phải không ạ? Bà bảo tôi ăn trộm con Bijou…", en: "Sir… are you the man Madame hired? She says I stole Bijou…" },
-    { who: "dong", face: "neutral", vi: "Tôi chỉ muốn nghe anh kể. Sáng nay anh ở đâu?", en: "I just want to hear your side. Where were you this morning?" },
-    { who: "sang", vi: "Tôi đi chợ Bến Thành từ sáu giờ, mua rau với cá cho bà. Gần chín giờ mới về tới đây.", en: "I went to Bến Thành market at six, to buy vegetables and fish for Madame. I only got back here near nine." },
-    { who: "sang", vi: "Tôi không ghét con Bijou đâu cậu. Nó hay cào tôi thật, nhưng ai lại đi bắt mèo của chủ…", en: "I don't hate Bijou, sir. She scratches me, true, but who would steal his own mistress's cat…" },
-    { who: "dong", face: "thinking", vi: "Lời của chính anh thì bà Duval khó tin. Phải có người khác làm chứng.", en: "Madame Duval won't take your word alone. Someone else has to vouch for you.", give: "sang" },
+    { who: "sang", vi: "Dạ… cậu là người bà chủ thuê phải không ạ? Bà bảo tôi ăn trộm con Bijou…", en: "Sir… are you the gentleman Madame hired? She says I stole Bijou…" },
+    { who: "dong", face: "neutral", vi: "Tôi chỉ muốn nghe anh kể. Sáng nay anh ở đâu?", en: "I'd just like to hear your side. Where were you this morning?" },
+    { who: "sang", vi: "Tôi đi chợ Bến Thành từ sáu giờ, mua rau với cá cho bà. Gần chín giờ mới về tới đây.", en: "I went to Bến Thành market at six, for Madame's vegetables and fish. I didn't get back until nearly nine." },
+    { who: "sang", vi: "Tôi không ghét con Bijou đâu cậu. Nó hay cào tôi thật, nhưng ai lại đi bắt mèo của chủ…", en: "I don't hate Bijou, sir. She does scratch me, it's true, but I'd never steal Madame's cat…" },
+    { who: "sang", vi: "Xin cậu thứ lỗi, mắt tôi đỏ thế này… Đêm qua tôi ngủ không được.", en: "Forgive me, sir — my eyes, I know… I couldn't sleep last night." },
+    { who: "dong", face: "thinking", vi: "(Trông anh ấy như người vừa thấy ma.) Lời của chính anh thì bà Duval khó tin. Phải có người khác làm chứng.", en: "(He looks like he's seen a ghost.) Madame Duval won't take your word for it. Someone else has to vouch for you.", give: "sang" },
   ],
-  sangAgain: [{ who: "sang", vi: "Cậu tin tôi chứ ạ…?", en: "You believe me, don't you, sir…?" }],
-  needMore: [{ who: "dong", face: "thinking", vi: "Chưa đủ. Còn ai ở phố này thấy gì không? Và ống máng kia nữa…", en: "Not enough yet. Did anyone else on the street see something? And that drainpipe…" }],
-  readyUp: [{ who: "dong", face: "smile", vi: "Được rồi. Giờ lên xem căn hộ bà Duval.", en: "All right. Time to look at Madame Duval's flat." }],
+  sangAgain: [{ who: "sang", vi: "Cậu tin tôi chứ ạ…?", en: "You do believe me, sir…?" }],
+  readyUp: [
+    { who: "dong", face: "thinking", vi: "Lông mèo trên ống máng. Ô kính lầu ba vỡ, chắn ván. Ba giờ sáng, Cu Bi nghe kính vỡ trên đó và một người kêu lên rồi tắt ngấm…", en: "Cat fur on the drainpipe. A third-floor pane broken and boarded. At three, Cu Bi heard glass break up there and a man cry out, then nothing…" },
+    { who: "dong", face: "neutral", vi: "Lên xem căn hộ bà Duval đã.", en: "Time to take a look at Madame Duval's flat." },
+  ],
 
-  /* ---------- Madame Duval's flat ---------- */
+  /* ---------- P5 · Madame Duval's flat ---------- */
   flatIntro: [
-    { who: "duval", vi: "Cậu đấy à. Bắt được thằng Sang chưa? Tôi đã bắt nó đứng chờ ngoài bếp — không cho lại gần đồ bạc.", en: "Ah, it's you. Have you caught Sang yet? I've made him wait in the kitchen — away from the silver." },
-    { who: "dong", face: "neutral", vi: "Cho phép tôi xem qua căn phòng trước đã, thưa bà.", en: "Allow me to look round the room first, madame." },
+    { who: "duval", vi: "Cậu đấy à. Bắt được thằng Sang chưa? Tôi đã bắt nó đứng chờ ngoài bếp — không cho lại gần đồ bạc.", en: "Oh, it's you. Have you caught Sang yet? I've made him wait in the kitchen — well away from the silver." },
+    { who: "dong", face: "neutral", vi: "Cho phép tôi xem qua căn phòng trước đã, thưa bà.", en: "Allow me to look around the room first, madame." },
   ],
   flatSpots: {
     basket: [
-      { who: "dong", face: "thinking", vi: "Giỏ mây của Bijou. Nệm còn lõm, đầy lông kem — nhưng không có dấu vật lộn.", en: "Bijou's wicker basket. The cushion is still dented and full of cream fur — but no sign of a struggle." },
-      { who: "dong", face: "neutral", vi: "Mèo bị bắt thì phải cào cấu, giãy giụa. Con này tự rời giỏ.", en: "A cat being grabbed scratches and thrashes. This one left on her own." },
+      { who: "dong", face: "thinking", vi: "Giỏ mây của Bijou. Nệm còn lõm, đầy lông kem — nhưng không có dấu vật lộn.", en: "Bijou's wicker basket. The cushion is still dented and covered in cream fur — but there's no sign of a struggle." },
+      { who: "dong", face: "neutral", vi: "Mèo bị bắt thì phải cào cấu, giãy giụa. Con này tự rời giỏ.", en: "A cat that's being grabbed scratches and thrashes. This one left on her own." },
     ],
-    door: [{ who: "dong", face: "thinking", vi: "Cửa ban công khép hờ, hở một khe vừa đủ. Một con mèo lách qua dễ như không.", en: "The balcony door is ajar, just a narrow gap. Plenty for a cat to slip through." }],
-    pipe: [{ who: "dong", face: "neutral", vi: "Cái ống máng có lông mèo — sát mép ban công đến mức chỉ cần một cú nhảy.", en: "The drainpipe with the fur on it — so close to the balcony, it's a single jump." }],
+    door: [{ who: "dong", face: "thinking", vi: "Cửa ban công khép hờ, hở một khe vừa đủ. Một con mèo lách qua dễ như không.", en: "The balcony door is ajar — just a narrow gap. More than enough for a cat to slip through." }],
+    pipe: [
+      { who: "dong", face: "neutral", vi: "Cái ống máng có lông mèo — sát mép ban công đến mức chỉ cần một cú nhảy.", en: "The drainpipe with the fur on it — so close to the balcony, one jump would do it." },
+      { who: "dong", face: "thinking", vi: "Ngước lên thấy ô cửa sổ tầng ba: kính vỡ, đã chắn tạm bằng một tấm ván.", en: "Looking up, I can see the third-floor window: broken, and boarded over for now." },
+    ],
     balcony: [
-      { who: "dong", face: "surprised", vi: "Dưới chân ống máng… một cái đĩa sứ mẻ. Còn cả xương cá!", en: "At the foot of the drainpipe… a chipped porcelain saucer. With fish bones on it!", give: "fish" },
-      { who: "dong", face: "thinking", vi: "Đĩa này không cùng bộ với chén đĩa trong nhà. Nó rơi từ đâu xuống?", en: "It doesn't match any of the china in this flat. Where did it fall from?" },
+      { who: "dong", face: "surprised", vi: "Dưới chân ống máng… một cái đĩa sứ mẻ. Còn cả xương cá!", en: "By the foot of the drainpipe… a chipped porcelain saucer. With fish bones on it!", give: "fish" },
+      { who: "dong", face: "thinking", vi: "Đĩa này không cùng bộ với chén đĩa trong nhà. Nó rơi từ đâu xuống?", en: "It doesn't match any of the china in this flat. So where did it fall from?" },
+      { who: "dong", face: "surprised", vi: "Còn kẹt sát chân lan can… một quả bóng cao su. Ướt sũng.", en: "And wedged against the railing… a rubber ball. Soaking wet.", give: "ball" },
+      { who: "dong", face: "thinking", vi: "Con dấu «Đồn điền Đất Đỏ». Có lẽ cũng từ trên lầu rơi xuống, như cái đĩa.", en: "Stamped “Red Earth Plantation”. Probably came down from upstairs too, like the saucer." },
+      { who: "dong", face: "thinking", vi: "Mép quả bóng có một vết khía hình lưỡi liềm, gọn như dao cắt. Cạnh con dấu còn một hàng số dập chìm: «Mẫu 41 · 9/1930».", en: "There's a crescent-shaped nick on its rim, clean as a knife cut. And next to the stamp, a line of pressed numbers: “Sample 41 · 9/1930”." },
+      { who: "dong", face: "thinking", vi: "Trong lòng vết khía có một cái móc cao su nhỏ nhô lên, như ba-via. Răng nào cắn ra được thế.", en: "Inside the crescent, a tiny raised hook of rubber, like a burr. No tooth did that." },
+      { who: "dong", face: "thinking", vi: "Đĩa khô, bóng ướt sũng. Quả bóng đã nằm ngoài mưa, cái đĩa thì không… Có lẽ chúng không rơi xuống cùng một lúc.", en: "Dry saucer, soaked ball. The ball sat out in the rain; the saucer didn't… Maybe they didn't come down at the same time." },
+      { who: "dong", face: "surprised", vi: "Trong rãnh con dấu… một vệt nâu đỏ đã khô. Mưa cả đêm mà vẫn chưa trôi hết.", en: "In the grooves of the stamp… a dried reddish-brown stain. A whole night of rain, and it still hasn't washed out." },
+      { who: "dong", face: "thinking", vi: "Còn cả mấy vết răng nhỏ xíu. Răng mèo. Bijou đã ngậm nó về đây.", en: "And tiny tooth marks. A cat's. Bijou carried it here." },
+      { who: "dong", face: "thinking", vi: "Bijou đâu có bị thương. Vậy đây là máu của ai?", en: "Bijou isn't hurt. So whose blood is this?" },
     ],
-    chair: [{ who: "dong", face: "smile", vi: "Ghế nhung của bà Duval. Lông kem bám đầy — chỗ ngủ thứ hai của Bijou.", en: "Madame Duval's velvet armchair. Covered in cream fur — Bijou's second bed." }],
+    chair: [{ who: "dong", face: "smile", vi: "Ghế nhung của bà Duval. Lông kem bám đầy — chỗ ngủ thứ hai của Bijou.", en: "Madame Duval's velvet armchair, covered in cream fur — Bijou's second bed." }],
   },
-  duvalWait: [{ who: "duval", vi: "Cậu còn đứng đó làm gì? Tôi không trả tiền để cậu ngắm nhà tôi. Tìm con Bijou đi!", en: "Why are you standing there? I am not paying you to admire my flat. Find Bijou!" }],
+  duvalWait: [{ who: "duval", vi: "Cậu còn đứng đó làm gì? Tôi không trả tiền để cậu ngắm nhà tôi. Tìm con Bijou đi!", en: "What are you standing there for? I'm not paying you to admire my flat. Find Bijou!" }],
   duvalReady: [
-    { who: "dong", face: "smile", vi: "Thưa bà, tôi muốn nghe bà kể lại sáng nay — thật chi tiết.", en: "Madame, I'd like you to tell me about this morning again — in every detail." },
-    { who: "duval", vi: "Lại kể? Người An Nam các cậu chậm hiểu thật. Thôi được, nghe cho kỹ đây!", en: "Again? You people are slow. Very well — listen carefully!" },
+    { who: "dong", face: "smile", vi: "Thưa bà, tôi muốn nghe bà kể lại đêm qua và sáng nay — thật chi tiết.", en: "Madame, I'd like you to take me through last night and this morning — every detail." },
+    { who: "duval", vi: "Lại kể? Người An Nam các cậu chậm hiểu thật. Thôi được, nghe cho kỹ đây!", en: "Again? You people really are slow. Oh, very well — listen carefully!" },
   ],
 
-  /* ---------- cross-examination ---------- */
+  /* ---------- P6 · cross-examination ---------- */
   testimonyIntro: [
-    { who: "narr", vi: "Bà Duval kể lại. Có ba câu mâu thuẫn với vật chứng của bạn: chọn câu đó rồi bấm « Đưa vật chứng ». Bấm « Hỏi thêm » để khai thác. Sai quá bốn lần thì phải nghe lại từ đầu.", en: "Madame Duval tells her story. Three statements contradict your evidence: pick one and press “Present”. Use “Press” to dig for details. Four mistakes and you start over." },
+    { who: "narr", vi: "Bà Duval kể lại. Có ba câu mâu thuẫn với vật chứng của bạn: chọn câu đó rồi bấm « Đưa vật chứng ». Bấm « Hỏi thêm » để khai thác. Sai quá bốn lần thì phải nghe lại từ đầu.", en: "Madame Duval gives her account. Three of her statements contradict your evidence: select one and click “Present”. Use “Press” to dig deeper. Too many wrong answers and you'll have to hear it all again." },
   ],
+  // solve: lines per evidence id that exposes the statement (no solve: a red herring)
   statements: [
     {
       vi: "Sáng nay chỉ có thằng Sang ở nhà với con Bijou.",
-      en: "This morning only Sang was in the flat with Bijou.",
-      answer: "cubi",
+      en: "This morning Sang was the only one home with Bijou.",
       press: [
-        { who: "dong", face: "thinking", vi: "Bà chắc Sang ở nhà suốt buổi sáng?", en: "You're sure Sang was home all morning?" },
-        { who: "duval", vi: "Thì… tôi ngủ dậy lúc tám giờ. Nhưng nó là bồi, không ở nhà thì ở đâu!", en: "Well… I woke at eight. But he's the houseboy — where else would he be?" },
+        { who: "dong", face: "thinking", vi: "Bà chắc Sang ở nhà suốt buổi sáng?", en: "You're certain Sang was home all morning?" },
+        { who: "duval", vi: "Thì… tôi ngủ dậy lúc tám giờ. Nhưng nó là bồi, không ở nhà thì ở đâu!", en: "Well… I got up at eight. But he's the houseboy — where else would he be?" },
       ],
-      solve: [
-        { who: "dong", face: "angry", vi: "Sang không hề ở nhà! Cu Bi thấy anh ấy xách giỏ đi chợ từ sáu giờ — lúc ấy Bijou vẫn còn trên ban công.", en: "Sang wasn't home at all! Cu Bi saw him leave for the market at six — and Bijou was still on the balcony then." },
-        { who: "dong", face: "neutral", vi: "Sang về lúc gần chín giờ, giỏ rau đầy. Khi bà ngủ dậy, con mèo đã mất — còn Sang thì đang ở chợ.", en: "Sang got back near nine with a full basket. When you woke, the cat was gone — and Sang was at the market." },
-        { who: "duval", vi: "Hừm. Lần này thì nó may. Nhưng bồi thì vẫn là bồi.", en: "Hmph. Lucky for him, this time. But a boy is still a boy." },
-      ],
+      solve: {
+        cubi: [
+          { who: "dong", face: "angry", vi: "Lúc Bijou lên tới lan can tầng trên, Cu Bi vẫn còn thấy anh Sang xách giỏ ở đầu đường. Khi con mèo rời ban công nhà bà, Sang không có mặt ở số 14.", en: "When Bijou reached the upstairs railing, Cu Bi could still see Sang up the street with his basket. When your cat left this balcony, Sang wasn't at No. 14." },
+          { who: "duval", vi: "Hừm. Lần này thì nó may. Nhưng bồi thì vẫn là bồi.", en: "Hmph. He got lucky this time. But a servant is still a servant." },
+        ],
+      },
+      wrong: { sang: "wrongSang" },
     },
     {
       vi: "Tôi khoá cửa chính kỹ lắm. Ngoài Sang không ai có chìa khoá.",
-      en: "I lock the front door carefully. Nobody but Sang has a key.",
+      en: "I always lock the front door. Nobody but Sang has a key.",
       press: [
         { who: "dong", face: "neutral", vi: "Còn cửa ban công thì sao, thưa bà?", en: "And the balcony door, madame?" },
-        { who: "duval", vi: "Cửa ban công thì tôi để khép hờ cho mát. Sài Gòn nóng thế cơ mà! Nhưng ai mà trèo lên tận tầng hai?", en: "Oh, I leave that ajar for the breeze. Saigon is so hot! But who could climb up to the second floor?" },
+        { who: "duval", vi: "Cửa ban công thì tôi để khép hờ cho mát. Sài Gòn nóng thế cơ mà! Nhưng ai mà trèo lên tận tầng hai?", en: "Oh, I leave that ajar for the breeze — Saigon is so dreadfully hot! But who could possibly climb up to the second floor?" },
       ],
     },
     {
       vi: "Con Bijou chưa bao giờ ra ngoài. Ban công cao thế, nó trèo đi đâu được!",
-      en: "Bijou never goes outside. The balcony is far too high — where could she climb?",
-      answer: "fur",
+      en: "Bijou never goes outside. The balcony's far too high — where would she climb to?",
       press: [
         { who: "dong", face: "neutral", vi: "Bà chắc chứ? Mèo leo trèo giỏi lắm.", en: "Are you sure? Cats are excellent climbers." },
-        { who: "duval", vi: "Bijou là mèo quý tộc, cậu thám tử ạ. Nó không leo trèo như lũ mèo hoang ngoài chợ của các cậu!", en: "Bijou is an aristocrat, boy. She does not climb like the alley cats in your markets!" },
+        { who: "duval", vi: "Bijou là mèo quý tộc, cậu thám tử ạ. Nó không leo trèo như lũ mèo hoang ngoài chợ của các cậu!", en: "Bijou is an aristocrat, young man. She does not scramble about like the alley cats in your markets!" },
       ],
-      solve: [
-        { who: "dong", face: "angry", vi: "Ban công cao thật — nhưng ống máng thì không!", en: "The balcony is high — but the drainpipe isn't!" },
-        { who: "dong", face: "smile", vi: "Lông của Bijou mắc trên đinh tán ống máng, ngay sát ban công. Mà cửa ban công thì bà để khép hờ.", en: "Bijou's fur is caught on the drainpipe rivets, right beside the balcony. And you left the balcony door ajar." },
-        { who: "duval", vi: "Con Bijou… tự trèo ra ngoài sao?", en: "Bijou… climbed out by herself?" },
-      ],
+      solve: {
+        cubi: [
+          { who: "dong", face: "angry", vi: "Cu Bi thấy tận mắt: Bijou ngồi trên lan can tầng trên! Con mèo nhà bà đâu có ở yên trong nhà.", en: "Cu Bi saw her with his own eyes — Bijou, sitting on the upstairs railing! Your cat doesn't stay indoors." },
+          { who: "duval", vi: "Con Bijou… tự trèo ra ngoài sao?", en: "Bijou… climbed out all by herself?" },
+        ],
+        fur: [
+          { who: "dong", face: "angry", vi: "Ban công cao thật — nhưng ống máng thì không!", en: "The balcony is high, yes — but the drainpipe is right there!" },
+          { who: "dong", face: "smile", vi: "Lông của Bijou mắc trên đinh tán ống máng, ngay sát ban công. Mà cửa ban công thì bà để khép hờ.", en: "Bijou's fur is caught on the drainpipe rivets, right beside the balcony. And you leave the balcony door ajar." },
+          { who: "dong", face: "thinking", vi: "Đai sắt ống máng nối hai ban công — có thể là lối đi sẵn cho mèo.", en: "The pipe's brackets link both balconies — a ready-made path for a cat, maybe." },
+          { who: "duval", vi: "Con Bijou… tự trèo ra ngoài sao?", en: "Bijou… climbed out all by herself?" },
+        ],
+      },
     },
     {
       vi: "Ngoài tôi ra chẳng ai cho Bijou ăn. Nó chỉ uống kem tươi của tôi thôi!",
-      en: "Nobody feeds Bijou but me. She drinks only my fresh cream!",
-      answer: "fish",
+      en: "Nobody feeds Bijou but me. She drinks nothing but my fresh cream!",
       press: [
         { who: "dong", face: "thinking", vi: "Bijou có thích cá không?", en: "Does Bijou like fish?" },
-        { who: "duval", vi: "Mèo nào chả thích cá! Nhưng nhà tôi không bao giờ cho nó ăn cá, hôi lắm.", en: "What cat doesn't! But I never give her fish in this house — it smells dreadful." },
+        { who: "duval", vi: "Mèo nào chả thích cá! Nhưng nhà tôi không bao giờ cho nó ăn cá, hôi lắm.", en: "What cat doesn't? But I never give her fish in this house — the smell is dreadful." },
       ],
-      solve: [
-        { who: "dong", face: "angry", vi: "Vậy đĩa cá này ở đâu ra? Nó nằm dưới chân ống máng, ngoài ban công nhà bà!", en: "Then where did this fish saucer come from? It was lying at the foot of the drainpipe, on your balcony!" },
-        { who: "dong", face: "smile", vi: "Cu Bi thấy người tầng trên đặt đĩa cá ra lan can. Bijou ngửi thấy, trèo ống máng lên — và cái đĩa rơi xuống.", en: "Cu Bi saw the neighbour upstairs set a saucer of fish on his railing. Bijou smelled it, climbed the drainpipe — and the saucer fell." },
-        { who: "dong", face: "thinking", vi: "Chẳng ai trộm con mèo cả. Nó đi ăn sáng ở nhà hàng xóm.", en: "Nobody stole your cat. She went upstairs for breakfast." },
-      ],
+      solve: {
+        fish: [
+          { who: "dong", face: "angry", vi: "Vậy đĩa cá này ở đâu ra? Nó nằm dưới chân ống máng, ngoài ban công nhà bà!", en: "Then where did this saucer of fish come from? It was lying at the foot of the drainpipe, on your own balcony!" },
+          { who: "dong", face: "smile", vi: "Cu Bi thấy người tầng trên đặt đĩa cá ra lan can. Bijou ngửi thấy, trèo ống máng lên — và cái đĩa rơi xuống.", en: "Cu Bi saw your upstairs neighbour put a saucer of fish out on his railing. Bijou smelled it, climbed the drainpipe — and the saucer fell." },
+          { who: "dong", face: "thinking", vi: "Chẳng ai trộm con mèo cả. Nó đi ăn sáng ở nhà hàng xóm.", en: "Nobody stole your cat. She went upstairs for breakfast." },
+        ],
+      },
     },
   ],
   wrong: [
-    { who: "duval", vi: "Cái đó thì liên quan gì đến con Bijou?! Cậu có biết mình đang nói chuyện với ai không?", en: "And what does that have to do with Bijou?! Do you know who you are speaking to?" },
-    { who: "dong", face: "sad", vi: "…Không đúng chỗ rồi.", en: "…Wrong moment for that." },
+    { who: "duval", vi: "Cái đó thì liên quan gì đến con Bijou?! Cậu có biết mình đang nói chuyện với ai không?", en: "And what has that got to do with Bijou?! Do you know who you're talking to?" },
+    { who: "dong", face: "sad", vi: "…Không đúng chỗ rồi.", en: "…That wasn't the right moment." },
   ],
   wrongSang: [
-    { who: "duval", vi: "Lời của thằng bồi? Cậu định bắt tôi tin lời một thằng bồi à?", en: "The word of a houseboy? You expect me to believe a houseboy?" },
+    { who: "duval", vi: "Lời của thằng bồi? Cậu định bắt tôi tin lời một thằng bồi à?", en: "The word of a houseboy? You expect me to take a servant's word?" },
     { who: "dong", face: "sad", vi: "…Phải có nhân chứng khác.", en: "…I need a different witness." },
   ],
   fail: [
-    { who: "duval", vi: "Đủ rồi! Tôi thuê cậu để tìm mèo, không phải để vặn vẹo tôi!", en: "Enough! I hired you to find my cat, not to cross-examine me!" },
-    { who: "narr", vi: "Bà Duval nổi cáu. Nghe lại lời khai từ đầu (những câu đã vạch ra vẫn được giữ).", en: "Madame Duval loses her temper. Hear the testimony again (statements you exposed stay exposed)." },
+    { who: "duval", vi: "Đủ rồi! Tôi thuê cậu để tìm mèo, không phải để vặn vẹo tôi!", en: "Enough! I hired you to find my cat, not to interrogate me!" },
+    { who: "narr", vi: "Bà Duval nổi cáu. Nghe lại lời khai từ đầu (những câu đã vạch ra vẫn được giữ).", en: "Madame Duval loses her patience. Hear her testimony again from the start (statements you've already exposed stay exposed)." },
   ],
   allSolved: [
-    { who: "duval", vi: "Tầng trên…? Nhưng tầng trên là nhà ông Lemaire — Chánh Mật thám!", en: "Upstairs…? But upstairs is Monsieur Lemaire — the chief of the Sûreté!" },
-    { who: "dong", face: "surprised", vi: "…Chánh Mật thám à.", en: "…The chief of the Sûreté." },
-    { who: "sfx", vi: "Cốc, cốc. — Tiếng gõ cửa nhẹ nhàng, lịch sự.", en: "Tap, tap. — A gentle, polite knock at the door." },
+    { who: "duval", vi: "Tầng trên…? Nhưng tầng trên là nhà ông Lemaire — Chánh Mật thám!", en: "Upstairs…? But upstairs is Monsieur Lemaire — the head of the Sûreté!" },
+    { who: "dong", face: "surprised", vi: "…Chánh Mật thám.", en: "…The head of the Sûreté." },
+    { who: "dong", face: "thinking", vi: "(Tiếng kính vỡ lúc ba giờ. Một người kêu lên rồi tắt ngấm. Và một quả bóng dính máu, có lẽ rơi xuống từ nhà ông ta.)", en: "(Glass breaking at three. A man crying out, then nothing. And a bloodstained ball that probably fell from his flat.)" },
+    { who: "sfx", vi: "Cốc, cốc. — Tiếng gõ cửa nhẹ nhàng, lịch sự.", en: "Tap, tap. — A soft, polite knock at the door." },
+    { who: "narr", vi: "(Đông nhét vội quả bóng cao su vào túi áo.)", en: "(Đông quickly stuffs the rubber ball into his jacket pocket.)" },
   ],
 
-  /* ---------- Lemaire ---------- */
+  /* ---------- P7 · Lemaire returns the cat ---------- */
   lemaire: [
     { who: "lemaire", face: "charm", enter: true, vi: "Bonjour, bà Duval. Tôi nghĩ cô bé này là của bà?", en: "Bonjour, Madame Duval. I believe this young lady belongs to you?" },
-    { who: "narr", cg: true, vi: "Ông Lemaire ôm con Bijou trên tay. Con mèo kêu rừ rừ, râu còn dính vụn cá.", en: "Monsieur Lemaire holds Bijou in his arms. The cat is purring, whiskers still flecked with fish." },
-    { who: "duval", vi: "Bijou! Ôi Bijou của mẹ! Cảm ơn ông, ông Lemaire, cảm ơn!", en: "Bijou! Oh, my Bijou! Merci, Monsieur Lemaire, merci!" },
-    { who: "lemaire", face: "polite", vi: "Cô bé trèo sang ban công nhà tôi từ sáng sớm. Tôi chỉ cho nó ít cá, mong bà không phiền.", en: "She climbed onto my balcony early this morning. I only gave her a little fish — I hope you don't mind." },
-    { who: "lemaire", face: "smirk", vi: "Và đây hẳn là cậu Đông! Con trai ông bạn Đông Đức của tôi. Cha cậu là một người bạn quý của nước Pháp — chúng tôi nợ ông ấy nhiều lắm.", en: "And this must be young Monsieur Đông! Son of my good friend Đông Đức. Your father is a precious friend of France — we owe him a great deal." },
+    { who: "narr", cg: true, vi: "Ông Lemaire ôm con Bijou trên tay. Con mèo kêu rừ rừ, râu còn dính vụn cá. Cổ nó thắt một chiếc nơ lụa đỏ.", en: "Monsieur Lemaire is holding Bijou in his arms. She's purring, her whiskers still flecked with fish. Around her neck is a red silk ribbon." },
+    { who: "duval", vi: "Bijou! Ôi Bijou của mẹ! Cảm ơn ông, ông Lemaire, cảm ơn!", en: "Bijou! Oh, my darling Bijou! Merci, Monsieur Lemaire, merci!" },
+    { who: "lemaire", face: "polite", vi: "Cô bé trèo sang ban công nhà tôi từ sáng sớm, như mọi khi. Tôi vẫn để phần cho nó ít cá.", en: "She came over to my balcony early this morning, as she often does. I always save a little fish for her." },
+    { who: "dong", face: "thinking", vi: "(Chứ không phải chính ông đặt đĩa cá ở đó để dụ nó lên sao?)", en: "(Or did you put that fish out to lure her up?)" },
+    { who: "duval", vi: "Ôi, nơ mới! Ông Lemaire chu đáo quá!", en: "Oh, a new ribbon! Monsieur Lemaire, how thoughtful!" },
+    { who: "lemaire", face: "polite", vi: "Cái nơ cũ vướng vào lan can, rách mất, còn cái chuông thì rơi đâu mất rồi. Một món quà nhỏ thôi, thưa bà.", en: "Her old one caught on the railing and tore, and the bell fell off somewhere. Just a small gift, madame." },
+    { who: "dong", face: "thinking", vi: "(Nơ đỏ, không chuông. Trong ảnh là nơ nhung xanh, chuông bạc chữ B. Lông cằm nó còn ẩm, thơm mùi xà phòng — mà trời tạnh từ trước sáng.)", en: "(Red ribbon, no bell. In the photo it's blue velvet with a silver “B” bell. And the fur on her chin is still damp and smells of soap — though the rain stopped before dawn.)" },
+    { who: "dong", face: "thinking", vi: "(Mèo ghét nước. Một ông Chánh Mật thám lại đi tắm cho mèo nhà hàng xóm… Cái nơ nhung xanh và cái chuông bạc chữ B đã đi đâu?)", en: "(Cats hate water. The head of the Sûreté, bathing his neighbour's cat… Where did the blue velvet ribbon and the silver B bell go?)" },
+    { who: "lemaire", face: "smirk", exitCg: true, vi: "Và đây hẳn là cậu Đông! Con trai ông bạn Đông Đức của tôi. Cha cậu là một người bạn quý của nước Pháp.", en: "And you must be young Đông! Son of my good friend Đông Đức. Your father is a dear friend of France." },
     { who: "dong", face: "neutral", vi: "…Ông biết cha tôi?", en: "…You know my father?" },
-    { who: "lemaire", face: "charm", vi: "Ở Sài Gòn, ai mà không biết ông Đức. Này — con mèo mê quả bóng này cả buổi sáng. Quà của ông bạn Delmas trên đồn điền. Cậu giữ lấy làm kỷ niệm «vụ án» đầu tiên nhé.", en: "In Saigon, who doesn't? Here — the cat played with this ball all morning. A gift from my friend Delmas, at the plantation. Do keep it, a souvenir of your first little “case”.", give: "ball" },
-    { who: "dong", face: "thinking", vi: "«Đồn điền Đất Đỏ»… Ông Delmas là ai vậy, thưa ông?", en: "“Red Earth Plantation”… Who is Monsieur Delmas, sir?" },
-    { who: "lemaire", face: "irritated", vi: "Một người bạn cũ. Cậu Đông thân mến — tò mò là đức tính của thám tử. Nhưng ở Sài Gòn này, tò mò quá thì không tốt cho sức khoẻ. Cho cả cậu… lẫn cha cậu.", en: "An old friend. My dear Đông — curiosity is a fine quality in a detective. But in Saigon, too much of it is bad for one's health. Yours… and your father's." },
-    { who: "lemaire", face: "cold", exit: true, vi: "Chúc bà một ngày tốt lành, bà Duval. Cậu Đông — nhớ gửi lời hỏi thăm thân thiết của tôi tới ông Đức nhé.", en: "Good day, Madame Duval. Monsieur Đông — do give my warmest regards to Monsieur Đức." },
-    { who: "dong", face: "thinking", vi: "(Cười thân thiện, nói như dao. Ông ta biết cha — và không muốn ai hỏi về đồn điền kia…)", en: "(A friendly smile, words like a knife. He knows Father — and he wants no questions about that plantation…)" },
-    { who: "duval", show: "sang", vi: "Sang! Đứng đực ra đó làm gì? Đi hâm sữa cho con Bijou. Lần sau đi chợ thì phải báo tôi một tiếng!", en: "Sang! Don't just stand there gaping. Go and warm some milk for Bijou. And next time you go to market, you tell me first!" },
+    { who: "lemaire", face: "charm", vi: "Ở Sài Gòn, ai mà không biết ông Đức.", en: "Who in Saigon doesn't know Monsieur Đức?" },
+    { who: "lemaire", face: "polite", show: "sang", vi: "À, bà Duval, tiện đây cho tôi hỏi: bà có thấy quả bóng cao su con Bijou hay chơi không? Chắc nó lăn từ ban công nhà tôi xuống.", en: "Ah, Madame Duval, while I'm here: have you seen a rubber ball Bijou likes to play with? It must have rolled off my balcony.", give: "words" },
+    { who: "duval", vi: "Bóng nào? Tôi đâu có thấy.", en: "A ball? I haven't seen any ball." },
+    { who: "lemaire", face: "polite", vi: "Còn cậu Đông? Cậu có thấy món đồ chơi nhỏ đó của tôi đâu không? Nếu có thì phiền cậu trả lại.", en: "And you, young Đông? Have you seen my little toy anywhere? If you have, I'd be grateful to have it back." },
+    { who: "lemaire", face: "polite", vi: "Tất nhiên, nếu thứ đó không phải đồ chơi mà là vật chứng của chuyện gì, Sở Mật thám sẽ phải lập biên bản, và người đầu tiên phải ra Bót khai là người giữ nhà này — cậu bồi.", en: "Of course, if it turns out to be not a toy but evidence of something, the Sûreté will have to open a file — and the first person called in to make a statement would be the one who keeps this house. The houseboy." },
+    { who: "dong", face: "thinking", vi: "(Trả lại thì anh Sang khỏi bị lôi ra Bót. Giữ lại thì mình nói dối người có quyền bắt mình khai ra mọi thứ… Ướt, dính máu, có vết răng mèo, có số mẫu. Nếu nó là vật chứng, thì đây là món duy nhất.)", en: "(Hand it back, and Sang won't be hauled down to the Bót. Keep it, and I'm lying to a man who can make me account for everything… Wet, bloodied, cat's tooth marks, a sample number. If it's evidence, it's the only piece there is.)" },
+    { who: "dong", face: "thinking", vi: "(Trả lại thì mất luôn quả bóng. Mà giữ thì mình đâu có rút lại được lời nói dối. Biết đâu mấy tháng nữa mình lại ước hồi đó trả lời khác đi.)", en: "(If I give it back, it's gone. And if I keep it, I can't take back the lie. I might be wishing I'd answered differently months from now.)" },
+  ],
+  // the player's answer (UI.choiceKeep / UI.choiceGive)
+  keepBall: [
+    { who: "dong", face: "neutral", vi: "Không, thưa ông. Tôi không thấy.", en: "No, monsieur. I haven't seen it." },
+    { who: "lemaire", face: "cold", vi: "Nếu không thấy thì thật ngại quá… Tôi sẽ cho người tìm quanh khu nhà. Nếu nó còn ở đâu đó trong nhà này, sẽ có người phải giải thích.", en: "If not, how awkward… I'll have my men search around the building. If it's still somewhere in this house, someone will have some explaining to do." },
+    { who: "dong", face: "thinking", vi: "(Nếu ông ta biết mình nói dối… thì người tiếp theo phải ra Bót là mình.)", en: "(If he ever finds out I lied… the next one down at the Bót is me.)" },
+  ],
+  giveBall: [
+    { who: "dong", face: "neutral", vi: "Có, nó đây.", en: "Yes, here it is." },
+    { who: "narr", vi: "(Đông lấy quả bóng trong túi ra. Ông Lemaire cầm lấy, bỏ vào túi áo.)", en: "(Đông takes the ball out of his pocket. Lemaire takes it and pockets it.)", take: "ball" },
+    { who: "lemaire", face: "smirk", vi: "Cảm ơn cậu. Cậu thật thà lắm.", en: "Thank you. You're an honest young man." },
+    { who: "lemaire", face: "polite", vi: "Vậy là xong, bà Duval. Không ai trong nhà bà phải ra Bót khai gì cả. Tôi bảo đảm.", en: "Then that's the end of it, madame. No one in your household will need to make any statement. You have my word." },
+  ],
+  lemaireAfter: [
+    { who: "lemaire", face: "smirk", vi: "Chúc bà một ngày tốt lành, bà Duval. Còn cậu Đông — nhắn ông Đức giúp tôi: thoả thuận của chúng tôi vẫn như cũ.", en: "Good day, Madame Duval. And Đông — give your father a message from me: our arrangement still stands." },
+    { who: "lemaire", face: "smirk", exit: true, vi: "Riêng cậu, tò mò là đức tính của thám tử, cậu Đông. Nhưng ở Sài Gòn, tò mò quá thì không tốt cho sức khoẻ. Của cậu… và của cha cậu.", en: "As for you: curiosity is a fine quality in a detective, young man. But in Saigon, too much of it can be bad for one's health. Yours… and your father's." },
+    { who: "dong", face: "thinking", vi: "(Lời đe doạ? Thoả thuận? Cha thì dính dáng gì tới Chánh Mật thám… và tới chuyện xảy ra trên đó đêm qua?)", en: "(A threat? An arrangement? What does Father have to do with the head of the Sûreté… or with whatever happened up there last night?)" },
+    { who: "duval", vi: "Sang! Đứng đực ra đó làm gì? Đi hâm sữa cho con Bijou. Lần sau đi chợ thì phải báo tôi một tiếng!", en: "Sang! Don't just stand there gawping. Go and warm some milk for Bijou. And next time you go to market, you tell me first!" },
     { who: "sang", vi: "Dạ… thưa bà.", en: "Yes… Madame." },
-    { who: "duval", vi: "Còn ông Đông… trời ơi, con trai ông Đức! Sao ông không nói sớm? Đây, năm đồng — à không, mười đồng. Cho tôi gửi lời thăm ông nhà nhé!", en: "And Monsieur Đông… mon Dieu, the son of Monsieur Đức! Why didn't you say so? Here, five piastres — no, ten. Do give my regards to your father!" },
-    { who: "dong", face: "sad", vi: "(Vừa nãy còn là «cậu An Nam», giờ đã thành «ông Đông». Với con trai ông Đức thì niềm nở — còn anh Sang thì không được nổi một lời xin lỗi.)", en: "(A minute ago I was “you natives”; now I am “Monsieur Đông”. For Đức's son, smiles — for Sang, not one word of apology.)" },
-    { who: "dong", face: "neutral", vi: "Anh Sang. Không ai trong căn phòng này sẽ nói ra — nhưng anh vô tội. Tôi biết điều đó.", en: "Sang. Nobody in this room will ever say it — but you are innocent. I know it." },
-    { who: "sang", vi: "…Cảm ơn cậu. Lần đầu có người nói với tôi câu đó.", en: "…Thank you, sir. It is the first time anyone has told me that." },
-    { who: "dong", face: "smile", vi: "Vụ án đầu tiên. Mười đồng bạc nhờ tên của cha… và một quả bóng cao su.", en: "My first case. Ten piastres thanks to Father's name… and a rubber ball." },
+    { who: "duval", vi: "Còn ông Đông… trời ơi, con trai ông Đức! Sao ông không nói sớm? Đây, năm đồng — à không, mười đồng. Cho tôi gửi lời thăm ông nhà nhé!", en: "And Monsieur Đông… mon Dieu, Monsieur Đức's son! Why didn't you say so? Here, five piastres — no, ten. And do give my regards to your father!" },
+    { who: "dong", face: "sad", vi: "(Vừa nãy còn là «cậu An Nam», giờ đã thành «ông Đông». Với con trai ông Đức thì niềm nở — còn anh Sang thì không được nổi một lời xin lỗi.)", en: "(A minute ago I was one of “you natives”. Now I'm “Monsieur Đông”. Smiles for Đức's son — and not one word of apology for Sang.)" },
+    { who: "dong", face: "neutral", vi: "Anh Sang, anh vô tội. Tôi luôn tin tưởng anh mà.", en: "Sang, you're innocent. I've always believed you." },
+    { who: "sang", vi: "…Cảm ơn cậu. Lần đầu có người nói với tôi câu đó.", en: "…Thank you, sir. No one has ever said that to me before." },
+    { who: "dong", face: "thinking", vi: "Vụ mèo đã xong. Nhưng nhân chứng duy nhất của chuyện đêm qua… lại là một con mèo.", en: "The cat case is closed. But the only witness to what happened last night… is a cat." },
   ],
 
-  /* ---------- epilogue ---------- */
+  /* ---------- P8 · that evening ---------- */
   evening: [
-    { who: "narr", vi: "Chiều hôm đó, văn phòng nhỏ trên phố Catinat.", en: "That evening, the little office on rue Catinat." },
-    { who: "dong", face: "smile", vi: "Mười đồng bạc — năm đồng nhờ tài, năm đồng nhờ tên cha. Cha mà biết chắc cười cho.", en: "Ten piastres — five for my work, five for Father's name. Father would laugh if he knew." },
-    { who: "cubi", face: "grin", enter: true, vi: "Anh thám tử! Có ông bồi nhà anh gửi thư nè. Ổng dặn đưa tận tay!", en: "Mister detective! Your family's servant sent a letter. He said to put it right in your hand!" },
+    { who: "narr", vi: "Chiều hôm đó, văn phòng nhỏ trên phố Catinat.", en: "That evening. The little office on rue Catinat." },
+    { who: "dong", face: "thinking", vi: "Mười đồng bạc cho một con mèo. Nhưng lúc ba giờ sáng có người kêu lên rồi tắt ngấm, và quả bóng dính máu ấy, có lẽ rơi xuống từ nhà Lemaire.", en: "Ten piastres for a cat. But at three this morning, a man cried out and went silent — and the ball that probably fell from Lemaire's flat has blood on it." },
+    { who: "cubi", face: "grin", enter: true, vi: "Anh thám tử! Báo chiều nè. Với có ông bồi nhà anh gửi thư, dặn đưa tận tay!", en: "Mister detective! Evening paper. And a servant from your family's house dropped off a letter — said to give it to you and nobody else!" },
+    { who: "dong", face: "neutral", vi: "Đưa tờ báo đây trước.", en: "The paper first." },
+  ],
+  afterPaper: [
+    { who: "dong", face: "angry", vi: "Không một dòng nào về số 14. Có người kêu lên rồi im bặt, có máu trên quả bóng, mà báo im re.", en: "Not a word about number 14. A man cried out and fell silent, there's blood on that ball, and the paper says nothing." },
+    { who: "dong", face: "thinking", vi: "«Sở Mật thám: một tuần bình yên.» Hoặc chưa ai biết chuyện đêm qua… hoặc có người không muốn ai biết.", en: "“Sûreté reports a quiet week.” Either nobody knows about last night yet… or someone doesn't want anybody to know." },
+    { who: "narr", vi: "(Phải điều tra căn hộ nào? Đưa ra vật chứng.)", en: "(Which flat needs investigating? Present your evidence.)" },
+  ],
+  deduceWrong: [{ who: "dong", face: "thinking", vi: "(Không… Cái gì đã rơi xuống từ trên đó đêm qua?)", en: "(No… What came down from up there last night?)" }],
+  // only on the route where the ball was handed back, before deduceRight
+  deduceGaveBall: [{ who: "dong", face: "sad", vi: "Mình đã đổi quả bóng lấy sự yên ổn của anh Sang. Giờ chỉ còn lời hắn… và trí nhớ của mình.", en: "I traded the ball for Sang's peace of mind. Now all I have is his word… and my memory." }],
+  deduceRight: [
+    { who: "dong", face: "angry", vi: "Cu Bi nghe kính vỡ và tiếng kêu ở lầu ba lúc ba giờ sáng. Và chính miệng Lemaire nói quả bóng ấy chắc lăn từ ban công nhà ông ta. Căn hộ lầu ba. Nhà Lemaire.", en: "Cu Bi heard glass break and a man cry out on the third floor at three in the morning. And Lemaire said it himself — the ball probably rolled off his balcony. The third-floor flat. Lemaire's." },
+    { who: "dong", face: "thinking", vi: "Chánh Mật thám. Muốn đụng tới căn hộ đó, mình cần nhiều hơn những gì mình đang có.", en: "The head of the Sûreté. To touch that flat, I'll need a lot more than I've got." },
+  ],
+  beforeNote: [
+    { who: "cubi", face: "whisper", vi: "Còn thư nè anh.", en: "And here's your letter." },
     { who: "dong", face: "surprised", vi: "Thư của cha…?", en: "A letter from Father…?", give: "note" },
   ],
   afterNote: [
-    { who: "dong", face: "thinking", vi: "Cha chưa bao giờ viết thư cho mình. Chuyện gì mà «hệ trọng»?", en: "Father has never written to me. What could be “important”?" },
-    { who: "cubi", face: "whisper", vi: "Anh có cần trợ lý không? Cu Bi làm không công cũng được… à, một xu một ngày.", en: "Do you need an assistant? Cu Bi works for free… well, one cent a day." },
+    { who: "dong", face: "thinking", vi: "Cha chưa bao giờ viết thư cho mình. Chuyện gì mà «hệ trọng»?", en: "Father has never written to me. Not once. What's so important?" },
+    { who: "dong", face: "thinking", vi: "(«Thoả thuận của chúng tôi vẫn như cũ.» Lemaire… và cha.)", en: "(“Our arrangement still stands.” Lemaire… and Father.)" },
+    { who: "cubi", face: "whisper", vi: "Anh mà đụng tới ông chánh mật thám thì phải có người canh phố cho anh. Cu Bi làm cho — một xu một ngày.", en: "If you're taking on the Sûreté chief, you'll need someone watching the street for you. Cu Bi's your man — one cent a day." },
     { who: "dong", face: "smile", vi: "Mai quay lại đây. Một xu một ngày — nhận.", en: "Come back tomorrow. One cent a day — you're hired." },
-    { who: "cubi", face: "surprised", vi: "Thật hả anh?! Mai em tới từ sáu giờ!", en: "Really?! I'll be here at six tomorrow!" },
-    { who: "dong", face: "smile", vi: "Còn giờ thì… về nhà ăn cơm đã.", en: "And right now… I'm going home for dinner." },
+    { who: "cubi", face: "surprised", vi: "Thật hả anh?! Mai em tới từ sáu giờ!", en: "Honest?! I'll be here at six sharp!" },
+    { who: "dong", face: "smile", vi: "Còn giờ thì… về nhà ăn cơm.", en: "But right now… I'm going home for dinner." },
+  ],
+
+  /* ---------- P9 · epilogue ---------- */
+  // Đông, years later, over a black screen
+  future: [
+    { who: "future", vi: "Tôi không bao giờ được nghe cha nói điều cha định nói tối hôm ấy.", en: "I never got to hear Father say what he meant to tell me that night." },
+  ],
+  // the same hour, at the post office
+  stinger: [
+    { who: "narr", vi: "Cùng lúc ấy, ở Bưu điện Sài Gòn.", en: "At that very hour, in the Saigon Central Post Office." },
+    { who: "narr", vi: "Một lá thư bảo đảm. Người gửi: Đông Đức. Người nhận: Đông, con trai ông.", en: "A registered letter. From: Đông Đức. To: Đông, his son." },
+    { who: "narr", vi: "Người đưa thư sẽ không bao giờ mang nó tới.", en: "No postman will ever bring it to him." },
   ],
 };

@@ -1,4 +1,4 @@
-# Huyết Án Phố Catinat / Blood on Rue Catinat — web demo (Prologue slice)
+# Huyết Án Phố Catinat / Blood on Rue Catinat — web demo (Prologue + Chapter 1)
 
 A Đông Tóc Đỏ (The Red-Haired Detective) mystery.
 
@@ -10,7 +10,11 @@ python -m http.server 8137 --directory web-demo
 ```
 Then open http://localhost:8137. Opening `index.html` directly from disk also works, but fonts need internet.
 
-## What's playable — the whole Prologue, "Madame Duval's Cat" (~15–25 min)
+## What's playable
+
+The whole Prologue, "Madame Duval's Cat" (~15–25 min), then Chapter 1, "Death in a Locked Room" (title screen → "Chapter 1", or play on from the Prologue). Chapter 1 code is in `chapter1.js`, its text in `strings_ch1.js`.
+
+### Prologue
 1. Title → chapter card → **office**: examine objects; Madame Duval bursts in and hires Đông (photo of Bijou).
 2. **Rue Catinat**: walk with ← → / A D or click the pavement. Talk to **Cu Bi** (shoeshine boy, the key witness) and **Sang** (the accused houseboy); find cat fur on the **drainpipe**. Then "Go up to Mme Duval's flat".
 3. **Madame Duval's flat**: search the basket, balcony door, drainpipe, balcony (the **fish saucer**), then question her.
@@ -18,7 +22,7 @@ Then open http://localhost:8137. Opening `index.html` directly from disk also wo
 5. **Lemaire** knocks with the cat → cutscene → he gives Đông the "Red Earth Plantation" rubber ball and mentions his father; Sang is cleared.
 6. **Evening, office**: Cu Bi brings Father's note (handwriting shown in the chosen language) → end card.
 
-All 7 evidence items have art in the Case File (click the picture to enlarge it). VI/EN switch top-right, at any moment.
+All 11 Prologue evidence items have art in the Case File (click the picture to enlarge it). VI/EN switch top-right, at any moment.
 
 ## Files
 - `strings.js`: **every line of text in VI and EN**. Edit dialogue here.

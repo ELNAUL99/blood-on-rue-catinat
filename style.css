@@ -90,6 +90,9 @@ html, body {
 }
 
 .ground { position: absolute; left: 0; right: 0; bottom: 0; cursor: crosshair; }
+/* Dialogue on screen (or a spot's action running): nothing in the scene is clickable. */
+#stage.talking .hotspot, #stage.talking .ground,
+#stage.busy .hotspot, #stage.busy .ground { pointer-events: none; }
 
 /* ---------- dialogue ---------- */
 #dialog {
@@ -153,6 +156,7 @@ html, body {
 /* During a cutscene: low and to the right (faces are up top, Cu Bi is bottom-left), no portrait. */
 #stage.dialog-cg #dialog { top: auto; bottom: 28px; left: 560px; height: 260px; }
 #stage.dialog-cg #portrait { display: none; }
+#stage.dialog-cg.dialog-side #dialog { left: 1180px; }
 
 #portrait.pending {
   display: flex;
@@ -345,12 +349,12 @@ html, body {
 .casefile {
   width: 1500px;
   height: 840px;
-  padding: 60px 80px;
+  padding: 44px 80px 40px;
   background: url(assets/ui_board.jpg) center / 100% 100%;
   position: relative;
 }
 .casefile h3 {
-  margin: 0 0 30px;
+  margin: 0 0 18px;
   display: inline-block;
   padding: 6px 30px;
   background: var(--paper);
@@ -363,9 +367,9 @@ html, body {
 .ev-grid { gap: 18px; }
 .ev {
   width: 172px;
-  height: 196px;
+  height: 186px;
   background: url(assets/ui_evidence_frame.png) center / 100% 100%;
-  padding: 34px 18px 10px;
+  padding: 30px 18px 8px;
   text-align: center;
   cursor: pointer;
   transition: transform .12s;
@@ -374,15 +378,15 @@ html, body {
 .ev.sel { transform: scale(1.06); filter: drop-shadow(0 0 14px #f6d27a); }
 .ev-thumb { width: 104px; height: 104px; object-fit: cover; display: block; margin: 0 auto 4px; border: 2px solid rgba(59, 36, 24, .4); }
 .ev .name { font: 600 19px/1.05 "EB Garamond", serif; }
-.ev-detail { display: flex; gap: 26px; align-items: stretch; margin-top: 22px; }
+.ev-detail { display: flex; gap: 26px; align-items: stretch; }
 .ev-desc {
   flex: 1;
   min-height: 150px;
   padding: 16px 26px;
   background: rgba(241, 230, 204, .94);
   border: 5px solid var(--wood);
-  font-size: 30px;
-  line-height: 1.28;
+  font-size: 28px;
+  line-height: 1.25;
 }
 .ev-desc b { font: 700 32px "Playfair Display", serif; }
 .ev-desc p { margin: 8px 0 0; }
@@ -390,20 +394,23 @@ html, body {
 /* evidence picture, with the father's handwriting laid over the blank card */
 .ev-art { position: relative; flex: none; }
 .ev-art img { display: block; width: 100%; height: 100%; object-fit: cover; border: 4px solid var(--wood); }
-.ev-art.big { width: 250px; height: 250px; }
+.ev-art.big { width: 230px; height: 230px; }
 .ev-art.huge { width: 720px; height: 720px; }
 .note-hand {
-  /* sits inside the blank sheet of ev_note.jpg (sheet: x 18-82%, y 5-94% of the picture) */
+  /* sits on the blank sheet of the v3 ev_note.jpg: corners at about (22,22) (68,16) (78,76) (31,84) %,
+     tilted -7.7deg; the writing runs across the fold, as on a real letter */
   position: absolute;
-  left: 24%;
-  top: 16%;
-  width: 52%;
-  font: 600 13px/1.5 "Dancing Script", cursive;
+  left: 29%;
+  top: 27%;
+  width: 42%;
+  transform: rotate(-7.7deg);
+  transform-origin: 50% 0;
+  font: 600 11px/1.5 "Dancing Script", cursive;
   color: #3a2414;
   white-space: pre-line;
   pointer-events: none;
 }
-.ev-art.huge .note-hand { font-size: 38px; }
+.ev-art.huge .note-hand { font-size: 31px; }
 .ev-art.zoomable { cursor: zoom-in; }
 .ev-art.zoomable::after {
   content: "🔍";
@@ -431,7 +438,24 @@ html, body {
 .note-view .hint { font: italic 30px "EB Garamond", serif; color: var(--paper); }
 
 /* scene choice button (go upstairs / question again) */
-.scene-btn { position: absolute; top: 470px; right: 40px; z-index: 25; }
+.scene-btn { position: absolute; top: 470px; right: 40px; z-index: 25; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+/* P7: the player's answer to Lemaire */
+.choice-bar { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); z-index: 40; display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
+.choice-bar .paper-btn { font-size: 40px; padding: 18px 54px; }
+
+/* a dialogue choice (Chapter 1 dinner): options stacked in the middle of the screen */
+.choice-menu {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+  z-index: 30;
+}
+.choice-menu .paper-btn { white-space: normal; max-width: 1300px; font-size: 36px; }
 
 /* NPCs */
 .actor.enter { animation: enter .5s ease-out; }
@@ -460,7 +484,9 @@ html, body {
 #cg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 15; animation: cg .8s ease-out; }
 @keyframes cg { from { opacity: 0; transform: scale(1.04); } }
 .tm-count.done { color: #f6d27a; }
-.casefile .actions { position: absolute; right: 80px; bottom: 50px; display: flex; gap: 20px; }
+.ev-row { display: flex; gap: 26px; align-items: flex-end; margin-top: 14px; }
+.ev-row .ev-detail { flex: 1; min-width: 0; }
+.casefile .actions { display: flex; flex-direction: column; gap: 16px; flex: none; }
 
 /* ---------- stamp & fade ---------- */
 #stamp {
@@ -505,6 +531,9 @@ html, body {
 /* the plantation name stamped round the ring on the rubber ball */
 .stamp-letters { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
 .stamp-letters text { fill: #24474b; opacity: .82; font-family: "Playfair Display", serif; font-weight: 600; letter-spacing: .3px; }
+/* pressed into the brown rubber of the ball; engraved on the silver bell in the photo */
+.stamp-letters.ball text { fill: #ecd3ad; opacity: .72; }
+.stamp-letters.bell text { fill: #2f3438; opacity: .9; font-weight: 700; }
 
 /* end card: Đông's bust portrait, framed, beside the "to be continued" text */
 .end-bust {
@@ -518,3 +547,48 @@ html, body {
   background: var(--paper) center top / cover no-repeat;
   transform: rotate(-2deg);
 }
+
+/* ---------- cold open & epilogue: rain, flash, black ---------- */
+/* fx_rain.png is a tileable sheet of slanted streaks (made in prepare_assets.py, slope 1:8); two layers
+   at different sizes and speeds read as depth. Each layer moves one tile along the slope per loop. */
+.rain, .rain::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url(assets/fx_rain.png) repeat;
+}
+.rain { z-index: 10; opacity: .55; animation: rain .45s linear infinite; }
+.rain::after { content: ""; background-size: 320px 320px; opacity: .7; animation: rain-far .6s linear infinite; }
+@keyframes rain { to { background-position: -64px 512px; } }
+@keyframes rain-far { to { background-position: -40px 320px; } }
+.blackout { position: absolute; inset: 0; z-index: 12; background: #000; opacity: 0; transition: opacity .7s; pointer-events: none; }
+.blackout.on { opacity: 1; }
+.flash { position: absolute; inset: 0; z-index: 13; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go { animation: flash .6s ease-out; }
+@keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+.title-logo .tagline { margin-top: 26px; font: italic 600 40px "EB Garamond", serif; color: #f6d27a; letter-spacing: 1px; }
+
+/* ---------- the evening paper ---------- */
+.newspaper {
+  width: 1180px;
+  padding: 40px 60px 54px;
+  background: #ece0c2;
+  background-image: radial-gradient(ellipse at 25% 15%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(ellipse at 85% 95%, rgba(120, 90, 40, .22), transparent 60%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+  transform: rotate(-1.2deg);
+  color: #2a1d12;
+}
+.np-mast { text-align: center; font: 900 86px/1 "Playfair Display", serif; letter-spacing: 3px; padding-bottom: 12px; border-bottom: 7px double #2a1d12; }
+.np-date { text-align: center; font: italic 28px "EB Garamond", serif; padding: 8px 0; border-bottom: 2px solid #2a1d12; }
+.np-lead { margin: 26px 0 20px; text-align: center; font: 800 50px/1.12 "Playfair Display", serif; }
+.np-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding-top: 20px; border-top: 2px solid #2a1d12; }
+.np-item h4 { margin: 0 0 12px; font: 700 28px/1.15 "Playfair Display", serif; }
+.np-item p { margin: 0; height: 170px; background: repeating-linear-gradient(to bottom, rgba(42, 29, 18, .3) 0 5px, transparent 5px 16px); }
+
+/* ---------- cut-out rigs (rig.js) ---------- */
+.rig { position: absolute; }
+.rig .rig-joint { position: absolute; inset: 0; }
+.rig .rig-layer { position: absolute; display: block; }
+.rig [hidden] { display: none; }
