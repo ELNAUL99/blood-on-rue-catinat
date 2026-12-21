@@ -119,6 +119,8 @@ function crossExam({ title, statements, intro, wrong, fail, presentEmpty }) {
 
     const show = () => {
       const s = statements[idx];
+      lastSpeaker = null;
+      turnForLine(s); // the others look at whoever is testifying
       showLine({ who: s.who, face: s.face, vi: s.vi, en: s.en }, true);
       $("#next").classList.add("hide");
       count.textContent = `${idx + 1} / ${statements.length}` + (solved.has(idx) ? "  " + t(UI.solved) : "");
@@ -242,9 +244,19 @@ async function ch1Arrival() {
 }
 
 // 1.2 — the interrogation room. Tutorial: no evidence yet, so the right move is Press.
-async function ch1Room() {
+// The Bót interrogation room: Đông sits at the left end of the table, facing Vasseur, who stands at
+// the other end by the window. The room is drawn larger than the villa (its chair seats are ~185 px
+// above the floor), so a man is ~700 px here; the table's top and front legs are drawn over Đông.
+const ROOM_MAN = 700;
+function ch1RoomCast() {
   setBg(CH1_ART.room);
-  ch1Actor("vasseur", 1340, { baseY: 1040, pose: "behind" });
+  addProp("fg_bot_table.png", 1020);
+  ch1Actor("dong", 770, { baseY: 990, pose: "seated", face: "sad", man: ROOM_MAN });
+  ch1Actor("vasseur", 1500, { baseY: 1030, pose: "folded", man: ROOM_MAN });
+}
+
+async function ch1Room() {
+  ch1RoomCast();
   await wait(500);
   await say(SCRIPT1.room);
   await crossExam({
@@ -267,8 +279,10 @@ async function ch1Dinner() {
   const cast = [
     ch1Actor("khiem", 250, { baseY: 1000, pose: "butler" }),
     ch1Actor("lai", 560, { baseY: 1010, pose: "dish" }), // serving
-    ch1Actor("father", 1250, { baseY: 1030, pose: "behind" }), // the patriarch lecturing his son
-    ch1Actor("dong", 1600, { baseY: 1045, pose: "fists" }), // standing up to his father
+    // Father is never mirrored (watch in his LEFT pocket) and is drawn facing left, so Đông stands
+    // on his left, facing him.
+    ch1Actor("dong", 1020, { baseY: 1045, pose: "fists" }), // standing up to his father
+    ch1Actor("father", 1500, { baseY: 1030, pose: "behind" }), // the patriarch lecturing his son
   ];
   cast.forEach(tint);
   await wait(600);
@@ -310,8 +324,7 @@ async function ch1AfterDinner() {
 }
 
 async function ch1RoomAfter() {
-  setBg(CH1_ART.room);
-  ch1Actor("vasseur", 1340, { baseY: 1040, pose: "behind" });
+  ch1RoomCast();
   await wait(500);
   await say(SCRIPT1.roomAfter);
   fadeTo(ch1Desk);
@@ -322,8 +335,10 @@ async function ch1Desk() {
   setBg(CH1_ART.desk);
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
-  ch1Actor("tu", 700, { baseY: 1040 });
-  ch1Actor("vasseur", 1400, { baseY: 1030, pose: "behind" });
+  // Đông is here too: both men are talking to him.
+  ch1Actor("tu", 640, { baseY: 1040 });
+  ch1Actor("dong", 1010, { baseY: 1045, pose: "folded", face: "sad" });
+  ch1Actor("vasseur", 1450, { baseY: 1030, pose: "behind" });
   await wait(600);
   await say(SCRIPT1.desk);
   fadeTo(ch1Study);
@@ -360,7 +375,7 @@ async function ch1Study() {
   let reconOffered = false;
   const buildMenu = () => {
     if (menu) menu.remove();
-    const items = [[UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toGarden, () => fadeTo(ch1Garden)]];
+    const items = [[UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toParlour, () => fadeTo(ch1Parlour)], [UI.toGarden, () => fadeTo(ch1Garden)]];
     if (studyReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Recon)]);
     menu = sceneMenu(items);
   };
@@ -391,32 +406,24 @@ async function ch1Corridor() {
   setBg(CH1_ART.corridor);
   $("#stage").classList.add("dialog-top");
   const talked = (state.flags.talked ||= new Set());
-  const khiem = ch1Actor("khiem", 330, { baseY: 1030, pose: "butler" });
-  const lai = ch1Actor("lai", 690, { baseY: 1020, pose: "nervous" });
-  const nam = ch1Actor("thimnam", 960, { baseY: 1030, pose: "cloth" });
-  const tu = ch1Actor("tu", 1240, { baseY: 1045 });
-  await Promise.all([khiem, lai, nam, tu].map((a) => a.rig.ready));
+  // Spread down the corridor's depth, clear of both walls, the study's side door and the tray table:
+  // Khiêm at the front, Lài halfway, Thím Năm by the kitchen door at the far end.
+  const khiem = ch1Actor("khiem", 760, { baseY: 1045, pose: "butler" });
+  const lai = ch1Actor("lai", 1090, { baseY: 880, pose: "nervous" });
+  const nam = ch1Actor("thimnam", 1190, { baseY: 715, pose: "cloth" });
+  await Promise.all([khiem, lai, nam].map((a) => a.rig.ready));
   const talk = (a, key) =>
     talkSpot(a, async () => {
-      if (key === "tu") {
-        const letterNow = has("letter") && !state.flags.tuLetter;
-        if (!talked.has("tu")) await say(SCRIPT1.tu);
-        else if (!letterNow) await say(SCRIPT1.tuAgain);
-        if (letterNow) {
-          state.flags.tuLetter = true; // he sees the blackmail letter in Đông's hand
-          await say(SCRIPT1.tuLetter);
-        }
-      } else await say(talked.has(key) ? SCRIPT1[key + "Again"] : SCRIPT1[key]);
+      await say(talked.has(key) ? SCRIPT1[key + "Again"] : SCRIPT1[key]);
       talked.add(key);
     });
   const spots = [
     talk(khiem, "khiem"),
     talk(lai, "lai"),
     talk(nam, "thimnam"),
-    talk(tu, "tu"),
     addHotspot({ x: 1400, y: 620, w: 310, h: 370, stage: true, onUse: () => say(SCRIPT1.table) }), // the tray table, right wall (legs too: the room buttons cover its top)
   ];
-  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toGarden, () => fadeTo(ch1Garden)]]);
+  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toParlour, () => fadeTo(ch1Parlour)], [UI.toGarden, () => fadeTo(ch1Garden)]]);
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
     menu.refresh();
@@ -426,6 +433,34 @@ async function ch1Corridor() {
 }
 
 // 1.7 — the back garden: the footprints under the eaves, the well.
+// 1.6 — Uncle Tư has come by and waits in the parlour (script: "by phone or visit").
+async function ch1Parlour() {
+  setBg(CH1_ART.parlour);
+  $("#stage").classList.add("dialog-top");
+  const talked = (state.flags.talked ||= new Set());
+  const tu = ch1Actor("tu", 1250, { baseY: 1070 }); // in front of the dining table, clear of the open French doors
+  await tu.rig.ready;
+  const spots = [
+    talkSpot(tu, async () => {
+      const letterNow = has("letter") && !state.flags.tuLetter;
+      if (!talked.has("tu")) await say(SCRIPT1.tu);
+      else if (!letterNow) await say(SCRIPT1.tuAgain);
+      if (letterNow) {
+        state.flags.tuLetter = true; // he sees the blackmail letter in Đông's hand
+        await say(SCRIPT1.tuLetter);
+      }
+      talked.add("tu");
+    }),
+  ];
+  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toGarden, () => fadeTo(ch1Garden)]]);
+  state.rerender = () => {
+    spots.forEach((s) => s.refresh());
+    menu.refresh();
+  };
+  await wait(500);
+  await say(SCRIPT1.parlourIntro);
+}
+
 async function ch1Garden() {
   setBg(CH1_ART.garden);
   $("#stage").classList.add("dialog-top");
@@ -436,7 +471,7 @@ async function ch1Garden() {
     addHotspot({ x: 960, y: 390, w: 410, h: 490, stage: true, onUse: () => say(SCRIPT1.well) }),
     talkSpot(vasseur, () => say(SCRIPT1.vasseurGarden)),
   ];
-  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toCorridor, () => fadeTo(ch1Corridor)]]);
+  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toParlour, () => fadeTo(ch1Parlour)]]);
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
     menu.refresh();

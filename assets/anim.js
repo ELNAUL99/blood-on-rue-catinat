@@ -10,4 +10,4 @@ const ANIM = { npc_cubi_walk: 8, npc_duval_walk: 8, npc_lemaire_walk: 4 };
 const BALL_STAMP = { x: 0.440, y: 0.526, r: 0.076 };
 const BALL_NUMBERS = { x: 0.613, y: 0.488, size: 3.2, w: 15.5, rot: -16 };
 const PHOTO_BELL = { x: 0.496, y: 0.482, size: 1.1 };
-const ASSET_VERSION = 1797873655;
+const ASSET_VERSION = 1797886567;

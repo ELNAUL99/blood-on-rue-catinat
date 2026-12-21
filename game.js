@@ -61,6 +61,7 @@ async function fadeTo(fn) {
   clearScene();
   fn(); // scenes keep running (waiting on the player) after the fade lifts
   await wait(60);
+  faceEachOther();
   $("#fade").classList.remove("on");
 }
 function clearScene() {
@@ -72,6 +73,7 @@ function clearScene() {
   state.rerender = null;
   state.lineHook = null;
   walker = null;
+  lastSpeaker = null;
   // Every playable scene opens with a line of dialogue a moment after the fade. Until that line has
   // been read nothing in the scene can be clicked, or two conversations would run at once.
   state.inDialog = true;
@@ -102,6 +104,40 @@ function takeEvidence(id) {
   toast(t(UI.lostEvidence) + t(EVIDENCE[id].name));
 }
 const has = (...ids) => ids.every((id) => state.evidence.includes(id));
+
+/* ---------------- who looks at whom ---------------- */
+// Rigs are drawn turned to the left; left alone, everyone would face left whoever they talk to.
+// At the start of a scene each character turns to Đông (Đông to the nearest person); during a
+// conversation the listeners look at the speaker and the speaker at whoever they answer: the
+// person who spoke before them, else Đông. A line can name its listener with `to: "<cid>"`.
+let lastSpeaker = null;
+// On the street Đông is the walking figure, not a standing rig: he counts where he is now.
+const castOnStage = () => {
+  const cast = [...document.querySelectorAll("#world .rig.actor")].filter((a) => !a.hidden && !a.noTurn && a.faceToward);
+  if (walker) cast.push({ who: "dong", walking: true, markX: walker.x, faceToward: (x) => walker.face(x) });
+  return cast;
+};
+function faceEachOther() {
+  const cast = castOnStage();
+  const dong = cast.find((a) => a.who === "dong");
+  const nearest = (a) => cast.filter((b) => b !== a).sort((p, q) => Math.abs(p.markX - a.markX) - Math.abs(q.markX - a.markX))[0];
+  for (const a of cast) {
+    if (a.walking) continue; // the player left him facing the way he walked
+    const to = a === dong || !dong ? nearest(a) : dong;
+    if (to) a.faceToward(to.markX);
+  }
+}
+function turnForLine(line) {
+  if (!line.who || line.who === "narr" || /^\s*[(（]/.test(t(line))) return; // narration and unspoken thoughts
+  const cast = castOnStage();
+  const by = (who) => who && cast.find((a) => a.who === who);
+  const sp = by(line.who);
+  if (!sp) return;
+  const to = by(line.to) || (lastSpeaker !== line.who && by(lastSpeaker)) || (line.who !== "dong" && by("dong"));
+  if (to) sp.faceToward(to.markX);
+  for (const a of cast) if (a !== sp) a.faceToward(sp.markX);
+  lastSpeaker = line.who;
+}
 
 /* ---------------- dialogue ---------------- */
 let dialogLine = null;
@@ -170,6 +206,7 @@ function showLine(line, instant) {
 function say(lines) {
   return new Promise((resolve) => {
     state.inDialog = true;
+    lastSpeaker = null; // a new conversation
     let i = 0;
     let held = false;
     const step = () => {
@@ -186,6 +223,7 @@ function say(lines) {
       if (state.lineHook) state.lineHook(line);
       const show = () => {
         held = false;
+        turnForLine(line);
         showLine(line);
         if (line.give) giveEvidence(line.give);
         if (line.take) takeEvidence(line.take);
@@ -401,9 +439,10 @@ function addProp(file, floorY) {
 // A standing character drawn at `scale` of the common sprite scale, feet at baseY.
 // Characters with a cut-out rig (rig.js) replace their old flat sprite here, at the same height.
 const RIG_OF = { "npc_duval.png": ["duval", 720], "npc_cubi.png": ["cubi", 560], "npc_sang.png": ["sang", 730], "npc_lemaire.png": ["lemaire", 760], "dong_idle.png": ["dong", 760] };
-function addActor({ img, x, baseY, scale, flip = false, hidden = false, pose = "", face = "" }) {
+function addActor({ img, x, baseY, scale, flip = false, hidden = false, pose = "", face = "", rig = "" }) {
   if (RIG_OF[img] && typeof addRigActor === "function") {
-    const [cid, h] = RIG_OF[img];
+    const [base, h] = RIG_OF[img];
+    const cid = rig || base; // rig: another drawing of the same person (lemaire_r: Lemaire facing right)
     // The old flat NPC sprites faced right; every rig drawing faces left. Keep who-faces-whom.
     const r = addRigActor({ cid, x, baseY, height: h * scale, flip: cid === "dong" ? flip : !flip, hidden, pose, face });
     r.classList.add("sprite");
@@ -539,6 +578,7 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
   const still = el("img", "sprite", $("#world"));
   const cv = el("canvas", "sprite", $("#world"));
   const idle = addRigActor({ cid: "dong", x, baseY, height: height * 0.988, pose: "pockets" });
+  idle.noTurn = true; // the walker turns him itself (W.dir)
   idle.classList.add("sprite");
   still.alt = "";
   for (const n of [still, cv]) { n.style.zIndex = z; n.hidden = true; }
@@ -585,6 +625,11 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
   };
   still.onload = place;
   idle.rig.ready.then(place);
+  W.face = (tx) => {
+    if (W.pose === "walk" || W.pose === "run" || Math.abs(tx - W.x) < 2) return;
+    W.dir = tx < W.x ? -1 : 1;
+    place();
+  };
   W.setPose = (p) => {
     W.pose = p;
     W.v = 0;
@@ -1082,6 +1127,8 @@ async function testimony() {
 
   const showStatement = () => {
     const s = SCRIPT.statements[idx];
+    lastSpeaker = null;
+    turnForLine({ who: "duval", vi: s.vi, en: s.en }); // the room turns to her
     showLine({ who: "duval", vi: s.vi, en: s.en }, true);
     $("#next").classList.add("hide");
     count.textContent = `${idx + 1} / ${SCRIPT.statements.length}` + (solved.has(idx) ? "  " + t(UI.solved) : "");
@@ -1177,7 +1224,7 @@ function choosePrologue(labels) {
 async function resolution() {
   $("#bg").src = A("bg_duval.jpg");
   const duval = addActor({ ...FLAT.duval, pose: "fret" });
-  const lemaire = addActor({ ...FLAT.lemaire, hidden: true, pose: "cat" }); // arrives carrying Bijou
+  const lemaire = addActor({ ...FLAT.lemaire, hidden: true, pose: "cat", rig: "lemaire_r" }); // arrives carrying Bijou, facing into the room
   const sang = addActor({ ...FLAT.sang, hidden: true, pose: "nervous" });
   addActor({ ...FLAT.dong, pose: "folded" }).classList.add("still"); // cool and guarded
   // Door patches sit under everyone (z 1); the chaise end sits over anyone at the kitchen door.

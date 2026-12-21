@@ -47,13 +47,14 @@ function loadRig(cid) {
 const NO_MIRROR = new Set(["lemaire", "father"]);
 
 function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face = "", pose = "" }) {
-  if (NO_MIRROR.has(cid)) flip = false;
+  if (NO_MIRROR.has(cid.replace(/_r$/, ""))) flip = false;
   const root = el("div", "rig actor", $("#world"));
   root.markX = x;
   root.markY = baseY;
   root.hidden = hidden;
   root.style.zIndex = Math.round(baseY);
   root.cid = cid;
+  root.who = cid.replace(/_r$/, ""); // lemaire_r: Lemaire drawn facing right (NO_MIRROR)
   const st = { face: "", want: face, pose: "", talking: false, pointing: false, blinkAt: 0, blinkUntil: 0, phase: Math.random() * 10, hx: 0, hy: 0 };
   const rest = REST_FOR[cid] || REST;
   const L = {};
@@ -111,9 +112,9 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
     ready,
     setFace(name) {
       st.want = name;
-      const map = RIG_FACES[cid] || {};
+      const map = RIG_FACES[root.who] || {};
       let want = name && name in map ? map[name] : "";
-      if (!want && st.pose) want = (POSE_FACE[cid] || {})[st.pose] || "";
+      if (!want && st.pose) want = (POSE_FACE[root.who] || {})[st.pose] || "";
       st.face = L["head_" + want] ? want : "";
       if (!L.head) return;
       L.head.hidden = !!st.face;
@@ -141,6 +142,12 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
     },
   };
   root.rig = rig;
+  // Every rig is drawn turned toward the LEFT of the picture. Turn to look at a stage x.
+  root.faceToward = (tx) => {
+    if (root.noTurn || NO_MIRROR.has(root.who) || tx == null || Math.abs(tx - root.markX) < 2) return;
+    flip = cid.endsWith("_r") ? tx < root.markX : tx > root.markX;
+    root.style.transform = flip ? "scaleX(-1)" : "";
+  };
 
   const tick = (now) => {
     if (!root.isConnected) return;
@@ -172,7 +179,7 @@ let rigSpeaker = null;
 function rigSpeak(who, face, on) {
   const actors = [...document.querySelectorAll(".rig.actor")];
   for (const a of actors) {
-    if (a.cid === who) {
+    if (a.who === who) {
       if (face !== undefined) a.rig.setFace(face);
       a.rig.talk(on);
     } else if (on) a.rig.talk(false);

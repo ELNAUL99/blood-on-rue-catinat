@@ -6,6 +6,7 @@ Object.assign(UI, {
   playCh1: { vi: "Chương 1", en: "Chapter 1" },
   continueCh1: { vi: "Sang Chương 1", en: "On to Chapter 1" },
   toCorridor: { vi: "Hành lang bếp", en: "Kitchen corridor" },
+  toParlour: { vi: "Phòng khách", en: "Parlour" },
   toGarden: { vi: "Vườn sau", en: "Back garden" },
   toStudy: { vi: "Phòng làm việc", en: "The study" },
   reconstruct: { vi: "Dựng lại hiện trường", en: "Reconstruct the scene" },
@@ -155,9 +156,9 @@ const SCRIPT1 = {
     { who: "narr", vi: "Sáng hôm sau. Quầy tiếp dân, Bót Catinat.", en: "The next morning. The front desk, Bót Catinat." },
     { who: "narr", give: "bail", vi: "Chú Tư nộp tiền bảo lãnh, tự tay điền cả tờ giấy — họ tên, địa chỉ, quan hệ, số tiền viết bằng chữ, ngày 15/9 — rồi ký. Viên thư ký ký xác nhận.", en: "Uncle Tư pays the bail and fills in the whole form in his own hand — name, address, relationship, the sum in words, the date, 15/9 — then signs. The clerk countersigns." },
     { who: "tu", face: "scowl", vi: "Cha mày với tao cãi nhau ba chục năm. Không có nghĩa tao để người ta treo cổ con ổng.", en: "Your father and I fought for thirty years. Doesn't mean I'll let them hang his son." },
-    { who: "vasseur", face: "stern", vi: "Cậu vẫn đang là nghi phạm chính trong vụ này. Không được phép rời Sài Gòn – Chợ Lớn đâu đấy.", en: "You're still the main suspect in this case. You are not to leave Saigon or Chợ Lớn." },
+    { who: "vasseur", to: "dong", face: "stern", vi: "Cậu vẫn đang là nghi phạm chính trong vụ này. Không được phép rời Sài Gòn – Chợ Lớn đâu đấy.", en: "You're still the main suspect in this case. You are not to leave Saigon or Chợ Lớn." },
     { who: "narr", vi: "Ra tới cửa, Chú Tư dúi cho Đông một xấp giấy.", en: "At the door, Uncle Tư slips Đông a sheaf of papers." },
-    { who: "tu", give: "autopsy", vi: "Bản sao hồ sơ. Ở cái bót này, tiền mua được nhiều thứ.", en: "Copy of the file. In this station, money buys a lot." },
+    { who: "tu", to: "dong", give: "autopsy", vi: "Bản sao hồ sơ. Ở cái bót này, tiền mua được nhiều thứ.", en: "Copy of the file. In this station, money buys a lot." },
     { who: "dong", give: "statements", face: "thinking", vi: "(Biên bản khám nghiệm. Lời khai của cả nhà. Về biệt thự thôi.)", en: "(The autopsy report. Everyone's statements. Back to the villa.)" },
   ],
   // 1.5 — the study
@@ -199,10 +200,11 @@ const SCRIPT1 = {
       { who: "dong", face: "thinking", vi: "Cửa chính. Khung cửa vỡ toác quanh ổ khoá. Tối qua người nhà phải phá cửa mới vào được.", en: "The main door. The frame split around the lock. Last night they had to break it in." },
     ],
   },
-  studyMore: [{ who: "dong", face: "thinking", vi: "(Còn hành lang bếp và vườn sau. Phải nghe người trong nhà nói, và xem chỗ ông Khiêm bảo mình đã chạy qua.)", en: "(There's still the kitchen corridor and the garden. I need to hear the household, and see where Khiêm says I ran.)" }],
+  studyMore: [{ who: "dong", face: "thinking", vi: "(Còn hành lang bếp và vườn sau, rồi Chú Tư đang đợi ở phòng khách. Phải nghe người trong nhà nói, và xem chỗ ông Khiêm bảo mình đã chạy qua.)", en: "(There's still the kitchen corridor and the garden, and Uncle Tư is waiting in the parlour. I need to hear the household, and see where Khiêm says I ran.)" }],
   studyReady: [{ who: "dong", face: "thinking", vi: "(Đủ rồi. Thử dựng lại chuyện đã xảy ra trong căn phòng này.)", en: "(That's enough. Let's rebuild what happened in this room.)" }],
   // 1.6 — corridor and kitchen
   corridorIntro: [{ who: "dong", face: "thinking", vi: "(Hành lang bếp. Cái bàn nhỏ để khay trà, cửa ngách phòng cha, và cửa bếp ra vườn ở cuối.)", en: "(The kitchen corridor. The little table for the tea tray, the side door to Father's study, the kitchen door to the garden at the end.)" }],
+  parlourIntro: [{ who: "dong", face: "thinking", vi: "(Phòng khách. Chú Tư tới, đang đợi mình.)", en: "(The parlour. Uncle Tư has come over and is waiting for me.)" }],
   khiem: [
     { who: "khiem", face: "sorrow", vi: "Cậu Đông. Tôi rất tiếc.", en: "Master Đông. I'm so sorry." },
     { who: "khiem", vi: "Tôi ở trong bếp suốt buổi tối. Không ai đi qua hành lang bếp cả.", en: "I was in the kitchen all evening. Nobody went down the kitchen corridor." },
