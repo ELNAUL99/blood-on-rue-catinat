@@ -1008,7 +1008,7 @@ const FLAT = {
 };
 
 // Every spot in the flat and on its balcony. "Question Mme Duval" appears only once all are examined.
-const FLAT_SPOTS = ["basket", "chair", "door", "pipe", "balcony"];
+const FLAT_SPOTS = ["basket", "chair", "door", "pipe", "plate", "ball"];
 const flatLooked = () => (state.flags.flatLooked ||= new Set());
 const flatReady = () => FLAT_SPOTS.every((k) => flatLooked().has(k)) && has("fish", "ball");
 
@@ -1074,18 +1074,28 @@ const balconyPxPerM = (baseY) => 195 + (baseY - 800) * 0.975;
 async function balcony() {
   $("#bg").src = A("bg_duval_balcony.jpg");
   const looked = flatLooked();
-  const props = looked.has("balcony") ? [] : [addProp("prop_balcony_shard.png", 800), addProp("prop_balcony_ball.png", 1000)];
+  // The piece of plate (with the fish head) and the ball are two separate finds, each with its own
+  // cut-out, hotspot and lines. What Đông makes of the two together comes once he has both.
+  const finds = [
+    { key: "plate", prop: "prop_balcony_shard.png", depth: 800, area: { x: 1010, y: 710, w: 200, h: 150 } }, // at the foot of the pipe
+    { key: "ball", prop: "prop_balcony_ball.png", depth: 1000, area: { x: 1205, y: 900, w: 190, h: 220 } }, // against the railing
+  ].filter((f) => !looked.has(f.key));
+  finds.forEach((f) => (f.cutout = addProp(f.prop, f.depth)));
   const DONG_Y = 960;
   addActor({ img: "dong_idle.png", x: 760, baseY: DONG_Y, scale: (1.78 * balconyPxPerM(DONG_Y)) / SPRITE_FULL, pose: "pockets" }).classList.add("still");
   const look = (key) => async () => {
     looked.add(key);
     await say(SCRIPT.flatSpots[key]);
-    if (key === "balcony") props.forEach((p) => p.remove());
+  };
+  const pickUp = (f) => async () => {
+    await look(f.key)();
+    f.cutout.remove();
+    f.spot.remove();
+    if (looked.has("plate") && looked.has("ball")) await say(SCRIPT.flatSpots.plateAndBall);
   };
   const spots = [
     addHotspot({ x: 1150, y: 120, w: 90, h: 620, onUse: look("pipe") }), // No. 14's drainpipe, outside the railing's end
-    addHotspot({ x: 1010, y: 710, w: 200, h: 150, onUse: look("balcony") }), // the piece of plate and the fish head at the foot of the pipe
-    addHotspot({ x: 1205, y: 900, w: 190, h: 220, onUse: look("balcony") }), // the ball against the railing
+    ...finds.map((f) => (f.spot = addHotspot({ ...f.area, onUse: pickUp(f) }))),
   ];
   const back = sceneButton(UI.backInside, () => fadeTo(flat));
   state.rerender = () => {

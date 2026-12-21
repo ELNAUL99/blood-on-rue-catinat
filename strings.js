@@ -283,18 +283,23 @@ const SCRIPT = {
       { who: "dong", face: "neutral", vi: "Cái ống máng có lông mèo — sát mép ban công đến mức chỉ cần một cú nhảy.", en: "The drainpipe with the fur on it — so close to the balcony, one jump would do it." },
       { who: "dong", face: "thinking", vi: "Ngước lên thấy ô cửa sổ tầng ba: kính vỡ, đã chắn tạm bằng một tấm ván.", en: "Looking up, I can see the third-floor window: broken, and boarded over for now." },
     ],
-    balcony: [
+    plate: [
       { who: "dong", face: "surprised", vi: "Dưới chân ống máng… một mảnh đĩa sứ vỡ. Cạnh đó là cái đầu cá, chỉ còn trơ xương!", en: "By the foot of the drainpipe… a piece of a broken china plate. And next to it a fish head, picked down to the bone!", give: "fish" },
       { who: "dong", face: "thinking", vi: "Không cùng bộ với chén đĩa trong nhà này. Viền men xanh thì y như mấy mảnh vỡ dưới đường.", en: "It doesn't match any of the china in this flat. But that green rim is the same as on the pieces down in the road." },
       { who: "dong", face: "thinking", vi: "Vậy là cái đĩa rơi từ trên cao xuống. Một mảnh văng vào đây, còn lại vỡ tan dưới phố.", en: "So the plate fell from somewhere higher up. One piece landed in here, and the rest smashed on the street." },
-      { who: "dong", face: "surprised", vi: "Còn kẹt sát chân lan can… một quả bóng cao su. Ướt sũng.", en: "And wedged against the railing… a rubber ball. Soaking wet.", give: "ball" },
-      { who: "dong", face: "thinking", vi: "Con dấu «Đồn điền Đất Đỏ». Có lẽ cũng từ trên lầu rơi xuống, như cái đĩa.", en: "Stamped “Red Earth Plantation”. Probably came down from upstairs too, like the plate." },
+    ],
+    ball: [
+      { who: "dong", face: "surprised", vi: "Kẹt sát chân lan can… một quả bóng cao su. Ướt sũng.", en: "Wedged against the railing… a rubber ball. Soaking wet.", give: "ball" },
+      { who: "dong", face: "thinking", vi: "Con dấu «Đồn điền Đất Đỏ».", en: "Stamped “Red Earth Plantation”." },
       { who: "dong", face: "thinking", vi: "Mép quả bóng có một vết khía hình lưỡi liềm, gọn như dao cắt. Cạnh con dấu còn một hàng số dập chìm: «Mẫu 41 · 9/1930».", en: "There's a crescent-shaped nick on its rim, clean as a knife cut. And next to the stamp, a line of pressed numbers: “Sample 41 · 9/1930”." },
       { who: "dong", face: "thinking", vi: "Trong lòng vết khía có một cái móc cao su nhỏ nhô lên, như ba-via. Răng nào cắn ra được thế.", en: "Inside the crescent, a tiny raised hook of rubber, like a burr. No tooth did that." },
-      { who: "dong", face: "thinking", vi: "Mảnh đĩa khô, bóng ướt sũng. Quả bóng đã nằm ngoài mưa, cái đĩa thì không… Có lẽ chúng không rơi xuống cùng một lúc.", en: "Dry china, soaked ball. The ball sat out in the rain; the plate didn't… Maybe they didn't come down at the same time." },
       { who: "dong", face: "surprised", vi: "Trong rãnh con dấu… một vệt nâu đỏ đã khô. Mưa cả đêm mà vẫn chưa trôi hết.", en: "In the grooves of the stamp… a dried reddish-brown stain. A whole night of rain, and it still hasn't washed out." },
       { who: "dong", face: "thinking", vi: "Còn cả mấy vết răng nhỏ xíu. Răng mèo. Bijou đã ngậm nó về đây.", en: "And tiny tooth marks. A cat's. Bijou carried it here." },
       { who: "dong", face: "thinking", vi: "Bijou đâu có bị thương. Vậy đây là máu của ai?", en: "Bijou isn't hurt. So whose blood is this?" },
+    ],
+    plateAndBall: [
+      { who: "dong", face: "thinking", vi: "Có lẽ quả bóng cũng từ trên lầu rơi xuống, như cái đĩa.", en: "The ball probably came down from upstairs too, like the plate." },
+      { who: "dong", face: "thinking", vi: "Mảnh đĩa khô, bóng ướt sũng. Quả bóng đã nằm ngoài mưa, cái đĩa thì không… Có lẽ chúng không rơi xuống cùng một lúc.", en: "Dry china, soaked ball. The ball sat out in the rain; the plate didn't… Maybe they didn't come down at the same time." },
     ],
     chair: [{ who: "dong", face: "smile", vi: "Ghế nhung của bà Duval. Lông kem bám đầy — chỗ ngủ thứ hai của Bijou.", en: "Madame Duval's velvet armchair, covered in cream fur — Bijou's second bed." }],
   },
