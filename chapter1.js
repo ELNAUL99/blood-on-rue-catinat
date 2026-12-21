@@ -43,9 +43,9 @@ function setBg(file) {
 const MAN = 600;
 const CH1_HEIGHT = { dong: 1, vasseur: 1.04, father: 0.97, khiem: 0.96, tu: 0.97, lai: 0.88, thimnam: 0.87 };
 // `man` sets the scale of a room: how tall Đông is at baseY 1040 there (doors are ~1.2 men).
-function ch1Actor(cid, x, { baseY = 1040, flip = false, hidden = false, face = "", man = MAN } = {}) {
+function ch1Actor(cid, x, { baseY = 1040, flip = false, hidden = false, face = "", pose = "", man = MAN } = {}) {
   const height = man * CH1_HEIGHT[cid] * (1 + (baseY - 1040) / 700);
-  const r = addRigActor({ cid, x, baseY, height, flip, hidden, face });
+  const r = addRigActor({ cid, x, baseY, height, flip, hidden, face, pose });
   r.classList.add("sprite");
   return r;
 }
@@ -234,7 +234,7 @@ function ch1Card() {
 async function ch1Arrival() {
   setBg(CH1_ART.arrival);
   $("#stage").classList.add("dialog-cg");
-  el("div", "rain", $("#world"));
+  // No rain overlay here: this is indoors (the rain shows through the window in the picture).
   await wait(900);
   await say(SCRIPT1.open);
   await wait(400);
@@ -244,7 +244,7 @@ async function ch1Arrival() {
 // 1.2 — the interrogation room. Tutorial: no evidence yet, so the right move is Press.
 async function ch1Room() {
   setBg(CH1_ART.room);
-  ch1Actor("vasseur", 1340, { baseY: 1040 });
+  ch1Actor("vasseur", 1340, { baseY: 1040, pose: "behind" });
   await wait(500);
   await say(SCRIPT1.room);
   await crossExam({
@@ -265,10 +265,10 @@ async function ch1Dinner() {
   $("#stage").classList.add("dialog-top");
   const tint = (a) => (a.style.filter = "sepia(.35)");
   const cast = [
-    ch1Actor("khiem", 250, { baseY: 1000 }),
-    ch1Actor("lai", 560, { baseY: 1010 }),
-    ch1Actor("father", 1250, { baseY: 1030 }),
-    ch1Actor("dong", 1600, { baseY: 1045 }),
+    ch1Actor("khiem", 250, { baseY: 1000, pose: "butler" }),
+    ch1Actor("lai", 560, { baseY: 1010, pose: "dish" }), // serving
+    ch1Actor("father", 1250, { baseY: 1030, pose: "behind" }), // the patriarch lecturing his son
+    ch1Actor("dong", 1600, { baseY: 1045, pose: "fists" }), // standing up to his father
   ];
   cast.forEach(tint);
   await wait(600);
@@ -311,7 +311,7 @@ async function ch1AfterDinner() {
 
 async function ch1RoomAfter() {
   setBg(CH1_ART.room);
-  ch1Actor("vasseur", 1340, { baseY: 1040 });
+  ch1Actor("vasseur", 1340, { baseY: 1040, pose: "behind" });
   await wait(500);
   await say(SCRIPT1.roomAfter);
   fadeTo(ch1Desk);
@@ -323,7 +323,7 @@ async function ch1Desk() {
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
   ch1Actor("tu", 700, { baseY: 1040 });
-  ch1Actor("vasseur", 1400, { baseY: 1030 });
+  ch1Actor("vasseur", 1400, { baseY: 1030, pose: "behind" });
   await wait(600);
   await say(SCRIPT1.desk);
   fadeTo(ch1Study);
@@ -349,7 +349,7 @@ async function ch1Study() {
   setBg(CH1_ART.study);
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
-  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN });
+  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
   const spots = STUDY_SPOTS.map(([key, x, y, w, h]) =>
     addHotspot({ x, y, w, h, stage: true, onUse: async () => {
       await say(SCRIPT1.studySpots[key]);
@@ -391,9 +391,9 @@ async function ch1Corridor() {
   setBg(CH1_ART.corridor);
   $("#stage").classList.add("dialog-top");
   const talked = (state.flags.talked ||= new Set());
-  const khiem = ch1Actor("khiem", 330, { baseY: 1030 });
-  const lai = ch1Actor("lai", 690, { baseY: 1020 });
-  const nam = ch1Actor("thimnam", 960, { baseY: 1030 });
+  const khiem = ch1Actor("khiem", 330, { baseY: 1030, pose: "butler" });
+  const lai = ch1Actor("lai", 690, { baseY: 1020, pose: "nervous" });
+  const nam = ch1Actor("thimnam", 960, { baseY: 1030, pose: "cloth" });
   const tu = ch1Actor("tu", 1240, { baseY: 1045 });
   await Promise.all([khiem, lai, nam, tu].map((a) => a.rig.ready));
   const talk = (a, key) =>
@@ -429,7 +429,7 @@ async function ch1Corridor() {
 async function ch1Garden() {
   setBg(CH1_ART.garden);
   $("#stage").classList.add("dialog-top");
-  const vasseur = ch1Actor("vasseur", 800, { baseY: 1040 }); // between the path and the well, clear of the room buttons
+  const vasseur = ch1Actor("vasseur", 800, { baseY: 1040, pose: "behind" }); // between the path and the well, clear of the room buttons
   await vasseur.rig.ready;
   const spots = [
     addHotspot({ x: 190, y: 900, w: 380, h: 170, stage: true, onUse: () => say(SCRIPT1.prints) }), // below the kitchen doorstep
@@ -449,7 +449,7 @@ async function ch1Garden() {
 async function ch1Recon() {
   setBg(CH1_ART.study);
   $("#stage").classList.add("dialog-top");
-  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN });
+  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
   await wait(500);
   await say(SCRIPT1.reconIntro);
   const steps = [[UI.recon1, ["watch"], SCRIPT1.recon1], [UI.recon2, ["tea"], SCRIPT1.recon2], [UI.recon3, ["key2"], SCRIPT1.recon3]];
@@ -469,9 +469,9 @@ async function ch1Recon() {
 // 1.9 — the parlour: four statements, four contradictions.
 async function ch1Cross() {
   setBg(CH1_ART.parlour);
-  ch1Actor("khiem", 330, { baseY: 1010 });
-  ch1Actor("lai", 640, { baseY: 1015 });
-  ch1Actor("vasseur", 1450, { baseY: 1040 });
+  ch1Actor("khiem", 330, { baseY: 1010, pose: "butler" });
+  ch1Actor("lai", 640, { baseY: 1015, pose: "nervous" });
+  ch1Actor("vasseur", 1450, { baseY: 1040, pose: "folded" });
   await wait(500);
   await crossExam({
     title: UI.testimonyCh1,
@@ -490,7 +490,7 @@ async function ch1Envelope() {
   setBg(CH1_ART.studyNight);
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = true;
-  const d = ch1Actor("dong", 1300, { baseY: 1050, face: "sad", man: STUDY_MAN });
+  const d = ch1Actor("dong", 1300, { baseY: 1050, face: "sad", man: STUDY_MAN, pose: "pockets" });
   $("#bg").addEventListener("load", () => (d.style.filter = $("#bg").style.filter ? "brightness(.6) sepia(.3)" : ""), { once: true });
   await wait(700);
   await say(SCRIPT1.endingStudy);

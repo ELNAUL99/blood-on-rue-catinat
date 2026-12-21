@@ -38,8 +38,8 @@ All 11 Prologue evidence items have art in the Case File (click the picture to e
 4. After editing `game.js`, `strings.js` or `style.css`, bump the `?v=` number in `index.html` so browsers don't use a cached copy.
 
 Motion cycles: save a sheet of separate side-view frames (white background, facing right) and the script cuts, scales and aligns them, then lists the frame counts in `assets/anim.js`. The game uses them automatically:
-- `0.3w_base.jpg` → `dong_walk1..N.png` (Đông walking, 10 fps)
-- `0.3r_base.jpg` → `dong_run1..N.png` (Đông running to the flat, 14 fps)
+- `0.3w_base.jpg`, `0.3r_base.jpg` → `dong_walk.webp`, `dong_run.webp`, made by `tools/build_dong_motion.py` (not by
+  `prepare_assets.py`): Đông is cut into parts and posed on a skeleton, 48 walk and 36 run frames, played by distance covered
 - `2.9w`, `3.4w`, `2.5w` → `npc_cubi_walk`, `npc_duval_walk`, `npc_lemaire_walk` (characters walking into a scene, 9 fps)
 
 Standing characters stay still on purpose: only motion gets animation.

@@ -390,8 +390,7 @@ def main():
     anims = {}
     for code, prefix, ref_name, tall, skip in [
         # Motion only (walking, running, actions); standing characters stay still.
-        ("0.3w", "dong_walk", "dong_idle.png", 1.0, {4}),  # sheet frame 4 is a hop with both feet off the ground
-        ("0.3r", "dong_run", "dong_idle.png", 0.95, set()),  # a runner leans forward: a little shorter
+        # Đông's walk and run (0.3w, 0.3r) are built by tools/build_dong_motion.py instead.
         ("2.9w", "npc_cubi_walk", "npc_cubi.png", 1.0, set()),  # walk-in entrances
         ("3.4w", "npc_duval_walk", "npc_duval.png", 1.0, set()),
         ("2.5w", "npc_lemaire_walk", "npc_lemaire.png", 1.0, set()),

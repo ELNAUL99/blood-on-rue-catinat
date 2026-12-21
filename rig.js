@@ -15,7 +15,7 @@ const RIG_FACES = {
   dong: { neutral: "", smile: "", thinking: "thinking", surprised: "surprised", angry: "angry", sad: "sad" },
   cubi: { grin: "grin", proud: "grin", scared: "scared", surprised: "scared", crying: "crying", whisper: "" },
   lemaire: { charm: "", polite: "", smirk: "", cold: "cold", irritated: "irritated" },
-  duval: { worried: "", joy: "joy", happy: "joy" },
+  duval: { worried: "", joy: "joy", happy: "joy", puzzled: "puzzled", confused: "puzzled", indignant: "indignant", angry: "indignant" },
   sang: { nervous: "", scared: "scared" },
   vasseur: { neutral: "", stern: "", skeptical: "skeptical", doubt: "skeptical", irritated: "irritated", angry: "irritated" },
   father: { neutral: "", stern: "stern", angry: "stern", humor: "humor", smile: "humor", dry: "humor" },
@@ -25,7 +25,13 @@ const RIG_FACES = {
   lai: { neutral: "", shy: "", crying: "crying", sad: "crying", tearful: "crying", frightened: "frightened", scared: "frightened", shocked: "frightened" },
 };
 
+// A scene pose can bring its own default face (used when a line asks for the base face):
+// Madame Duval holding Bijou again is happy, whatever her base drawing looks like.
+const POSE_FACE = { duval: { cat: "joy" } };
+
 const REST = 6; // degrees the arms hang in from the drawn A-pose
+// No scene pose drawn yet: let the arms hang almost straight down instead of the open A-pose.
+const REST_FOR = { tu: 21 };
 const rigCache = {};
 function loadRig(cid) {
   if (!rigCache[cid]) rigCache[cid] = fetch(A(`rig/${cid}/rig.json`)).then((r) => r.json());
@@ -40,7 +46,7 @@ function loadRig(cid) {
 // a right-facing pose needs its own drawing.
 const NO_MIRROR = new Set(["lemaire", "father"]);
 
-function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face = "" }) {
+function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face = "", pose = "" }) {
   if (NO_MIRROR.has(cid)) flip = false;
   const root = el("div", "rig actor", $("#world"));
   root.markX = x;
@@ -48,7 +54,8 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
   root.hidden = hidden;
   root.style.zIndex = Math.round(baseY);
   root.cid = cid;
-  const st = { face: "", talking: false, pointing: false, blinkAt: 0, blinkUntil: 0, phase: Math.random() * 10 };
+  const st = { face: "", want: face, pose: "", talking: false, pointing: false, blinkAt: 0, blinkUntil: 0, phase: Math.random() * 10, hx: 0, hy: 0 };
+  const rest = REST_FOR[cid] || REST;
   const L = {};
   const ready = loadRig(cid).then((info) => {
     const [fx0, fy0, fx1, fy1] = info.figure;
@@ -85,6 +92,8 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
       }
     }
     if (L.arm_l_point_j) L.arm_l_point_j.hidden = true;
+    // Scene poses: one whole-figure layer each (body and arms in one drawing), hidden until used.
+    for (const name of Object.keys(info.layers)) if (name.startsWith("pose_")) { add(name, root); L[name].hidden = true; L[name].off = info.layers[name].head_offset || [0, 0]; }
     const head = el("div", "rig-joint", root);
     head.style.transformOrigin = pivotOf("head");
     L.head_j = head;
@@ -93,23 +102,42 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
     add("eyes_closed", head);
     add("mouth_ah", head);
     for (const p of ["eyes_closed", "mouth_ah"]) if (L[p]) L[p].hidden = true;
-    rig.setFace(face);
+    // What a pose holds in front of long hair (Lài's tureen over her plait) goes over the head.
+    for (const name of Object.keys(info.layers)) if (name.startsWith("front_")) { add(name, root); L[name].hidden = true; }
+    rig.setPose(pose);
   });
 
   const rig = {
     ready,
     setFace(name) {
+      st.want = name;
       const map = RIG_FACES[cid] || {};
-      const want = name && name in map ? map[name] : "";
+      let want = name && name in map ? map[name] : "";
+      if (!want && st.pose) want = (POSE_FACE[cid] || {})[st.pose] || "";
       st.face = L["head_" + want] ? want : "";
       if (!L.head) return;
       L.head.hidden = !!st.face;
       for (const n of Object.keys(L)) if (n.startsWith("head_") && n !== "head_j") L[n].hidden = n !== "head_" + st.face;
     },
     talk(on) { st.talking = on; },
+    // Switch to a scene pose ("" = the rigging stance with jointed arms). Unknown names are ignored.
+    setPose(name) {
+      if (!L.head) { st.pose = name; return; }
+      if (name && !L["pose_" + name]) { console.warn("no pose", cid, name); name = ""; }
+      st.pose = name;
+      const posed = !!name;
+      if (L.body) L.body.hidden = posed;
+      for (const j of ["arm_l_j", "arm_r_j"]) if (L[j]) L[j].hidden = posed;
+      if (L.arm_l_point_j) L.arm_l_point_j.hidden = posed || !st.pointing;
+      for (const n of Object.keys(L)) if (n.startsWith("pose_")) L[n].hidden = n !== "pose_" + name;
+        else if (n.startsWith("front_")) L[n].hidden = n !== "front_" + name;
+      const off = posed ? L["pose_" + name].off : [0, 0];
+      st.hx = off[0] * (root.k || 1); st.hy = off[1] * (root.k || 1);
+      rig.setFace(st.want);
+    },
     point(on) {
       st.pointing = on;
-      if (L.arm_l_point_j) { L.arm_l_point_j.hidden = !on; L.arm_l_j.hidden = on; }
+      if (L.arm_l_point_j && !st.pose) { L.arm_l_point_j.hidden = !on; L.arm_l_j.hidden = on; }
     },
   };
   root.rig = rig;
@@ -122,11 +150,11 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
     // Breathing: the whole figure rises a hair and the head follows a beat later.
     const breath = Math.sin(s * 1.6);
     const talkNod = st.talking ? Math.sin(s * 11) * 0.6 : 0;
-    L.head_j.style.transform = `rotate(${Math.sin(s * 0.7) * 1.2 + talkNod}deg) translateY(${-1.2 * Math.sin(s * 1.6 - 0.5)}px)`;
+    L.head_j.style.transform = `translate(${st.hx}px, ${st.hy}px) rotate(${Math.sin(s * 0.7) * 1.2 + talkNod}deg) translateY(${-1.2 * Math.sin(s * 1.6 - 0.5)}px)`;
     // The drawings are in an A-pose (arms clear of the body for cutting); at rest the arms hang
     // REST degrees closer in. Inward is safe: the arm covers the body's armhole.
-    if (L.arm_l_j) L.arm_l_j.style.transform = `rotate(${-REST + Math.sin(s * 1.6) * 1.2}deg)`;
-    if (L.arm_r_j) L.arm_r_j.style.transform = `rotate(${REST - Math.sin(s * 1.6 + 0.4) * 1.2}deg)`;
+    if (L.arm_l_j) L.arm_l_j.style.transform = `rotate(${-rest + Math.sin(s * 1.6) * 1.2}deg)`;
+    if (L.arm_r_j) L.arm_r_j.style.transform = `rotate(${rest - Math.sin(s * 1.6 + 0.4) * 1.2}deg)`;
     root.style.translate = `0 ${-breath * 0.8}px`;
     // Blink every 2.5–6 s, for 130 ms. Patches only fit the base head.
     if (now > st.blinkAt) { st.blinkUntil = now + 130; st.blinkAt = now + 2500 + Math.random() * 3500; }

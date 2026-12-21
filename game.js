@@ -12,7 +12,7 @@ const artY = (v) => (v - BG_CROP * 1080) * BG_K;
 
 // Sprites are exported on a common scale where Đông is 760 px tall (see prepare_assets.py).
 const SPRITE_FULL = 760;
-// ANIM comes from assets/anim.js: frame counts of motion loops (dong_walk, dong_run, npc_duval_walk …),
+// ANIM comes from assets/anim.js: frame counts of motion loops (npc_cubi_walk, npc_duval_walk …),
 // files prefix1.png … prefixN.png. Only motion is animated; a missing loop falls back to the still sprite.
 const ANIMS = typeof ANIM === "object" && ANIM ? ANIM : {};
 const frameFile = (prefix, t, fps) => (ANIMS[prefix] ? `${prefix}${1 + (Math.floor(Math.max(0, t) * fps) % ANIMS[prefix])}.png` : null);
@@ -401,11 +401,11 @@ function addProp(file, floorY) {
 // A standing character drawn at `scale` of the common sprite scale, feet at baseY.
 // Characters with a cut-out rig (rig.js) replace their old flat sprite here, at the same height.
 const RIG_OF = { "npc_duval.png": ["duval", 720], "npc_cubi.png": ["cubi", 560], "npc_sang.png": ["sang", 730], "npc_lemaire.png": ["lemaire", 760], "dong_idle.png": ["dong", 760] };
-function addActor({ img, x, baseY, scale, flip = false, hidden = false }) {
+function addActor({ img, x, baseY, scale, flip = false, hidden = false, pose = "", face = "" }) {
   if (RIG_OF[img] && typeof addRigActor === "function") {
     const [cid, h] = RIG_OF[img];
     // The old flat NPC sprites faced right; every rig drawing faces left. Keep who-faces-whom.
-    const r = addRigActor({ cid, x, baseY, height: h * scale, flip: cid === "dong" ? flip : !flip, hidden });
+    const r = addRigActor({ cid, x, baseY, height: h * scale, flip: cid === "dong" ? flip : !flip, hidden, pose, face });
     r.classList.add("sprite");
     return r;
   }
@@ -517,72 +517,166 @@ function talkSpot(actor, onUse, walkTo) {
 // Rigged actors are placed once their rig.json has loaded; flat sprites once their image has.
 const whenPlaced = (a) => (a.box ? Promise.resolve() : a.rig ? a.rig.ready : new Promise((r) => a.addEventListener("load", () => r(), { once: true })));
 
+// Đông moving about a street scene, side view. Three ways of drawing him, one shown at a time:
+//   idle            his cut-out rig, hands in pockets: breathes, blinks, talks (rig.js)
+//   walk / run      a loop baked from a posed skeleton (tools/build_dong_motion.py), drawn on a canvas.
+//                   It advances by the ground covered, not by time, so a planted shoe never slides
+//   crouch, magnify single drawings
+const MOTION = {};
+if (typeof DONG_MOTION === "object") for (const k of Object.keys(DONG_MOTION)) {
+  // Unpack every frame while the title and office are on screen: unpacking the sheet at his first
+  // step froze the game for a second.
+  const m = (MOTION[k] = { ...DONG_MOTION[k], frames: [] });
+  const sheet = new Image();
+  sheet.src = A(`dong_${k}.webp`);
+  sheet.decode().then(async () => {
+    for (let i = 0; i < m.n; i++) m.frames[i] = await createImageBitmap(sheet, (i % m.cols) * m.fw, Math.floor(i / m.cols) * m.fh, m.fw, m.fh);
+  }).catch((e) => console.warn("motion sheet", k, e));
+}
+const PASSING = 0.29; // loop position (and + 0.5) where the legs pass each other: he starts and stops there
 function makeWalker({ x, baseY, height, minX, maxX }) {
-  const img = el("img", "sprite", $("#world"));
-  img.style.zIndex = Math.round(baseY);
-  const W = { x, dir: 1, target: null, keys: { l: false, r: false }, pose: "idle", resolve: null, bobT: 0 };
-  const scale = height / SPRITE_FULL;
-  // Walk (10 fps) and run (14 fps) frames advance with distance covered (bobT).
-  const frameSrc = () => {
-    const f =
-      (W.pose === "walk" && frameFile("dong_walk", W.bobT, 10)) ||
-      (W.pose === "run" && frameFile("dong_run", W.bobT, 14));
-    return A(f || `dong_${W.pose}.png`);
-  };
+  const z = Math.round(baseY);
+  const still = el("img", "sprite", $("#world"));
+  const cv = el("canvas", "sprite", $("#world"));
+  const idle = addRigActor({ cid: "dong", x, baseY, height: height * 0.988, pose: "pockets" });
+  idle.classList.add("sprite");
+  still.alt = "";
+  for (const n of [still, cv]) { n.style.zIndex = z; n.hidden = true; }
+  const ctx = cv.getContext("2d");
+  const W = { x, dir: 1, target: null, keys: { l: false, r: false }, pose: "idle", resolve: null, v: 0, phase: PASSING, stretch: 1 };
+  const speedOf = () => (W.running ? 820 : 320) * (height / 340); // stage px a second
+  const nodeOf = () => (W.pose === "idle" ? idle : W.pose === "walk" || W.pose === "run" ? cv : still);
+  let shown = idle;
   const place = () => {
-    const src = frameSrc();
-    if (!img.src.endsWith(src)) img.src = src;
-    img.style.height = height + "px";
-    // With a real walk cycle the legs do the work; the single pose gets a small bob instead.
-    const bob = W.pose === "walk" && !ANIMS.dong_walk ? Math.abs(Math.sin(W.bobT * 9)) * -10 : 0;
-    const flip = W.pose === "idle" ? 1 : W.dir;
-    img.style.left = W.x - (img.naturalWidth * scale) / 2 + "px";
-    img.style.top = baseY - height + bob + "px";
-    img.style.transform = `scaleX(${flip})`;
+    const n = nodeOf();
+    if (n !== shown) {
+      // The new drawing goes in at once and the old one fades out over it, so the change of pose reads
+      // as a movement and he never turns see-through.
+      const old = shown;
+      shown = n;
+      n.hidden = false;
+      n.getAnimations().forEach((a) => a.cancel());
+      n.style.zIndex = z;
+      old.style.zIndex = z + 1;
+      const f = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out" });
+      f.onfinish = () => { if (shown !== old) old.hidden = true; old.style.zIndex = z; };
+    }
+    if (n === idle) {
+      idle.style.left = W.x - (idle.box ? idle.box.w / 2 : 0) + "px";
+      idle.style.transform = `scaleX(${-W.dir})`; // the rig is drawn facing left
+    } else if (n === cv) {
+      const m = MOTION[W.pose];
+      if (cv.width !== m.fw || cv.height !== m.fh) { cv.width = m.fw; cv.height = m.fh; cv.frame = -1; }
+      const i = Math.floor(W.phase * m.n) % m.n;
+      const key = W.pose + i;
+      if (cv.frame !== key && m.frames[i]) {
+        ctx.clearRect(0, 0, m.fw, m.fh);
+        ctx.drawImage(m.frames[i], 0, 0);
+        cv.frame = key;
+      }
+      const w = (m.fw * height) / m.fh;
+      Object.assign(cv.style, { width: w + "px", height: height + "px", left: W.x - w / 2 + "px", top: baseY - height + "px", transform: `scaleX(${W.dir})` });
+    } else {
+      const src = A(`dong_${W.pose}.png`);
+      if (!still.src.endsWith(src)) still.src = src;
+      const w = (still.naturalWidth * height) / SPRITE_FULL;
+      Object.assign(still.style, { height: height + "px", left: W.x - w / 2 + "px", top: baseY - height + "px", transform: `scaleX(${W.dir})` });
+    }
   };
-  img.onload = place;
+  still.onload = place;
+  idle.rig.ready.then(place);
   W.setPose = (p) => {
     W.pose = p;
+    W.v = 0;
     place();
   };
-  W.goTo = (tx) =>
+  // Fit the steps to the distance: lengthen or shorten the stride a little so that he arrives with his
+  // feet together instead of freezing in mid-stride.
+  const plan = () => {
+    const cyc = MOTION[W.running ? "run" : "walk"].cycle * height;
+    const d = Math.abs(W.target - W.x) / cyc;
+    let first = (PASSING - W.phase + 1) % 0.5; // loop left until the legs next pass
+    if (first < 0.02) first += 0.5;
+    const n = Math.max(0, Math.round((d - first) / 0.5));
+    W.stretch = d > 0.02 ? d / (first + n * 0.5) : 1;
+  };
+  const go = (tx) => {
+    W.target = tx;
+    plan();
+  };
+  // offstage: let him leave the picture instead of stopping at the edge of the street
+  W.goTo = (tx, { offstage = false } = {}) =>
     new Promise((res) => {
-      W.target = Math.max(minX, Math.min(maxX, tx));
+      go(offstage ? tx : Math.max(minX, Math.min(maxX, tx)));
       W.resolve = res;
     });
+  const arrive = () => {
+    W.target = null;
+    W.v = 0;
+    W.stretch = 1;
+    const r = W.resolve;
+    W.resolve = null;
+    if (r) r();
+  };
   let last = performance.now();
   const loop = (now) => {
     if (walker !== W) return;
+    requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    let v = 0;
+    const top = speedOf();
+    const accel = top * 4.5; // up to speed in about a quarter of a second
+    let dir = 0;
     if (!state.inDialog && $("#modal").hidden && !W.locked) {
-      if (W.keys.l) v = -1;
-      if (W.keys.r) v = 1;
-      if (v) W.target = null;
+      if (W.keys.l) dir = -1;
+      if (W.keys.r) dir = 1;
+      if ((dir < 0 && W.x <= minX) || (dir > 0 && W.x >= maxX)) dir = 0;
     }
-    if (!v && W.target != null) {
+    if (dir) {
+      W.target = null;
+      W.stretch = 1;
+      W.held = true;
+    } else if (W.held) {
+      // Key let go: finish the step he is on.
+      W.held = false;
+      if (W.v > 0) {
+        const cyc = MOTION[W.running ? "run" : "walk"].cycle * height;
+        let rest = ((PASSING - W.phase + 1) % 0.5) * cyc;
+        if (rest < (W.v * W.v) / (2 * accel)) rest += cyc / 2;
+        go(Math.max(minX, Math.min(maxX, W.x + W.dir * rest)));
+      }
+    }
+    let limit = top;
+    if (!dir && W.target != null) {
       const d = W.target - W.x;
-      if (Math.abs(d) < 8) {
-        W.target = null;
-        const r = W.resolve;
-        W.resolve = null;
-        if (r) r();
-      } else v = Math.sign(d);
+      if (Math.abs(d) < 1.5) arrive();
+      else {
+        dir = Math.sign(d);
+        limit = Math.min(top, Math.max(top * 0.12, Math.sqrt(2 * accel * Math.abs(d)))); // ease into the stop
+      }
     }
-    if (v) {
-      W.dir = v;
-      W.x = Math.max(minX, Math.min(maxX, W.x + v * (W.running ? 820 : 420) * (height / 340) * dt));
-      W.bobT += dt;
+    if (dir) {
+      if (dir !== W.dir) W.v = 0;
+      W.dir = dir;
+      W.v = Math.min(limit, W.v + accel * dt);
+      let step = W.v * dt;
+      if (W.target != null) step = Math.min(step, Math.abs(W.target - W.x));
+      W.x += dir * step;
+      if (W.target == null) W.x = Math.max(minX, Math.min(maxX, W.x));
       const moving = W.running ? "run" : "walk";
-      if (W.pose !== moving) W.pose = moving;
-    } else if (W.pose === "walk" || W.pose === "run") {
-      W.pose = "idle";
+      if (W.pose !== moving) {
+        if (W.pose !== "walk" && W.pose !== "run") { W.phase = PASSING; if (W.target != null) plan(); }
+        W.pose = moving;
+      }
+      W.phase = (W.phase + step / (MOTION[moving].cycle * height * W.stretch)) % 1;
+    } else {
+      W.v = 0;
+      if (W.pose === "walk" || W.pose === "run") { W.pose = "idle"; W.phase = PASSING; }
     }
     place();
-    requestAnimationFrame(loop);
   };
   walker = W;
+  place();
   requestAnimationFrame(loop);
   return W;
 }
@@ -630,11 +724,8 @@ function officeSet(evening) {
   // The smoke rises from the ashtray on the desk, so it sits just in front of the desk.
   Object.assign(smoke.style, { left: 1021 - 50 + "px", top: 693 - 235 + "px", zIndex: OFFICE_DESK_FLOOR + 1 });
   // Đông stands behind his desk, between the ashtray and the telephone; the desk hides his legs.
-  const dong = el("img", "sprite", $("#world"));
-  dong.src = A("dong_idle.png");
-  const h = 495, feet = 875;
-  dong.onload = () => (dong.style.left = 1150 - (dong.naturalWidth * h) / dong.naturalHeight / 2 + "px");
-  Object.assign(dong.style, { height: h + "px", top: feet - h + "px", zIndex: feet });
+  // A quiet day in his own office: cigarette in one hand, the other in his pocket.
+  const dong = addActor({ img: "dong_idle.png", x: 1150, baseY: 875, scale: 495 / 760, pose: "smoke" });
   if (evening) dong.style.filter = "brightness(.85) sepia(.15)";
   return dong;
 }
@@ -653,7 +744,6 @@ function titleScreen() {
   const tag = el("div", "tagline", logo);
   const menu = el("div", "title-menu");
   const start = el("button", "paper-btn", menu);
-  const ch1 = typeof ch1Card === "function" ? el("button", "paper-btn", menu) : null;
   const note = el("div", "demo-note");
   state.rerender = () => {
     series.textContent = t(UI.series);
@@ -661,12 +751,10 @@ function titleScreen() {
     sub.textContent = t(UI.subtitle);
     tag.textContent = t(UI.tagline);
     start.textContent = t(UI.start);
-    if (ch1) ch1.textContent = t(UI.playCh1);
     note.textContent = t(UI.demoNote);
   };
   state.rerender();
   start.onclick = () => fadeTo(coldOpen);
-  if (ch1) ch1.onclick = () => fadeTo(ch1Card);
 }
 
 // Rain, a white flash and a fade to black, laid over a cutscene picture shown as the background.
@@ -745,7 +833,7 @@ function chapterCard() {
 async function office() {
   officeSet();
   $("#btn-case").hidden = false;
-  const duval = addActor({ img: "npc_duval.png", ...OFFICE_VISITOR, scale: 1, hidden: true });
+  const duval = addActor({ img: "npc_duval.png", ...OFFICE_VISITOR, scale: 1, hidden: true, pose: "fret" }); // cat missing: wringing her handkerchief
   state.lineHook = (line) => line.enter && line.who === "duval" && enterThroughDoor(duval);
 
   const examined = new Set(); // distinct objects looked at
@@ -762,8 +850,8 @@ async function office() {
       onUse: async () => {
         await say(SCRIPT.officeSpots[s.key]);
         examined.add(s.key);
-        // She knocks after the window (the boarded pane down the block) or any two things.
-        if ((s.key === "window" || examined.size >= 2) && !knocked) {
+        // She knocks only once the player has looked at every object in the room.
+        if (examined.size === spots.length && !knocked) {
           knocked = true;
           await say(SCRIPT.knock);
           fadeTo(street);
@@ -785,8 +873,8 @@ async function street() {
   const STREET_Y = 1040, DONG_H = 270;
   const k = DONG_H / SPRITE_FULL;
   // Cu Bi in the café corner on the left; Sang at the right end of the short street.
-  const cubi = addActor({ img: "npc_cubi.png", x: 250, baseY: STREET_Y, scale: k });
-  const sang = addActor({ img: "npc_sang.png", x: 1740, baseY: STREET_Y, scale: k, flip: true });
+  const cubi = addActor({ img: "npc_cubi.png", x: 250, baseY: STREET_Y, scale: k, pose: "squat" }); // waiting for customers in his corner
+  const sang = addActor({ img: "npc_sang.png", x: 1740, baseY: STREET_Y, scale: k, flip: true, pose: "nervous" }); // accused of theft: hands knotted
   const W = makeWalker({ x: 480, baseY: STREET_Y, height: DONG_H, minX: 120, maxX: 1820 });
   const ground = el("div", "ground", $("#world"));
   ground.style.height = "200px";
@@ -796,17 +884,19 @@ async function street() {
     W.goTo(((e.clientX - r.left) / r.width) * 1920);
   };
 
+  addProp("prop_street_shards.png", 900); // most of Lemaire's fish plate, below the balconies' pipe end
   let upBtn = null;
-  // Đông suggests going up once he has the fur, both of Cu Bi's statements and Sang's.
-  // The glass in the gutter is optional; the other spots are atmosphere.
+  // Đông suggests going up only once the player has examined EVERY spot on the street and talked to
+  // both witnesses (rule: the way on appears only after the whole scene is explored).
   const seen = (state.flags.streetSeen ||= new Set());
-  const ready = () => has("fur", "cubi", "night", "sang");
+  const STREET_SPOTS = ["pipe", "cafe", "rickshaw", "bicycle", "pigeons", "plate", "cubi", "sang"];
+  const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("fur", "cubi", "night", "sang");
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
     upBtn.parentElement.hidden = true;
     W.locked = true; // no clicks or keys can redirect him now, or the scene would never change
     W.running = true;
-    await W.goTo(1820);
+    await W.goTo(2120, { offstage: true }); // right out of the picture
     fadeTo(flat);
   };
   const checkReady = async () => {
@@ -827,6 +917,7 @@ async function street() {
     addHotspot({ x: 355, y: 780, w: 230, h: 165, walkTo: 560, onUse: examine("rickshaw") }),
     addHotspot({ x: 590, y: 855, w: 230, h: 160, walkTo: 700, onUse: examine("bicycle") }),
     addHotspot({ x: 870, y: 835, w: 290, h: 95, walkTo: 1010, onUse: examine("pigeons", "crouch") }), // pigeons at the gutter
+    addHotspot({ x: 1290, y: 925, w: 175, h: 85, walkTo: 1225, onUse: examine("plate", "crouch") }), // the smashed fish plate, under the balconies
   ];
   await Promise.all([whenPlaced(cubi), whenPlaced(sang)]);
   spots.push(
@@ -861,25 +952,31 @@ const flatPxPerM = (baseY) => 180 + (baseY - 707) * 0.7;
 const flatActor = (img, x, baseY) => ({ img, x, baseY, scale: (1.78 * flatPxPerM(baseY)) / SPRITE_FULL });
 const FLAT = {
   // Duval in the middle of the room on the rug; the cat basket on her left stays visible (a clue).
-  duval: flatActor("npc_duval.png", 1000, 930),
+  duval: flatActor("npc_duval.png", 1045, 930),
   // Đông by the plant, left of the French doors to the balcony.
-  dong: flatActor("dong_idle.png", 1250, 960),
-  // Lemaire comes in by the front door on the left; Sang appears at the kitchen door at the back.
-  lemaire: flatActor("npc_lemaire.png", 380, 1000),
-  sang: flatActor("npc_sang.png", 832, 712),
+  dong: flatActor("dong_idle.png", 1285, 960),
+  // Lemaire stands on the threshold of the open front door on the left (landing and stairs behind
+  // him, the armchair to his right, untouched). Sang stands in the open kitchen doorway at the back,
+  // behind the end of the chaise longue, which the fg layer draws over his legs.
+  lemaire: flatActor("npc_lemaire.png", 206, 905),
+  sang: flatActor("npc_sang.png", 852, 706),
 };
 
-// Madame Duval's flat: search the room, then question her.
+// Every spot in the flat and on its balcony. "Question Mme Duval" appears only once all are examined.
+const FLAT_SPOTS = ["basket", "chair", "door", "pipe", "balcony"];
+const flatLooked = () => (state.flags.flatLooked ||= new Set());
+const flatReady = () => FLAT_SPOTS.every((k) => flatLooked().has(k)) && has("fish", "ball");
+
+// Madame Duval's flat: search the room (the balcony is its own scene through the ajar door), then question her.
 async function flat() {
   $("#bg").src = A("bg_duval.jpg");
-  const duval = addActor(FLAT.duval);
-  const dong = addActor(FLAT.dong);
+  const duval = addActor({ ...FLAT.duval, pose: "fret" });
+  const dong = addActor({ ...FLAT.dong, pose: "pockets" }); // looking the room over
   dong.classList.add("still");
 
   let qBtn = null;
-  // Đông questions her once he has the saucer and the ball and has looked round a little.
-  const looked = (state.flags.flatLooked ||= new Set());
-  const ready = () => looked.size >= 3 && has("fish", "ball");
+  const looked = flatLooked();
+  const ready = flatReady;
   const offerQuestion = () => {
     if (qBtn || !ready()) return;
     qBtn = sceneButton(UI.questionDuval, async () => {
@@ -892,11 +989,17 @@ async function flat() {
     await say(SCRIPT.flatSpots[key]);
     offerQuestion();
   };
+  // The ajar balcony door: Đông notes the gap the first time, then steps out onto the balcony.
+  const goOut = async () => {
+    if (!looked.has("door")) {
+      looked.add("door");
+      await say(SCRIPT.flatSpots.door);
+    }
+    fadeTo(balcony);
+  };
   const spots = [
     addHotspot({ x: 540, y: 785, w: 210, h: 120, onUse: look("basket") }),
-    addHotspot({ x: 1385, y: 140, w: 160, h: 820, onUse: look("door") }), // the French doors, one leaf ajar
-    addHotspot({ x: 1548, y: 170, w: 72, h: 530, onUse: look("pipe") }), // No. 14's pipe beside the balcony end
-    addHotspot({ x: 1555, y: 720, w: 115, h: 190, onUse: look("balcony") }), // the fish saucer and the wet ball
+    addHotspot({ x: 1385, y: 140, w: 330, h: 820, onUse: goOut, label: UI.toBalcony }), // the French doors, ajar
     addHotspot({ x: 310, y: 565, w: 280, h: 315, onUse: look("chair") }),
   ];
   await whenPlaced(duval);
@@ -915,14 +1018,44 @@ async function flat() {
   if (!state.flags.flatSeen) {
     state.flags.flatSeen = true;
     await say(SCRIPT.flatIntro);
-  }
+  } else state.inDialog = false; // back from the balcony: no opening line, so free the clicks here
+}
+
+// Madame Duval's balcony (bg p_duval_balcony): the drainpipe at the far end of the railing, a piece
+// of the fish plate and the fish head at its foot and the wet ball against the railing. The two props are cut-out layers
+// (assets/v3/layers) that disappear once Đông has picked them up.
+// Scale from the railing (≈1 m, waist-high): ≈195 px a metre at y 800 (by the piece of plate), ≈390 at y 1000.
+const balconyPxPerM = (baseY) => 195 + (baseY - 800) * 0.975;
+async function balcony() {
+  $("#bg").src = A("bg_duval_balcony.jpg");
+  const looked = flatLooked();
+  const props = looked.has("balcony") ? [] : [addProp("prop_balcony_shard.png", 800), addProp("prop_balcony_ball.png", 1000)];
+  const DONG_Y = 960;
+  addActor({ img: "dong_idle.png", x: 760, baseY: DONG_Y, scale: (1.78 * balconyPxPerM(DONG_Y)) / SPRITE_FULL, pose: "pockets" }).classList.add("still");
+  const look = (key) => async () => {
+    looked.add(key);
+    await say(SCRIPT.flatSpots[key]);
+    if (key === "balcony") props.forEach((p) => p.remove());
+  };
+  const spots = [
+    addHotspot({ x: 1150, y: 120, w: 90, h: 620, onUse: look("pipe") }), // No. 14's drainpipe, outside the railing's end
+    addHotspot({ x: 1010, y: 710, w: 200, h: 150, onUse: look("balcony") }), // the piece of plate and the fish head at the foot of the pipe
+    addHotspot({ x: 1205, y: 900, w: 190, h: 220, onUse: look("balcony") }), // the ball against the railing
+  ];
+  const back = sceneButton(UI.backInside, () => fadeTo(flat));
+  state.rerender = () => {
+    spots.forEach((s) => s.refresh());
+    back.refresh();
+  };
+  await wait(400);
+  state.inDialog = false; // no opening line out here, so free the clicks (see clearScene)
 }
 
 // Cross-examination: three statements contradict the evidence; one is a red herring.
 async function testimony() {
   $("#bg").src = A("bg_duval.jpg");
-  addActor(FLAT.duval);
-  addActor(FLAT.dong).classList.add("still");
+  addActor({ ...FLAT.duval, pose: "indignant" }); // offended at being questioned
+  addActor({ ...FLAT.dong, pose: "folded" }).classList.add("still"); // cool and guarded
   state.pressure = 0;
   const solved = new Set();
   const need = SCRIPT.statements.filter((s) => s.solve).length;
@@ -1043,18 +1176,23 @@ function choosePrologue(labels) {
 // Lemaire knocks with the cat: cutscene, the ball question and the player's choice, Sang cleared.
 async function resolution() {
   $("#bg").src = A("bg_duval.jpg");
-  addActor(FLAT.duval);
-  const lemaire = addActor({ ...FLAT.lemaire, hidden: true });
-  const sang = addActor({ ...FLAT.sang, hidden: true });
-  addActor(FLAT.dong).classList.add("still");
+  const duval = addActor({ ...FLAT.duval, pose: "fret" });
+  const lemaire = addActor({ ...FLAT.lemaire, hidden: true, pose: "cat" }); // arrives carrying Bijou
+  const sang = addActor({ ...FLAT.sang, hidden: true, pose: "nervous" });
+  addActor({ ...FLAT.dong, pose: "folded" }).classList.add("still"); // cool and guarded
+  // Door patches sit under everyone (z 1); the chaise end sits over anyone at the kitchen door.
+  const openDoor = (file) => { const d = addProp(file, 1); d.classList.add("fade-in"); return d; };
+  addProp("fg_duval_chaise.png", 814);
   state.lineHook = (line) => {
-    if (line.who === "lemaire" && line.enter) showActor(lemaire);
+    if (line.who === "lemaire" && line.enter) { openDoor("fg_duval_front_door_open.png"); showActor(lemaire); }
     if (line.cg) {
       $("#cg").src = A("cg_cat_return.jpg");
       $("#cg").hidden = false;
       $("#stage").classList.add("dialog-cg");
     }
-    if (line.exitCg) { // back to the room, Lemaire still standing there
+    if (line.exitCg) { // back to the room: Bijou is in Duval's arms now, Lemaire still standing there
+      duval.rig?.setPose("cat");
+      lemaire.rig?.setPose("behind");
       $("#cg").hidden = true;
       $("#stage").classList.remove("dialog-cg");
     }
@@ -1063,7 +1201,7 @@ async function resolution() {
       $("#stage").classList.remove("dialog-cg");
       hideActor(lemaire);
     }
-    if (line.show === "sang") showActor(sang);
+    if (line.show === "sang") { openDoor("fg_duval_kitchen_door_open.png"); showActor(sang); }
   };
   await wait(600);
   await say(SCRIPT.lemaire);
@@ -1084,7 +1222,7 @@ async function resolution() {
 async function evening() {
   officeSet(true);
   // Cu Bi is a child (≈1.25 m): ≈540 px by the door, his rig drawn 560 px at scale 1.
-  const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true });
+  const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true, pose: "paper" }); // delivering the evening paper
   state.lineHook = (line) => line.enter && line.who === "cubi" && enterThroughDoor(cubi);
   await wait(600);
   await say(SCRIPT.evening);

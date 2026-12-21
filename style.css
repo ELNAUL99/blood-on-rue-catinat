@@ -592,3 +592,7 @@ html, body {
 .rig .rig-joint { position: absolute; inset: 0; }
 .rig .rig-layer { position: absolute; display: block; }
 .rig [hidden] { display: none; }
+
+/* A door patch (fg_duval_*_door_open) swings into view. */
+.prop.fade-in { animation: prop-fade-in .45s ease-out both; }
+@keyframes prop-fade-in { from { opacity: 0; } to { opacity: 1; } }

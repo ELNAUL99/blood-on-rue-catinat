@@ -49,6 +49,28 @@ def fg_mask(img):
     return fg
 
 
+# gaps the test below cannot tell from white cloth: a point inside each, in source pixels
+POCKET_SEEDS = {('cubi', 'paper'): [(1087, 1135)]}  # between the strap and the sleeve
+
+
+def paper_pockets(img, fg, body, min_area=350, seeds=()):
+    """Blank paper shut in by the figure (between an arm and the waist, say): fg_mask only clears
+    white that reaches the border. A pocket is flat, pure white and lies outside the armless body,
+    which tells it from white cloth."""
+    white = ((img.min(axis=2) > 246) & (fg > 0)).astype(np.uint8)
+    white = cv2.morphologyEx(white, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(white)
+    out = np.zeros_like(fg)
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] < min_area:
+            continue
+        c = lab == i
+        flat = img[c].std() < 1.5 and img[c].mean() >= 254  # bare paper, wherever it is
+        if flat or (body[c].mean() < 0.4 and img[c].std() < 2.5) or any(c[y, x] for x, y in seeds):
+            out[c] = 1
+    return cv2.dilate(out, np.ones((7, 7), np.uint8)) & (img.min(axis=2) > 225).astype(np.uint8)
+
+
 def diff_mask(a, b, thr=38, close=9, min_area=400):
     d = np.abs(a - b).max(axis=2)
     m = (d > thr).astype(np.uint8)
@@ -208,6 +230,85 @@ def main(cid, scale):
         m[:, cx:] = 0
         m = solid(m & (1 - head_m), pfg)
         put('arm_l_point', pt, feather(m, 1), m, shoulder(left))
+
+    # ---- scene poses: one layer each = the whole figure except the head ----
+    # <cid>.pose.<name>.jpg is an edit of the rig with the head kept in place (or moved as a
+    # whole, e.g. seated: the shift is measured). The game draws pose_<name> instead of body+arms
+    # and keeps the rig's heads, blink and mouth on top, offset by head_offset.
+    gray = lambda a: cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+    hx0, hy0, hx1, hy1 = bbox(head_m)
+    tmpl = gray(rig)[hy0:hy1, hx0:hx1]
+    for p in sorted(glob.glob(os.path.join(d, f'{cid}.pose.*.jpg'))):
+        pname = p.split('.pose.')[1][:-4]
+        if pname == 'point':
+            continue
+        pimg = load(p)
+        if pimg.shape != rig.shape:
+            pimg = np.asarray(Image.fromarray(pimg.astype(np.uint8)).resize((W, H), Image.LANCZOS)).astype(np.int16)
+        # Gemini sometimes redraws a pose bigger (e.g. a squat zoomed to fill the frame). Find the
+        # head's scale; if it is off, shrink/grow the whole drawing so the head matches the rig's
+        # head again, and stand it on the rig's floor line, centred where the rig figure is.
+        best = (-1, 1.0)
+        for s in np.arange(0.6, 1.62, 0.02):
+            t = cv2.resize(tmpl, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+            if t.shape[0] >= H or t.shape[1] >= W:
+                continue
+            sc = cv2.minMaxLoc(cv2.matchTemplate(gray(pimg), t, cv2.TM_CCOEFF_NORMED))[1]
+            if sc > best[0]:
+                best = (sc, float(s))
+        if abs(best[1] - 1) > 0.04 and best[0] >= 0.55:
+            k = 1 / best[1]
+            small = cv2.resize(np.clip(pimg, 0, 255).astype(np.uint8), None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+            sfg = fg_mask(small.astype(np.int16))
+            ys, xs = np.nonzero(sfg)
+            rys, rxs = np.nonzero(fg)
+            ox = int((rxs.min() + rxs.max()) / 2 - (xs.min() + xs.max()) / 2)
+            oy = int(rys.max() - ys.max())
+            canvas = np.full((H, W, 3), 255, np.uint8)
+            Mk = np.float32([[1, 0, ox], [0, 1, oy]])
+            canvas = cv2.warpAffine(small, Mk, (W, H), borderValue=(255, 255, 255))
+            pimg = canvas.astype(np.int16)
+            print(f'  pose {pname}: drawn at {best[1]:.2f}x the rig, rescaled to match the head')
+        res = cv2.matchTemplate(gray(pimg), tmpl, cv2.TM_CCOEFF_NORMED)
+        _, score, _, loc = cv2.minMaxLoc(res)
+        dx, dy = loc[0] - hx0, loc[1] - hy0
+        if score < 0.55:
+            print(f'  ! pose {pname}: head not found (score {score:.2f}), assuming no shift')
+            dx = dy = 0
+        M = np.float32([[1, 0, dx], [0, 1, dy]])
+        shift = lambda a, interp=cv2.INTER_NEAREST: cv2.warpAffine(a, M, (W, H), flags=interp)
+        hm_s = shift(head_m.astype(np.uint8)).astype(bool)
+        pfg = fg_mask(pimg)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(pfg)
+        keep = np.zeros_like(pfg)
+        for i in range(1, n):
+            if st[i, cv2.CC_STAT_AREA] > 4000:
+                keep[lab == i] = 1
+        # under the head: the rig's own neck (from the body layer), moved with the head
+        pockets = paper_pockets(pimg, keep, shift(body_fg.astype(np.uint8)), seeds=POCKET_SEEDS.get((cid, pname), ()))
+        if pockets.any():
+            print(f'  pose {pname}: cut {int(pockets.sum())} px of enclosed paper')
+            keep = keep & (1 - pockets)
+        img = pimg.copy()
+        body_s = np.dstack([shift(body[..., k].astype(np.float32), cv2.INTER_LINEAR) for k in range(3)])
+        bfg_s = shift(body_fg.astype(np.uint8)).astype(bool)
+        img[hm_s] = body_s[hm_s]
+        m = (keep.astype(bool) & ~hm_s) | (hm_s & bfg_s)
+        m = m.astype(np.uint8)
+        put('pose_' + pname, img, feather(m, 1), m)
+        info['layers']['pose_' + pname]['head_offset'] = [round(dx * scale), round(dy * scale)]
+        # Long hair on the head layer (Lai's plait) must hang BEHIND whatever the pose holds in front
+        # of it: that part goes on a small layer the game draws over the head.
+        if hy1 - hy0 > 2 * (hx1 - hx0):
+            rig_s = np.dstack([shift(rig[..., k].astype(np.float32), cv2.INTER_LINEAR) for k in range(3)]).astype(np.int16)
+            near = cv2.dilate(hm_s.astype(np.uint8), np.ones((31, 31), np.uint8))
+            near[:int(hy0 + dy + 1.6 * (hx1 - hx0))] = 0
+            fr = diff_mask(rig_s, pimg, thr=45, close=21, min_area=1500) & near & keep
+            fr[:, :] = fill_holes(fr) & near & keep
+            if (fr & hm_s).sum() > 1500:
+                put('front_' + pname, pimg, feather(fr, 1), fr)
+                print(f'  pose {pname}: {int((fr & hm_s).sum())} px drawn in front of the hair')
+        print(f'  pose {pname}: head score {score:.2f}, offset ({dx},{dy})')
 
     with open(os.path.join(out, 'rig.json'), 'w') as fh:
         L = [v for k, v in info['layers'].items() if k in ('body', 'arm_l', 'arm_r', 'head')]

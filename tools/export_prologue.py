@@ -23,6 +23,7 @@ PICTURES = {
     "backgrounds/p_office_evening.jpg": "bg_office_evening.jpg",
     "backgrounds/p_street.jpg": "bg_street.jpg",
     "backgrounds/p_duval.jpg": "bg_duval.jpg",
+    "backgrounds/p_duval_balcony.jpg": "bg_duval_balcony.jpg",
     "cg/p_night_street.jpg": "cg_night_street.jpg",
     "cg/p_window.jpg": "cg_night_window.jpg",
     "cg/p_window_one.jpg": "cg_night_window_one.jpg",
@@ -36,6 +37,12 @@ LAYERS = {
     "bg.office.fg.chair_front": "fg_office_chair.png",
     "bg.office.fg.door_open": "fg_office_door_open.png",
     "bg.office.fg.door_frame": "fg_office_door_frame.png",
+    "bg.duval_balcony.prop.shard": "prop_balcony_shard.png",
+    "bg.duval_balcony.prop.ball": "prop_balcony_ball.png",
+    "bg.street.prop.shards": "prop_street_shards.png",
+    "bg.duval.fg.front_door_open": "fg_duval_front_door_open.png",
+    "bg.duval.fg.kitchen_door_open": "fg_duval_kitchen_door_open.png",
+    "bg.duval.fg.chaise": "fg_duval_chaise.png",
 }
 EVIDENCE = ["photo", "fur", "glass", "cubi", "night", "sang", "fish", "ball", "words", "paper", "note"]
 
