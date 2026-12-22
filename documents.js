@@ -1,0 +1,113 @@
+// Handwriting laid over the blank paper pictures (ev_*.jpg), so both languages stay sharp and editable.
+// Coordinates are pixels on the 720x720 picture. Each line: [x, y, size, {vi, en}]; x, y is where its
+// baseline starts (or its middle, with mid: true) and rot tilts it to match the sheet (a fifth value overrides it).
+// Hands: father, threat, lam (Uncle Tư), clerk (police), dong (the notebook), loi (the clerk Lợi), print.
+const DOC_WRITING = {
+  note: {
+    hand: "father", rot: -8, mid: true,
+    lines: [
+      [342, 246, 20, { vi: "Tối nay về nhà ăn cơm.", en: "Come home for dinner tonight." }],
+      [355, 303, 20, { vi: "Có chuyện hệ trọng.", en: "It's important." }],
+      [425, 388, 25, { vi: "— Cha", en: "— Father" }],
+    ],
+  },
+  letter: {
+    hand: "threat", rot: -7.4, mid: true,
+    lines: [
+      [345, 240, 74, { vi: "Tiền", en: "Your money" }],
+      [362, 345, 74, { vi: "hay mạng.", en: "or your life." }],
+    ],
+  },
+  scrap: {
+    hand: "father", rot: -5, mid: true,
+    lines: [
+      [270, 205, 26, { vi: "Kính gửi", en: "Dear" }],
+      [270, 240, 26, { vi: "ông Th…", en: "Mr Th…" }],
+      [340, 364, 19, { vi: "…xin chịu", en: "…accept full" }],
+      [340, 389, 19, { vi: "trách", en: "responsi-" }],
+      [340, 414, 19, { vi: "nhiệm…", en: "bility…" }],
+      [470, 488, 28, { vi: "…ghe", en: "…barge" }],
+      [470, 526, 28, { vi: "B.N.…", en: "B.N.…" }],
+    ],
+  },
+  envelope: {
+    hand: "loi", rot: 0,
+    lines: [
+      [178, 312, 30, { vi: "L.", en: "L." }],
+      [258, 420, 28, { vi: "Kính gửi ông Đông Đức", en: "Mr Đông Đức" }],
+      [258, 454, 28, { vi: "Sài Gòn", en: "Saigon" }],
+    ],
+    // the postmark stamped in the round mark
+    marks: [
+      [480, 344, 11, { vi: "THỦ DẦU MỘT", en: "THỦ DẦU MỘT" }],
+      [480, 362, 14, { vi: "11 - 9 - 30", en: "11 - 9 - 30" }],
+    ],
+  },
+  bail: {
+    hand: "lam", rot: -7.5,
+    title: [333, 154, 30, { vi: "GIẤY BẢO LÃNH", en: "BAIL BOND" }],
+    lines: [
+      [214, 228, 21, { vi: "Người bảo lãnh: Đông Lâm", en: "Surety: Đông Lâm" }],
+      [178, 258, 21, { vi: "Địa chỉ: phố Khổng Tử, Chợ Lớn", en: "Address: rue Khổng Tử, Chợ Lớn" }],
+      [181, 281, 21, { vi: "Quan hệ: chú ruột", en: "Relation: uncle" }],
+      [184, 306, 21, { vi: "Người được bảo lãnh: Đông", en: "Released: Đông" }],
+      [322, 447, 24, { vi: "Ngày 15/9/1930", en: "15 September 1930" }],
+      [334, 520, 40, { vi: "Đông Lâm", en: "Đông Lâm" }],
+    ],
+  },
+  autopsy: {
+    hand: "clerk", rot: -7.3,
+    title: [336, 157, 24, { vi: "BIÊN BẢN KHÁM NGHIỆM", en: "POST-MORTEM REPORT" }],
+    lines: [
+      [214, 228, 20, { vi: "Nạn nhân: ông Đông Đức", en: "Deceased: Mr Đông Đức" }],
+      [180, 258, 20, { vi: "Chết trong khoảng 18:30 – 19:30.", en: "Death between 6:30 and 7:30 p.m." }],
+      [183, 282, 20, { vi: "Một cú đập duy nhất vào thái dương,", en: "A single blow to the temple," }],
+      [186, 306, 20, { vi: "khớp với cạnh bàn: bị xô ngã.", en: "matching the desk corner: a fall." }],
+      [190, 329, 20, { vi: "Cơm tối gần như chưa tiêu.", en: "Dinner barely digested." }],
+      [193, 353, 20, { vi: "Đồng hồ ở túi áo gi-lê bên trái:", en: "Watch in left waistcoat pocket:" }],
+      [197, 377, 20, { vi: "kính vỡ, kim phút cong.", en: "glass broken, minute hand bent." }],
+      [438, 595, 22, { vi: "Bác sĩ pháp y", en: "Police doctor" }],
+    ],
+  },
+  statements: {
+    hand: "clerk", rot: -21, mid: true,
+    lines: [
+      [244, 237, 19, { vi: "Hồ sơ lời khai", en: "Statements" }],
+      [254, 266, 17, { vi: "14 - 9 - 1930", en: "14 - 9 - 1930" }],
+    ],
+  },
+  words: {
+    // one block centred on each page; the two pages lean differently
+    hand: "dong", rot: -11, mid: true,
+    lines: [
+      [242, 325, 21, { vi: "Lemaire nói:", en: "Lemaire said:" }],
+      [248, 358, 21, { vi: "«Chắc nó lăn", en: "“It must have" }],
+      [255, 391, 21, { vi: "từ ban công", en: "rolled off" }],
+      [261, 425, 21, { vi: "nhà tôi xuống.»", en: "my balcony.”" }],
+      [478, 338, 21, { vi: "Ông ta muốn", en: "He wants" }, -9.5],
+      [484, 371, 21, { vi: "lấy lại. Vì sao?", en: "it back. Why?" }, -9.5],
+    ],
+  },
+};
+
+// The writing for one piece of evidence as an SVG that scales with the picture, or null if it has none.
+function documentWriting(id) {
+  const doc = DOC_WRITING[id];
+  if (!doc) return null;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 720 720");
+  svg.classList.add("doc-writing");
+  const write = ([x, y, size, words, rot = doc.rot], cls, mid) => {
+    const tx = document.createElementNS(NS, "text");
+    Object.entries({ x, y, "font-size": size, "text-anchor": mid ? "middle" : "start", transform: `rotate(${rot} ${x} ${y})` })
+      .forEach(([k, v]) => tx.setAttribute(k, v));
+    tx.setAttribute("class", cls);
+    tx.textContent = t(words);
+    svg.appendChild(tx);
+  };
+  doc.lines.forEach((line) => write(line, "hand-" + doc.hand, doc.mid));
+  if (doc.title) write(doc.title, "hand-print", true);
+  (doc.marks || []).forEach((mark) => write(mark, "hand-mark", true));
+  return svg;
+}

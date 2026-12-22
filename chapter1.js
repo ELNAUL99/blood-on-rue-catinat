@@ -346,22 +346,28 @@ async function ch1Desk() {
 
 // 1.5 — the study, the morning after. Six things to find; then the corridor and the garden.
 const STUDY_SPOTS = [
-  // [key, x, y, w, h] in stage px on bg_v_study.jpg
+  // [key, x, y, w, h] in stage px on bg_v_study.jpg; the desk and floor items are the
+  // prop_study_* layers (tools/build_study_props.py), so each box sits on its own object
   ["door", 214, 343, 280, 600],
-  ["key2", 330, 968, 300, 90],
+  ["key2", 386, 930, 200, 124],
   ["sideDoor", 1114, 386, 230, 370],
   ["window", 1543, 86, 370, 360], // the room buttons sit over the lower half
-  ["tea", 1050, 752, 100, 52],
-  ["ash", 1150, 748, 95, 56],
-  ["watch", 1245, 752, 85, 52],
-  ["letter", 1330, 742, 150, 60],
-  ["drawer", 1093, 812, 493, 50],
+  ["tea", 1034, 746, 74, 66],
+  ["ash", 1108, 746, 96, 58],
+  ["watch", 1210, 746, 84, 62],
+  ["letter", 1340, 746, 122, 58],
+  ["drawer", 1300, 804, 180, 54],
 ];
+// What lies in the room for the eye to find. The desk things sit behind anyone walking in front of
+// the desk; the key lies out on the floor.
+const STUDY_PROPS = { tea: 850, ash: 850, watch: 850, letter: 850, envelope: 860, key: 1040 };
+const addStudyProps = () => Object.entries(STUDY_PROPS).forEach(([name, floorY]) => addProp(`prop_study_${name}.png`, floorY));
 const STUDY_MAN = 500; // the study's doors are ~600 px tall at the front
 const studyReady = () => has("watch", "letter", "key2", "tea", "scrap", "envelope", "footprints") && ["khiem", "lai", "thimnam"].every((k) => state.flags.talked?.has(k));
 
 async function ch1Study() {
   setBg(CH1_ART.study);
+  addStudyProps();
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
   ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
@@ -463,11 +469,12 @@ async function ch1Parlour() {
 
 async function ch1Garden() {
   setBg(CH1_ART.garden);
+  addProp("prop_garden_prints.png", 870); // under the kitchen eaves
   $("#stage").classList.add("dialog-top");
   const vasseur = ch1Actor("vasseur", 800, { baseY: 1040, pose: "behind" }); // between the path and the well, clear of the room buttons
   await vasseur.rig.ready;
   const spots = [
-    addHotspot({ x: 190, y: 900, w: 380, h: 170, stage: true, onUse: () => say(SCRIPT1.prints) }), // below the kitchen doorstep
+    addHotspot({ x: 224, y: 866, w: 342, h: 208, stage: true, onUse: () => say(SCRIPT1.prints) }), // below the kitchen doorstep
     addHotspot({ x: 960, y: 390, w: 410, h: 490, stage: true, onUse: () => say(SCRIPT1.well) }),
     talkSpot(vasseur, () => say(SCRIPT1.vasseurGarden)),
   ];
@@ -483,6 +490,7 @@ async function ch1Garden() {
 // 1.8 — reconstruction in the study: three questions, answered from the case file. No penalty.
 async function ch1Recon() {
   setBg(CH1_ART.study);
+  addStudyProps();
   $("#stage").classList.add("dialog-top");
   ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
   await wait(500);

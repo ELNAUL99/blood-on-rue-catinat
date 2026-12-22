@@ -34,10 +34,10 @@ const UI = {
   toBeContinued: { vi: "Còn tiếp…", en: "To be continued…" },
   nextChapter: { vi: "Chương 1 — Người chết trong phòng khoá", en: "Chapter 1 — Death in a Locked Room" },
   backToTitle: { vi: "Màn hình chính", en: "Title screen" },
-  fatherNote: { vi: "Tối nay về nhà ăn cơm.\nCó chuyện hệ trọng.\n— Cha", en: "Come home for dinner tonight.\nIt's important.\n— Father" },
   // lettering the game lays over the blank evidence art
   ballStamp: { vi: "ĐỒN ĐIỀN ĐẤT ĐỎ", en: "RED EARTH PLANTATION" },
-  ballNumbers: { vi: "41 · 9/1930", en: "41 · 9/1930" }, // pressed into the four boxes beside the stamp
+  ballNumbers: { vi: "0041", en: "0041" }, // Sample 41, one digit pressed in each box beside the stamp
+  ballDate: { vi: "9/1930", en: "9/1930" }, // the lot, pressed under the boxes
   bellLetter: { vi: "B", en: "B" },
   deducePrompt: { vi: "Phải điều tra căn hộ nào?", en: "Which flat needs investigating?" },
   // P7: Lemaire asks for the ball
@@ -218,7 +218,7 @@ const SCRIPT = {
   /* ---------- P4 · rue Catinat ---------- */
   streetIntro: [
     { who: "dong", face: "neutral", vi: "Số 14. Ban công nhà bà Duval ở tầng hai, ngay trên kia. Có ai ở phố này thấy gì không nhỉ?", en: "Number 14. Madame Duval's balcony is the one on the second floor, just up there. Did anyone on this street see anything?" },
-    { who: "narr", vi: "(Đi bằng ← → hoặc A/D, hoặc nhấp xuống mặt đường. Nhấp vào người và đồ vật để nói chuyện, xem xét.)", en: "(Walk with ← → or A/D, or click on the pavement. Click on people and objects to talk to them or examine them.)" },
+    { who: "narr", vi: "(Đi bằng ← → hoặc A/D, hoặc nhấp xuống mặt đường. Nhấp đúp hoặc nhấn giữ để chạy. Nhấp vào người và đồ vật để nói chuyện, xem xét.)", en: "(Walk with ← → or A/D, or click on the pavement. Double-click, or press and hold, to run. Click on people and objects to talk to them or examine them.)" },
   ],
   streetSpots: {
     pipe: [
@@ -430,7 +430,7 @@ const SCRIPT = {
   ],
   lemaireAfter: [
     { who: "lemaire", to: "duval", face: "smirk", vi: "Chúc bà một ngày tốt lành, bà Duval. Còn cậu Đông — nhắn ông Đức giúp tôi: thoả thuận của chúng tôi vẫn như cũ.", en: "Good day, Madame Duval. And Đông — give your father a message from me: our arrangement still stands." },
-    { who: "lemaire", face: "smirk", exit: true, vi: "Riêng cậu, tò mò là đức tính của thám tử, cậu Đông. Nhưng ở Sài Gòn, tò mò quá thì không tốt cho sức khoẻ. Của cậu… và của cha cậu.", en: "As for you: curiosity is a fine quality in a detective, young man. But in Saigon, too much of it can be bad for one's health. Yours… and your father's." },
+    { who: "lemaire", face: "smirk", exit: true, vi: "Riêng cậu, tò mò là đức tính tốt của thám tử, cậu Đông. Nhưng ở Sài Gòn, tò mò quá thì không tốt cho sức khoẻ. Của cậu… và của cha cậu.", en: "As for you: curiosity is a fine quality in a detective, young man. But in Saigon, it gets men killed. So before your next question, ask yourself one thing: do you feel lucky? And does your father?" },
     { who: "dong", face: "thinking", vi: "(Lời đe doạ? Thoả thuận? Cha thì dính dáng gì tới Chánh Mật thám… và tới chuyện xảy ra trên đó đêm qua?)", en: "(A threat? An arrangement? What does Father have to do with the head of the Sûreté… or with whatever happened up there last night?)" },
     { who: "duval", to: "sang", face: "indignant", vi: "Sang! Đứng đực ra đó làm gì? Đi hâm sữa cho con Bijou. Lần sau đi chợ thì phải báo tôi một tiếng!", en: "Sang! Don't just stand there gawping. Go and warm some milk for Bijou. And next time you go to market, you tell me first!" },
     { who: "sang", vi: "Dạ… thưa bà.", en: "Yes… Madame." },

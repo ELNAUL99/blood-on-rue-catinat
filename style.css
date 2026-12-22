@@ -68,6 +68,7 @@ html, body {
 .hotspot:hover { outline-color: rgba(241, 230, 204, .85); background: rgba(241, 230, 204, .12); }
 .hotspot .label {
   position: absolute;
+  pointer-events: none; /* the name must not catch clicks meant for what is behind it */
   left: 50%;
   bottom: 100%;
   transform: translate(-50%, -8px);
@@ -89,7 +90,9 @@ html, body {
   text-shadow: 0 1px 3px #000;
 }
 
-.ground { position: absolute; left: 0; right: 0; bottom: 0; cursor: crosshair; }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; cursor: crosshair; touch-action: none; }
+/* double-tap and long press are for running (game.js), not zooming or saving pictures */
+#stage { touch-action: manipulation; -webkit-touch-callout: none; }
 /* Dialogue on screen (or a spot's action running): nothing in the scene is clickable. */
 #stage.talking .hotspot, #stage.talking .ground,
 #stage.busy .hotspot, #stage.busy .ground { pointer-events: none; }
@@ -396,21 +399,17 @@ html, body {
 .ev-art img { display: block; width: 100%; height: 100%; object-fit: cover; border: 4px solid var(--wood); }
 .ev-art.big { width: 230px; height: 230px; }
 .ev-art.huge { width: 720px; height: 720px; }
-.note-hand {
-  /* sits on the blank sheet of the v3 ev_note.jpg: corners at about (22,22) (68,16) (78,76) (31,84) %,
-     tilted -7.7deg; the writing runs across the fold, as on a real letter */
-  position: absolute;
-  left: 29%;
-  top: 27%;
-  width: 42%;
-  transform: rotate(-7.7deg);
-  transform-origin: 50% 0;
-  font: 600 11px/1.5 "Dancing Script", cursive;
-  color: #3a2414;
-  white-space: pre-line;
-  pointer-events: none;
-}
-.ev-art.huge .note-hand { font-size: 31px; }
+/* handwriting on the letters and forms (documents.js): one hand per writer */
+.doc-writing { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
+.doc-writing text { fill: #2f2117; opacity: .9; }
+.doc-writing .hand-father { font-family: "Playwrite VN", "Dancing Script", cursive; fill: #23303f; }
+.doc-writing .hand-threat { font-family: "Charm", cursive; font-weight: 700; fill: #3b0f0c; }
+.doc-writing .hand-lam { font-family: "Dancing Script", cursive; font-weight: 600; fill: #1d2a44; }
+.doc-writing .hand-clerk { font-family: "Charmonman", cursive; font-weight: 700; }
+.doc-writing .hand-loi { font-family: "Charmonman", cursive; font-weight: 700; fill: #23303f; }
+.doc-writing .hand-dong { font-family: "Patrick Hand", cursive; fill: #3a3a3a; }
+.doc-writing .hand-print { font-family: "Playfair Display", serif; font-weight: 800; }
+.doc-writing .hand-mark { font-family: "Playfair Display", serif; font-weight: 600; fill: #3d4a55; opacity: .8; }
 .ev-art.zoomable { cursor: zoom-in; }
 .ev-art.zoomable::after {
   content: "🔍";
@@ -532,7 +531,7 @@ html, body {
 .stamp-letters { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
 .stamp-letters text { fill: #24474b; opacity: .82; font-family: "Playfair Display", serif; font-weight: 600; letter-spacing: .3px; }
 /* pressed into the brown rubber of the ball; engraved on the silver bell in the photo */
-.stamp-letters.ball text { fill: #ecd3ad; opacity: .72; }
+.stamp-letters.ball text { fill: #f6e3bd; opacity: .95; font-weight: 700; letter-spacing: 0; paint-order: stroke; stroke: #2a150b; stroke-width: .7px; }
 .stamp-letters.bell text { fill: #2f3438; opacity: .9; font-weight: 700; }
 
 /* end card: Đông's bust portrait, framed, beside the "to be continued" text */

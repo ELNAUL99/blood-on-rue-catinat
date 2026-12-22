@@ -309,10 +309,17 @@ function evidenceArt(id, parent, big) {
   const img = el("img", "", wrap);
   img.src = A(EVIDENCE[id].img);
   img.alt = "";
-  if (id === "note") el("div", "note-hand", wrap, "").textContent = t(UI.fatherNote);
+  const writing = documentWriting(id); // documents.js: the handwriting on letters and forms
+  if (writing) wrap.appendChild(writing);
   if (id === "ball" && typeof BALL_STAMP === "object" && BALL_STAMP) {
     wrap.appendChild(stampLettering(BALL_STAMP)).classList.add("ball");
-    if (typeof BALL_NUMBERS === "object") wrap.appendChild(artLettering(BALL_NUMBERS, t(UI.ballNumbers), "ball"));
+    // one digit in each pressed box, then the lot date on the line below
+    if (typeof BALL_NUMBERS === "object")
+      [...t(UI.ballNumbers)].forEach((digit, i) => {
+        const [x, y] = BALL_NUMBERS.boxes[i];
+        wrap.appendChild(artLettering({ x, y, size: BALL_NUMBERS.size, rot: BALL_NUMBERS.rot }, digit, "ball"));
+      });
+    if (typeof BALL_DATE === "object") wrap.appendChild(artLettering(BALL_DATE, t(UI.ballDate), "ball"));
   }
   if (id === "photo" && typeof PHOTO_BELL === "object") wrap.appendChild(artLettering(PHOTO_BELL, t(UI.bellLetter), "bell"));
   return wrap;
@@ -630,6 +637,11 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
     W.dir = tx < W.x ? -1 : 1;
     place();
   };
+  W.setRunning = (run) => {
+    if (!!W.running === run) return;
+    W.running = run;
+    if (W.target != null) plan(); // a different stride length: fit the steps again
+  };
   W.setPose = (p) => {
     W.pose = p;
     W.v = 0;
@@ -659,6 +671,7 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
     W.target = null;
     W.v = 0;
     W.stretch = 1;
+    if (!W.locked) W.running = false; // the next walk starts at a walk
     const r = W.resolve;
     W.resolve = null;
     if (r) r();
@@ -729,14 +742,63 @@ function makeWalker({ x, baseY, height, minX, maxX }) {
 for (const [prefix, n] of Object.entries(ANIMS)) for (let i = 1; i <= n; i++) new Image().src = A(`${prefix}${i}.png`);
 addEventListener("keydown", (e) => {
   if (!walker) return;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") walker.keys.l = true;
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") walker.keys.r = true;
+  const l = e.key === "ArrowLeft" || e.key === "a" || e.key === "A";
+  const r = e.key === "ArrowRight" || e.key === "d" || e.key === "D";
+  if ((l || r) && !walker.locked) walker.setRunning(false);
+  if (l) walker.keys.l = true;
+  if (r) walker.keys.r = true;
 });
 addEventListener("keyup", (e) => {
   if (!walker) return;
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") walker.keys.l = false;
   if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") walker.keys.r = false;
 });
+
+// Running: double-click (or double-tap), or press and hold. It applies to wherever the click sends
+// him; held on the pavement, the pointer also leads him: he runs after it until it is let go.
+const RUN_DOUBLE_MS = 350, RUN_HOLD_MS = 300;
+let lastPress = { at: -Infinity, x: 0, y: 0 };
+let press = null; // the pointer being held down
+const stageX = (e) => {
+  const r = $("#stage").getBoundingClientRect();
+  return ((e.clientX - r.left) / r.width) * 1920;
+};
+const canSteer = () => walker && !walker.locked && !state.inDialog && $("#modal").hidden;
+const endPress = () => {
+  if (press) clearTimeout(press.timer);
+  press = null;
+};
+// Capture phase, so it runs before the click that sets his destination.
+$("#stage").addEventListener("pointerdown", (e) => {
+  endPress();
+  if (!canSteer() || e.button !== 0) return;
+  const W = walker;
+  const now = performance.now();
+  const twice = now - lastPress.at < RUN_DOUBLE_MS && Math.hypot(e.clientX - lastPress.x, e.clientY - lastPress.y) < 60;
+  lastPress = { at: now, x: e.clientX, y: e.clientY };
+  const ground = e.target.classList.contains("ground");
+  if (twice) W.setRunning(true);
+  else if (ground || W.target == null) W.setRunning(false);
+  const p = (press = { x: stageX(e), ground, held: false });
+  p.timer = setTimeout(() => {
+    if (press !== p || walker !== W || !canSteer()) return;
+    p.held = true;
+    W.setRunning(true);
+    if (p.ground) W.goTo(p.x);
+  }, RUN_HOLD_MS);
+}, true);
+addEventListener("pointermove", (e) => {
+  if (!press) return;
+  press.x = stageX(e);
+  if (press.held && press.ground && canSteer()) {
+    walker.setRunning(true);
+    walker.goTo(press.x);
+  }
+});
+addEventListener("pointerup", endPress);
+addEventListener("pointercancel", endPress);
+// A long press must not open the browser's picture menu on the street.
+$("#stage").addEventListener("contextmenu", (e) => walker && e.preventDefault());
 
 // Paper-button bar for scene choices ("go upstairs" etc.), top-right under the HUD.
 function sceneButton(label, onClick) {
@@ -1357,7 +1419,7 @@ const showNote = () =>
   paperView("note-view", (box) => {
     const art = evidenceArt("note", box, true);
     art.classList.add("huge");
-    return () => (art.querySelector(".note-hand").textContent = t(UI.fatherNote));
+    return () => art.querySelector(".doc-writing").replaceWith(documentWriting("note"));
   });
 
 // The evening paper: every headline but the one that matters. Body text is drawn as grey rules.
