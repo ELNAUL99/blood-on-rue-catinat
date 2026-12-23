@@ -24,7 +24,8 @@ Object.assign(UI, {
   reconstruct: { vi: "Dựng lại hiện trường", en: "Reconstruct the evening" },
   interrogation: { vi: "Thẩm vấn — Bót Catinat", en: "Interrogation — Bót Catinat" },
   testimonyCh1: { vi: "Đối chất", en: "Cross-examination" },
-  pickMany: { vi: "Chọn vật chứng (có thể chọn nhiều món)", en: "Choose the evidence (you may pick more than one)" },
+  pickMany: { vi: "Bấm để đánh dấu ✓, bấm lại để bỏ. Có thể đưa ra nhiều món.", en: "Click to tick, click again to untick. You may show several." },
+  picked: { vi: "Đang đưa ra", en: "Showing" },
   readFile: { vi: "Đọc hồ sơ", en: "Read the file" },
   savedViews: { vi: "Đã lưu hình vào hồ sơ: ", en: "Pictures filed with: " },
   askLamp: { vi: "Hỏi thêm về chuyện châm đèn", en: "Press her about lighting the lamps" },
@@ -36,8 +37,9 @@ Object.assign(UI, {
   boardPick: { vi: "Chọn một lời khai ở dưới.", en: "Pick a statement from below." },
   boardStart: { vi: "Bấm mốc giờ trên đúng hàng.", en: "Click its time on the right row." },
   boardEnd: { vi: "Bấm mốc giờ kết thúc.", en: "Now click the time it ends." },
-  boardFall: { vi: "Đặt mốc cha ngã xuống theo giờ trên mặt đồng hồ: bấm vào giờ ở hàng trên cùng.", en: "Place the fall as the watch reads: click that time along the top." },
-  boardTurn: { vi: "Lật những thẻ có người khác làm chứng đúng lúc đó, rồi bấm Xong.", en: "Turn over only the cards with an independent witness at that instant, then press Done." },
+  boardPlaced: { vi: "1. Xếp các lời khai lên bảng", en: "1. Put the statements on the board" },
+  boardFall: { vi: "2. Cha ngã lúc mấy giờ? Xem chiếc đồng hồ vỡ trong Hồ sơ, rồi bấm cột giờ đó.", en: "2. When did Father fall? Check the broken watch in the Case File, then click that time's column." },
+  boardTurn: { vi: "3. Bấm lật những thẻ chứng minh được một người ở đâu đúng lúc đó (lời tự khai không tính), rồi bấm Xong.", en: "3. Click the cards that prove where someone was right then (their own word doesn't count), then Done." },
   boardDone: { vi: "Xong", en: "Done" },
   endCh1Kicker: { vi: "Hết Chương 1", en: "End of Chapter 1" },
   nextChapter2: { vi: "Chương 2 — Sóng gió Chợ Lớn", en: "Chapter 2 — Trouble in Chợ Lớn" },
@@ -379,6 +381,9 @@ const SCRIPT1 = {
   boardFallWrong: hint("Đồng hồ trong hộp vật chứng chỉ mấy giờ?", "What does the watch in the evidence box read?"),
   boardTurnWrong: hint("Chỉ nghe tiếng, chỉ biết người đó vẫn làm mỗi ngày, hay chỉ có lời người đó khai thì chưa đủ.", "A voice, a chore or one's own word isn't enough."),
   boardEnd: [{ who: "vasseur", face: "stern", vi: "Bảy giờ lẻ năm. Tạm gác bà bếp với ông quản gia qua một bên. Còn cậu với Lài. Cô ta đâu có cãi nhau om sòm với cha cậu. Mà tôi đã thấy mấy dấu giày đó rồi.", en: "Five past seven. I'll leave the cook and the butler out of it for now. That leaves you and Lài. She didn't have a shouting match with him. And I've seen those prints." }],
+  crossGuide: [
+    { who: "narr", vi: "(Bấm “Đưa vật chứng”, rồi bấm vào món muốn đưa ra để đánh dấu ✓. Có câu một món là đủ, có câu phải đưa ra nhiều món cùng lúc, và phải đúng cả bộ.)", en: "(Press Present evidence, then click what you want to show to tick it. Some claims fall to one piece; others need several shown together, and the whole set has to be right.)" },
+  ],
   // 1.9 — four checkpoints, in order
   checkpoints: [
     {

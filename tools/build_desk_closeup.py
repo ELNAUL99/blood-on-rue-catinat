@@ -5,7 +5,8 @@ what lies on the desk is what turns up in the case file. The wood, blotter, asht
 are painted here.
 
 Output  web-demo/assets/closeup_desk.jpg   (1920x1080)
-Prints each item's stage box; chapter1.js draws its hotspots around these (DESK_SPOTS).
+Prints each item's stage box (chapter1.js draws its hotspots around these, DESK_SPOTS) and, for
+each paper, the transform from its picture to the desk (DESK_PAPERS, which lays the writing on it).
 
 usage: python -I web-demo/tools/build_desk_closeup.py
 """
@@ -47,9 +48,12 @@ def shadow(canvas, shape_alpha, at, blur, strength, offset):
 
 
 def lay(canvas, thing, cx, cy, width, turn=0, shade=(0.96, 0.92, 0.85)):
-    """Lay an item on the desk, centred at (cx, cy); returns its stage box."""
+    """Lay an item on the desk, centred at (cx, cy); returns its stage box and the SVG matrix that
+    takes a point on its ev_*.jpg picture to the same point on the desk."""
     t = thing.rotate(turn, expand=True, resample=Image.BICUBIC)
-    t = t.crop(t.getbbox())
+    turned, trim = t.size, t.getbbox()
+    t = t.crop(trim)
+    s = width / t.width
     t = t.resize((width, round(t.height * width / t.width)), Image.LANCZOS)
     a = np.asarray(t).astype(np.float32)
     a[..., :3] *= shade
@@ -57,7 +61,13 @@ def lay(canvas, thing, cx, cy, width, turn=0, shade=(0.96, 0.92, 0.85)):
     at = (round(cx - t.width / 2), round(cy - t.height / 2))
     shadow(canvas, t.getchannel('A'), at, 9, 0.55, (-12, 14))
     canvas.alpha_composite(t, at)
-    return (at[0], at[1], t.width, t.height)
+    cos, sin = s * np.cos(np.radians(turn)), s * np.sin(np.radians(turn))
+    box = thing.info['box']
+    px, py = box[0] + thing.width / 2, box[1] + thing.height / 2  # the turn's centre, on the picture
+    e = at[0] + s * (turned[0] / 2 - trim[0]) - (cos * px + sin * py)
+    f = at[1] + s * (turned[1] / 2 - trim[1]) - (cos * py - sin * px)
+    matrix = f'matrix({cos:.4f} {-sin:.4f} {sin:.4f} {cos:.4f} {e:.1f} {f:.1f})'
+    return (at[0], at[1], t.width, t.height), matrix
 
 
 def desk():
@@ -166,15 +176,15 @@ def main():
     im = desk()
     blotter(im)
     inkwell(im)
-    boxes = {}
-    boxes['tea'] = lay(im, cut('tea', [TRAY, SPILL]), 350, 318, 520)
+    boxes, papers = {}, {}
+    boxes['tea'], _ = lay(im, cut('tea', [TRAY, SPILL]), 350, 318, 520)
     evidence_box(im)
-    boxes['watch'] = lay(im, cut('watch', thr=62), 862, 330, 262, turn=6)
-    boxes['letter'] = lay(im, cut('letter', [LETTER]), 1222, 410, 340, turn=7)
+    boxes['watch'], _ = lay(im, cut('watch', thr=62), 862, 330, 262, turn=6)
+    boxes['letter'], papers['letter'] = lay(im, cut('letter', [LETTER]), 1222, 410, 340, turn=7)
     boxes['ash'] = ashtray(im, 1660, 300)
-    lay(im, cut('scrap'), 1662, 296, 170, turn=38)
+    _, papers['scrap'] = lay(im, cut('scrap'), 1662, 298, 230, turn=12)
     boxes['drawer'] = drawer(im)
-    lay(im, cut('envelope', thr=58), 336, EDGE + 100, 244, turn=-4, shade=(0.9, 0.86, 0.78))
+    _, papers['envelope'] = lay(im, cut('envelope', thr=58), 336, EDGE + 100, 244, turn=-4, shade=(0.9, 0.86, 0.78))
     # warm light from the window on the right, darker toward the far corner
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     light = 1.06 - 0.30 * np.hypot((xx - W * 0.66) / W, (yy - H * 0.36) / H) ** 1.4
@@ -182,6 +192,8 @@ def main():
     Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(os.path.join(WEB, 'closeup_desk.jpg'), quality=92)
     for name, box in boxes.items():
         print(f'{name}: x {box[0]} y {box[1]} w {box[2]} h {box[3]}')
+    for name, matrix in papers.items():
+        print(f'["{name}", "{matrix}"],')
 
 
 if __name__ == '__main__':

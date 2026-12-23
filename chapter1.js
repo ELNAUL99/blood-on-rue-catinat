@@ -361,6 +361,34 @@ const DESK_SPOTS = [
   ["ash", 1470, 128, 380, 344],
   ["drawer", 96, 820, 480, 232],
 ];
+// The papers on the desk carry the same writing as their case-file pictures (documents.js), laid on
+// with the transforms tools/build_desk_closeup.py prints for where it put each one.
+const DESK_PAPERS = [
+  ["letter", "matrix(0.5994 -0.0736 0.0736 0.5994 979.3 219.5)"],
+  ["scrap", "matrix(0.3989 -0.0848 0.0848 0.3989 1485.9 181.7)"],
+  ["envelope", "matrix(0.4672 0.0327 -0.0327 0.4672 182.3 728.9)"],
+];
+
+// Lays that writing over the desk view, under its hotspots, and rewrites it when the language changes.
+function writeOnDesk(view) {
+  const NS = "http://www.w3.org/2000/svg";
+  const sheet = document.createElementNS(NS, "svg");
+  sheet.setAttribute("viewBox", "0 0 1920 1080");
+  sheet.classList.add("doc-writing", "desk-writing");
+  view.querySelector("img").after(sheet);
+  const write = () => sheet.replaceChildren(...DESK_PAPERS.map(([id, matrix]) => {
+    const paper = document.createElementNS(NS, "g");
+    paper.setAttribute("transform", matrix);
+    paper.append(...documentWriting(id).childNodes);
+    return paper;
+  }));
+  const before = state.rerender;
+  state.rerender = () => {
+    before();
+    write();
+  };
+  write();
+}
 
 async function ch1Study() {
   setBg(CH1_ART.study);
@@ -373,7 +401,7 @@ async function ch1Study() {
   const thing = (key) => () => say(SCRIPT1.things[key]);
   const spot = (key, x, y, w, h) => [key, x, y, w, h, thing(key)];
 
-  const desk = () => closeUp({ img: "closeup_desk.jpg", seen, spots: DESK_SPOTS.map((s) => spot(...s)) });
+  const desk = () => closeUp({ img: "closeup_desk.jpg", seen, spots: DESK_SPOTS.map((s) => spot(...s)), onOpen: writeOnDesk });
   const floor = () => closeUp({
     img: "cu_floor.jpg",
     seen,
@@ -839,9 +867,17 @@ function runBoard() {
 
     const draw = () => {
       root.innerHTML = "";
+      root.classList.toggle("falling", phase === "fall");
       box("board-title", 0, 18, 1920, 50, t(UI.boardTitle));
-      const help = phase === "fall" ? UI.boardFall : phase === "turn" ? UI.boardTurn : !sel ? UI.boardPick : start == null ? UI.boardStart : UI.boardEnd;
-      if (phase !== "done") box("board-help", 0, 72, 1920, 36, t(help));
+      // while placing, one line under the title; then the three steps, spelt out under the board
+      if (phase === "place") box("board-help", 0, 72, 1920, 36, t(!sel ? UI.boardPick : start == null ? UI.boardStart : UI.boardEnd));
+      else if (phase !== "done") {
+        const guide = box("board-guide", 260, 716, 1400, 132);
+        [UI.boardPlaced, UI.boardFall, UI.boardTurn].forEach((step, i) => {
+          const at = phase === "fall" ? 1 : 2;
+          el("p", i < at ? "did" : i === at ? "now" : "", guide).textContent = (i < at ? "✓ " : "") + t(step);
+        });
+      }
       BOARD_TIMES.forEach((time, i) => {
         const h = box("board-time" + (phase === "fall" ? " live" : ""), X0 + i * COL + 2, 120, COL - 4, 52, time);
         h.onclick = () => fall(i);
@@ -851,7 +887,8 @@ function runBoard() {
         box("board-label", 30, y, 250, height, t(row === "self" ? UI.rowSelf : UI.rowSeen));
         BOARD_TIMES.forEach((_, i) => {
           const c = box("board-cell" + (sel && start === i && row === sel.row ? " start" : ""), X0 + i * COL + 2, y, COL - 4, height);
-          c.onclick = () => cell(row, i);
+          // choosing the time of the fall, the whole column counts, not only the time at its head
+          c.onclick = () => (phase === "fall" ? fall(i) : cell(row, i));
         });
       }
       box("board-margin", 30, 664, 1860, 40, t(UI.boardMargin));
@@ -861,6 +898,7 @@ function runBoard() {
         const d = box(`board-card placed ${c.row}` + (turned.has(c.id) ? " turned" : ""), X0 + at(c.from) * COL + 3, ROWS[c.row] + 6 + lane.get(c.id) * LANE, span * COL - 6, LANE - 6, t(c.name));
         if (phase === "turn") {
           d.classList.add("live");
+          if (at(c.from) <= at("7:05") && at("7:05") <= at(c.to || c.from)) d.classList.add("crossed"); // under the red line
           d.onclick = () => {
             if (busy()) return;
             turned.has(c.id) ? turned.delete(c.id) : turned.add(c.id);
@@ -949,6 +987,10 @@ async function ch1Cross() {
   };
   presentBtn.onclick = () => ask?.();
 
+  head.hidden = true; // no empty counter while the guide is up
+  gLabel.textContent = t(UI.pressure);
+  await say(SCRIPT1.crossGuide); // how to answer, told once, like the walking hint in the Prologue
+  head.hidden = false;
   for (const point of SCRIPT1.checkpoints) {
     current = point;
     if (!point.follow) number += 1;

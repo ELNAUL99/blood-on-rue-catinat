@@ -51,7 +51,8 @@ def cut(name, outlines=None, thr=42):
         cv2.drawContours(mask, [c for c in found if cv2.contourArea(c) > 900], -1, 255, -1)
     out = im.convert('RGBA')
     out.putalpha(Image.fromarray(mask).filter(ImageFilter.GaussianBlur(1)))
-    return out.crop(out.getbbox())
+    out.info['box'] = out.getbbox()  # where the cut sits in its picture
+    return out.crop(out.info['box'])
 
 
 def lay(thing, width, turn=0, squash=1.0, shade=(0.9, 0.87, 0.82)):

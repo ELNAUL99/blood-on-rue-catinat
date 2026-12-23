@@ -379,7 +379,10 @@ function openCaseFile(pickMode, { multi = false } = {}) {
 
     const render = () => {
       h.textContent = t(UI.caseFile);
-      hint.textContent = pickMode ? t(pickMode === true ? UI.pickEvidence : pickMode) : "";
+      // several pieces: name what is ticked, so nothing goes in unnoticed
+      hint.textContent = multi && picked.size
+        ? `${t(UI.picked)}: ${[...picked].map((id) => t(EVIDENCE[id].name)).join(", ")}`
+        : pickMode ? t(pickMode === true ? UI.pickEvidence : pickMode) : "";
       closeBtn.textContent = t(UI.close);
       if (presentBtn) presentBtn.textContent = t(UI.present);
       const scrolled = grid.scrollTop; // picking a card further down must not jump back up
@@ -391,8 +394,8 @@ function openCaseFile(pickMode, { multi = false } = {}) {
         pic.src = A(EVIDENCE[id].img);
         el("div", "name", card, "").textContent = t(EVIDENCE[id].name);
         card.onclick = () => {
-          // multi: a click picks a piece; a second click on the same one puts it back
-          if (multi) picked.has(id) && selected === id ? picked.delete(id) : picked.add(id);
+          // multi: a click ticks a piece, the next click on it unticks it
+          if (multi) picked.has(id) ? picked.delete(id) : picked.add(id);
           selected = id;
           render();
         };
