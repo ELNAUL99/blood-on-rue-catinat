@@ -11,4 +11,4 @@ const BALL_STAMP = { x: 0.440, y: 0.526, r: 0.076 };
 const BALL_NUMBERS = { boxes: [[0.559, 0.4965], [0.604, 0.482], [0.646, 0.4665], [0.6835, 0.453]], size: 5.4, rot: -17 };
 const BALL_DATE = { x: 0.641, y: 0.54, size: 3.9, w: 17, rot: -17 };
 const PHOTO_BELL = { x: 0.496, y: 0.482, size: 1.1 };
-const ASSET_VERSION = 202612230200;
+const ASSET_VERSION = 202612231600;
