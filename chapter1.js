@@ -35,13 +35,18 @@ function ch1Actor(cid, x, { baseY = 1040, flip = false, hidden = false, face = "
   return r;
 }
 
-// A column of paper buttons, top right (travel between rooms, "reconstruct" …).
+// A column of paper buttons, top right (travel between rooms, "reconstruct" …). An item is
+// [label, onUse, done]: `done` marks a button that opens something to examine, as on a hotspot.
 function sceneMenu(items) {
   const bar = el("div", "scene-btn");
-  const btns = items.map(([label, fn]) => {
+  const btns = items.map(([label, fn, done]) => {
     const b = el("button", "paper-btn", bar);
-    b.onclick = () => !state.inDialog && $("#modal").hidden && !$("#stage").classList.contains("busy") && fn();
-    b.refresh = () => (b.textContent = t(label));
+    b.onclick = () => {
+      if (state.inDialog || !$("#modal").hidden || $("#stage").classList.contains("busy")) return;
+      if (done?.()) toast(t(UI.investigated));
+      fn();
+    };
+    b.refresh = () => (b.textContent = t(label) + (done?.() ? " ✓" : ""));
     b.refresh();
     return b;
   });
@@ -76,7 +81,7 @@ function choose(options) {
 // A closer view laid over the room. `spots` are [key, x, y, w, h, onUse]; `buttons` are
 // [label, onUse, shownWhen]; `layers` are [file, class] drawn over the picture. Resolves when the
 // player steps back.
-function closeUp({ img, layers = [], spots = [], buttons = [], seen, onOpen }) {
+function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.flags.seen ||= new Set()), onOpen }) {
   return new Promise((resolve) => {
     const stage = $("#stage");
     const view = el("div", "closeup", $("#world"));
@@ -92,12 +97,11 @@ function closeUp({ img, layers = [], spots = [], buttons = [], seen, onOpen }) {
     menus.forEach((m) => (m.hidden = true));
     const free = () => !state.inDialog && $("#modal").hidden && !stage.classList.contains("busy");
     const things = spots.map(([key, x, y, w, h, onUse]) => {
-      const s = addHotspot({ x, y, w, h, stage: true, onUse: async () => {
+      const s = addHotspot({ x, y, w, h, stage: true, done: () => seen.has(key), onUse: async () => {
         await onUse(view);
-        seen?.add(key);
+        seen.add(key);
         refresh();
       } });
-      if (seen?.has(key)) s.classList.add("seen");
       view.appendChild(s);
       return s;
     });
@@ -366,7 +370,6 @@ async function ch1Study() {
   ch1Actor("dong", 700, { baseY: 1045, man: STUDY_MAN, pose: "pockets" });
   ch1Actor("vasseur", 930, { baseY: 950, man: STUDY_MAN, pose: "behind" });
   const seen = (state.flags.seen ||= new Set());
-  const all = (...keys) => keys.every((k) => seen.has(k));
   const thing = (key) => () => say(SCRIPT1.things[key]);
   const spot = (key, x, y, w, h) => [key, x, y, w, h, thing(key)];
 
@@ -378,9 +381,15 @@ async function ch1Study() {
     spots: [
       spot("scratch", 240, 700, 700, 300),
       spot("splinter", 930, 262, 130, 90),
+      // The splinter lies under the key and their spots overlap, so a click meant for the splinter
+      // lands on the key. Lifting the key uncovers it: Đông examines it there and then.
       ["key", 1064, 212, 140, 115, async (view) => {
         await say(SCRIPT1.things.key);
         if (!state.flags.keyLifted) await liftKey(view);
+        if (!seen.has("splinter")) {
+          await say(SCRIPT1.things.splinter);
+          seen.add("splinter");
+        }
       }],
     ],
   });
@@ -408,23 +417,22 @@ async function ch1Study() {
   });
 
   // [x, y, w, h, label, open, examined]
+  const all = (...keys) => keys.every((k) => seen.has(k));
   const ROOM = [
     [60, 300, 475, 620, UI.lookDoor, door, () => all("hinge", "corner") && !!state.flags.lockTested],
     [1115, 385, 230, 330, UI.examine, async () => { await say(SCRIPT1.things.sideDoor); seen.add("sideDoor"); state.flags.boltSeen = true; }, () => all("sideDoor")],
-    [1610, 90, 290, 370, UI.lookWindow, latch, () => all("latch", "latchTest")],
+    [1610, 125, 290, 335, UI.lookWindow, latch, () => all("latch", "latchTest")], // top edge below the HUD, which hid its ✓
     [90, 935, 470, 145, UI.lookFloor, floor, () => all("scratch", "splinter", "key")],
     [1045, 730, 585, 320, UI.lookDesk, desk, () => all("tea", "watch", "letter", "ash", "drawer")],
   ];
   let menu = null;
   const done = () => ROOM.every((r) => r[6]());
-  const spots = ROOM.map(([x, y, w, h, label, open, examined]) => {
-    const s = addHotspot({ x, y, w, h, stage: true, label, onUse: async () => {
+  const spots = ROOM.map(([x, y, w, h, label, open, examined]) =>
+    addHotspot({ x, y, w, h, stage: true, label, done: examined, onUse: async () => {
       await open();
       await check();
-    } });
-    s.tick = () => s.classList.toggle("seen", examined());
-    return s;
-  });
+    } })
+  );
   const leave = () => {
     menu.remove();
     say(SCRIPT1.studySeal).then(() => fadeTo(ch1Corridor));
@@ -494,6 +502,7 @@ function villaMenu(here, own, spots) {
     menu.refresh();
   };
   return async () => {
+    menu.refresh();
     if (!boardReady()) return;
     if (!state.flags.allSeenSaid) {
       state.flags.allSeenSaid = true;
@@ -504,8 +513,8 @@ function villaMenu(here, own, spots) {
 }
 
 // A hotspot whose action is followed by the place's "is that everything?" check.
-const spotThen = (check, x, y, w, h, onUse, label = UI.examine) =>
-  addHotspot({ x, y, w, h, stage: true, label, onUse: async () => {
+const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
+  addHotspot({ x, y, w, h, stage: true, label, done, onUse: async () => {
     await onUse();
     await check();
   } });
@@ -523,14 +532,14 @@ async function ch1Corridor() {
   const talked = talkedTo();
   const spots = [];
   let check = async () => {};
-  const talk = (a, fn) => {
+  const talk = (a, who, fn) => {
     const s = talkSpot(a, async () => {
       await fn();
       await check();
-    });
+    }, undefined, () => talked.has(who));
     spots.push(s);
   };
-  talk(khiem, async () => {
+  talk(khiem, "khiem", async () => {
     if (!talked.has("khiem")) {
       await say(SCRIPT1.khiem);
       await say([SCRIPT1.khiemRing[0]]);
@@ -542,7 +551,7 @@ async function ch1Corridor() {
       await showKeyRing();
     }
   });
-  talk(lai, async () => {
+  talk(lai, "lai", async () => {
     await say(talked.has("lai") ? SCRIPT1.laiAgain : SCRIPT1.lai);
     talked.add("lai");
     if (!state.flags.lampPressed && (await choose([UI.askLamp, UI.letHerBe])) === 0) {
@@ -550,16 +559,20 @@ async function ch1Corridor() {
       state.flags.lampPressed = true;
     }
   });
-  talk(nam, async () => {
+  talk(nam, "thimnam", async () => {
     await say(talked.has("thimnam") ? SCRIPT1.thimnamAgain : SCRIPT1.thimnam);
     talked.add("thimnam");
   });
-  spots.push(spotThen(() => check(), 1420, 640, 300, 360, () => say(SCRIPT1.table))); // the tray table
+  const seen = (state.flags.seen ||= new Set());
+  spots.push(spotThen(() => check(), 1420, 640, 300, 360, async () => { // the tray table
+    await say(SCRIPT1.table);
+    seen.add("table");
+  }, () => seen.has("table")));
   const ledger = async () => {
     await showLedger();
     await check();
   };
-  check = villaMenu("corridor", [[UI.toLedger, ledger]], spots);
+  check = villaMenu("corridor", [[UI.toLedger, ledger, () => !!state.flags.ledgerSeen]], spots);
   await wait(500);
   await say(SCRIPT1.corridorIntro);
 }
@@ -584,7 +597,7 @@ async function ch1Parlour() {
       }
       talked.add("tu");
       await check();
-    }),
+    }, undefined, () => talked.has("tu") && (!!state.flags.tuLetter || !has("letter"))), // no ✓ while there is a letter to show him
   ];
   check = villaMenu("parlour", [], spots);
   await wait(500);
@@ -610,20 +623,24 @@ async function ch1Garden() {
         if (flag) state.flags[flag] = true;
       }]],
     });
+  const seen = (state.flags.seen ||= new Set());
   const spots = [
     spotThen(after, 190, 230, 160, 500, async () => {
       await say(SCRIPT1.kitchenDoor);
       state.flags.kitchenDoorSeen = true;
-    }),
-    spotThen(after, 224, 866, 342, 208, look("cu_prints.jpg", "prints", [740, 320, 420, 700], SCRIPT1.prints), UI.lookPrints),
-    spotThen(after, 960, 390, 410, 490, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), UI.lookWell),
-    talkSpot(vasseur, () => say(SCRIPT1.vasseurGarden)),
+    }, () => !!state.flags.kitchenDoorSeen),
+    spotThen(after, 224, 866, 342, 208, look("cu_prints.jpg", "prints", [740, 320, 420, 700], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
+    spotThen(after, 960, 390, 410, 490, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
+    talkSpot(vasseur, async () => {
+      seen.add("vasseurGarden");
+      await say(SCRIPT1.vasseurGarden);
+    }, undefined, () => seen.has("vasseurGarden")),
   ];
   const sideWindow = async () => {
     await look("cu_sidewindow.jpg", "web", [540, 270, 260, 280], SCRIPT1.web)();
     await check();
   };
-  check = villaMenu("garden", [[UI.toSideWindow, sideWindow]], spots);
+  check = villaMenu("garden", [[UI.toSideWindow, sideWindow, () => seen.has("web")]], spots);
   await wait(500);
   await say(SCRIPT1.gardenIntro);
 }

@@ -445,7 +445,11 @@ $("#btn-case").onclick = () => !state.inDialog && $("#modal").hidden && openCase
 let walker = null;
 
 // Coordinates are in uncropped-art space unless `stage` is set (then they are stage pixels).
-function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = false, once = false }) {
+// `done` says whether there is nothing new left at this spot. It draws the ✓, so it must read the
+// case's flags, not the element: a scene is rebuilt every time the player comes back to it. Without
+// it the spot counts as done once used (scenes that are never revisited). A click on a done spot
+// says so, unless `notice` is off (people, doors to another view).
+function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = false, done, notice = true }) {
   const hs = el("div", "hotspot", $("#world"));
   const map = stage ? { x: (v) => v, y: (v) => v, k: 1 } : { x: artX, y: artY, k: BG_K };
   const left = Math.max(0, map.x(x));
@@ -453,7 +457,13 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
   Object.assign(hs.style, { left: left + "px", top: map.y(y) + "px", width: right - left + "px", height: h * map.k + "px" });
   if (walkTo != null && !stage) walkTo = artX(walkTo);
   const lab = el("div", "label", hs);
-  const refresh = () => (lab.textContent = t(label));
+  let used = false;
+  const isDone = done || (() => used);
+  const tick = () => hs.classList.toggle("seen", !!isDone());
+  const refresh = () => {
+    lab.textContent = t(label);
+    tick();
+  };
   refresh();
   hs.onclick = async (e) => {
     e.stopPropagation();
@@ -463,13 +473,18 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
     $("#stage").classList.add("busy");
     try {
       if (walker && walkTo != null) await walker.goTo(walkTo);
-      hs.classList.add("seen");
-      await onUse();
+      if (notice && isDone()) toast(t(UI.investigated));
+      used = true;
+      const action = onUse();
+      tick(); // what the action marks before its first line shows at once
+      await action;
+      tick();
     } finally {
       $("#stage").classList.remove("busy");
     }
   };
   hs.refresh = refresh;
+  hs.tick = tick;
   return hs;
 }
 
@@ -597,9 +612,9 @@ function enterThroughDoor(a) {
 }
 
 // Click-to-talk hotspot over an actor (stage pixels).
-function talkSpot(actor, onUse, walkTo) {
+function talkSpot(actor, onUse, walkTo, done) {
   const b = actor.box || { x: 0, y: 0, w: 0, h: 0 };
-  return addHotspot({ x: b.x - 10, y: b.y, w: b.w + 20, h: b.h, onUse, walkTo, label: UI.talk, stage: true });
+  return addHotspot({ x: b.x - 10, y: b.y, w: b.w + 20, h: b.h, onUse, walkTo, label: UI.talk, stage: true, done, notice: false });
 }
 // Rigged actors are placed once their rig.json has loaded; flat sprites once their image has.
 const whenPlaced = (a) => (a.box ? Promise.resolve() : a.rig ? a.rig.ready : new Promise((r) => a.addEventListener("load", () => r(), { once: true })));
@@ -1126,6 +1141,7 @@ async function flat() {
   const looked = flatLooked();
   const ready = flatReady;
   const offerQuestion = () => {
+    spots.forEach((s) => s.tick()); // the last find also takes the ✓ off Duval
     if (qBtn || !ready()) return;
     qBtn = sceneButton(UI.questionDuval, async () => {
       await say(SCRIPT.duvalReady);
@@ -1145,18 +1161,21 @@ async function flat() {
     }
     fadeTo(balcony);
   };
+  const seenIt = (...keys) => () => keys.every((k) => looked.has(k));
   const spots = [
-    addHotspot({ x: 540, y: 785, w: 210, h: 120, onUse: look("basket") }),
-    addHotspot({ x: 1385, y: 140, w: 330, h: 820, onUse: goOut, label: UI.toBalcony }), // the French doors, ajar
-    addHotspot({ x: 310, y: 565, w: 280, h: 315, onUse: look("chair") }),
+    addHotspot({ x: 540, y: 785, w: 210, h: 120, onUse: look("basket"), done: seenIt("basket") }),
+    // the French doors, ajar: ticked once nothing is left to find outside
+    addHotspot({ x: 1385, y: 140, w: 330, h: 820, onUse: goOut, label: UI.toBalcony, done: seenIt("door", "pipe", "plate", "ball"), notice: false }),
+    addHotspot({ x: 310, y: 565, w: 280, h: 315, onUse: look("chair"), done: seenIt("chair") }),
   ];
   await whenPlaced(duval);
   spots.push(talkSpot(duval, async () => {
+    looked.add("duval");
     if (ready()) {
       await say(SCRIPT.duvalReady);
       fadeTo(testimony);
     } else await say(SCRIPT.duvalWait);
-  }));
+  }, undefined, () => looked.has("duval") && !ready())); // the ✓ goes once she can be questioned
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
     if (qBtn) qBtn.refresh();
@@ -1197,7 +1216,7 @@ async function balcony() {
     if (looked.has("plate") && looked.has("ball")) await say(SCRIPT.flatSpots.plateAndBall);
   };
   const spots = [
-    addHotspot({ x: 1150, y: 120, w: 90, h: 620, onUse: look("pipe") }), // No. 14's drainpipe, outside the railing's end
+    addHotspot({ x: 1150, y: 120, w: 90, h: 620, onUse: look("pipe"), done: () => looked.has("pipe") }), // No. 14's drainpipe, outside the railing's end
     ...finds.map((f) => (f.spot = addHotspot({ ...f.area, onUse: pickUp(f) }))),
   ];
   const back = sceneButton(UI.backInside, () => fadeTo(flat));

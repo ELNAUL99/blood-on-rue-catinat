@@ -13,6 +13,7 @@ const UI = {
   press: { vi: "Hỏi thêm", en: "Press" },
   examine: { vi: "Xem xét", en: "Examine" },
   talk: { vi: "Nói chuyện", en: "Talk" },
+  investigated: { vi: "✓ Đã xem xét rồi", en: "✓ Already investigated" },
   newEvidence: { vi: "Vật chứng mới: ", en: "New evidence: " },
   lostEvidence: { vi: "Đã trao lại: ", en: "Handed over: " },
   pickEvidence: { vi: "Chọn vật chứng để đưa ra", en: "Choose evidence to present" },
