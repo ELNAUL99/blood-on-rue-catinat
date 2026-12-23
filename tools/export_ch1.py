@@ -12,8 +12,7 @@ V3 = ROOT / "assets" / "v3"
 OUT = ROOT / "web-demo" / "assets"
 
 BACKGROUNDS = {
-    "backgrounds/v_study.morning_after.jpg": "bg_v_study.jpg",
-    "backgrounds/v_study.night.jpg": "bg_v_study_night.jpg",
+    "backgrounds/v_study.day.jpg": "bg_v_study.jpg",
     "backgrounds/v_corridor.jpg": "bg_v_corridor.jpg",
     "backgrounds/v_garden.jpg": "bg_v_garden.jpg",
     "backgrounds/v_dining.jpg": "bg_v_dining.jpg",
@@ -24,7 +23,8 @@ BACKGROUNDS = {
     "cg/cg_1_arrival.jpg": "cg_1_arrival.jpg",
     "cg/cg_1_argument.jpg": "cg_1_argument.jpg",
 }
-EVIDENCE = ["bail", "autopsy", "statements", "watch", "letter", "key2", "tea", "scrap", "envelope", "footprints"]
+# The watch and the footprints are drawn to the script by tools/build_ch1_v2.py; run that after this.
+EVIDENCE = ["bail", "autopsy", "statements", "letter", "key2", "tea", "scrap", "envelope"]
 
 def main():
     for src, dst in BACKGROUNDS.items():

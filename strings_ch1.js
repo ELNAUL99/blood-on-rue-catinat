@@ -2,20 +2,43 @@
 // Lines follow game-script-full(.vi).md §1.1–1.10; edit wording here only.
 Object.assign(UI, {
   chapter1: { vi: "Chương 1", en: "Chapter 1" },
-  chapter1Title: { vi: "Người chết trong phòng khoá", en: "Death in a Locked Room" },
+  chapter1Title: { vi: "Cái chết trong phòng khoá kín", en: "Death in a Locked Room" },
   playCh1: { vi: "Chương 1", en: "Chapter 1" },
   continueCh1: { vi: "Sang Chương 1", en: "On to Chapter 1" },
   toCorridor: { vi: "Hành lang bếp", en: "Kitchen corridor" },
   toParlour: { vi: "Phòng khách", en: "Parlour" },
   toGarden: { vi: "Vườn sau", en: "Back garden" },
-  toStudy: { vi: "Phòng làm việc", en: "The study" },
-  reconstruct: { vi: "Dựng lại hiện trường", en: "Reconstruct the scene" },
-  confront: { vi: "Đối chất", en: "Cross-examine" },
+  toLedger: { vi: "Bàn bếp", en: "Kitchen table" },
+  toSideWindow: { vi: "Cửa sổ lối hông", en: "Side passage window" },
+  lookDesk: { vi: "Xem mặt bàn", en: "Look over the desk" },
+  lookFloor: { vi: "Xem sàn gần cửa", en: "Look at the floor by the door" },
+  lookDoor: { vi: "Xem cánh cửa", en: "Examine the door itself" },
+  lookWindow: { vi: "Xem cửa sổ", en: "Look at the window" },
+  lookPrints: { vi: "Xem dấu chân", en: "Look at the footprints" },
+  lookWell: { vi: "Xem giếng", en: "Look at the well" },
+  tryLock: { vi: "Thử chìa từ phía trong", en: "Try the key from inside" },
+  liftCatch: { vi: "Nhấc chốt, vỗ khung cửa", en: "Lift the catch and jar the frame" },
+  turnLeaf: { vi: "Lật tờ", en: "Turn the leaf" },
+  stepBack: { vi: "Lùi lại", en: "Step back" },
+  leaveStudy: { vi: "Rời phòng làm việc", en: "Leave the study" },
+  reconstruct: { vi: "Dựng lại hiện trường", en: "Reconstruct the evening" },
   interrogation: { vi: "Thẩm vấn — Bót Catinat", en: "Interrogation — Bót Catinat" },
-  testimonyCh1: { vi: "Đối chất — Biệt thự họ Đông", en: "Cross-examination — the Đông villa" },
-  recon1: { vi: "Cha ngã xuống lúc mấy giờ? Chọn vật chứng cho biết.", en: "When did Father fall? Pick the evidence that tells you." },
-  recon2: { vi: "Ai đó đã vào bằng cửa ngách. Vật gì chứng tỏ?", en: "Someone came in through the side door. What proves it?" },
-  recon3: { vi: "Cửa chính đã được khoá từ phía nào?", en: "From which side was the main door locked?" },
+  testimonyCh1: { vi: "Đối chất", en: "Cross-examination" },
+  pickMany: { vi: "Chọn vật chứng (có thể chọn nhiều món)", en: "Choose the evidence (you may pick more than one)" },
+  readFile: { vi: "Đọc hồ sơ", en: "Read the file" },
+  savedViews: { vi: "Đã lưu hình vào hồ sơ: ", en: "Pictures filed with: " },
+  askLamp: { vi: "Hỏi thêm về chuyện châm đèn", en: "Press her about lighting the lamps" },
+  letHerBe: { vi: "Để em làm việc", en: "Let her get on" },
+  boardTitle: { vi: "Năm mươi phút: 6:30 – 7:20", en: "Fifty minutes: 6:30 – 7:20" },
+  rowSelf: { vi: "Đương sự tự khai", en: "What they claim" },
+  rowSeen: { vi: "Người khác trông thấy", en: "What someone else saw" },
+  boardMargin: { vi: "Bên lề — 6:20: cãi nhau trong bữa cơm, Đông ra cổng.", en: "Margin — 6:20: the quarrel at dinner; Đông leaves by the gate." },
+  boardPick: { vi: "Chọn một lời khai ở dưới.", en: "Pick a statement from below." },
+  boardStart: { vi: "Bấm mốc giờ trên đúng hàng.", en: "Click its time on the right row." },
+  boardEnd: { vi: "Bấm mốc giờ kết thúc.", en: "Now click the time it ends." },
+  boardFall: { vi: "Đặt mốc cha ngã xuống theo giờ trên mặt đồng hồ: bấm vào giờ ở hàng trên cùng.", en: "Place the fall as the watch reads: click that time along the top." },
+  boardTurn: { vi: "Lật những thẻ có người khác làm chứng đúng lúc đó, rồi bấm Xong.", en: "Turn over only the cards with an independent witness at that instant, then press Done." },
+  boardDone: { vi: "Xong", en: "Done" },
   endCh1Kicker: { vi: "Hết Chương 1", en: "End of Chapter 1" },
   nextChapter2: { vi: "Chương 2 — Sóng gió Chợ Lớn", en: "Chapter 2 — Trouble in Chợ Lớn" },
 });
@@ -30,66 +53,143 @@ Object.assign(NAMES, {
 });
 
 Object.assign(EVIDENCE, {
-  bail: {
-    img: "ev_bail.jpg",
-    name: { vi: "Giấy bảo lãnh", en: "Bail paper" },
-    desc: {
-      vi: "Chú Tư tự tay điền cả tờ: họ tên Đông Lâm, phố Khổng Tử, Chợ Lớn, chú ruột, số tiền viết bằng chữ, ngày 15/9. Chú ký, thư ký Bót ký xác nhận.",
-      en: "Uncle Tư filled in the whole form in his own hand: Đông Lâm, rue Khổng Tử, Chợ Lớn, uncle, the sum written out in words, 15/9. He signed; the Bót clerk countersigned.",
-    },
+  watch: {
+    img: "ev_watch.jpg",
+    name: { vi: "Đồng hồ quả quýt", en: "Pocket watch" },
+    desc: { vi: "Của cha. Mặt kính vỡ, kim phút cong và lỏng chân. Đồng hồ chỉ bảy giờ lẻ năm. Vasseur giữ bản gốc trong hộp vật chứng.", en: "Father's. Glass broken, the minute hand bent and loose. It reads five past seven. Vasseur keeps the original in its evidence box." },
+  },
+  letter: {
+    img: "ev_letter.jpg",
+    name: { vi: "Thư tống tiền", en: "Blackmail letter" },
+    desc: { vi: "Đã bóc, nằm trên bàn giấy. Viết tay: “Tiền hay mạng.” Dấu xi đỏ, giấy dó in nổi, thoang thoảng mùi nhang.", en: "Opened, lying on the desk. Handwritten: “Your money or your life.” Red wax seal, embossed bark paper, a faint smell of incense." },
+  },
+  studykey: {
+    img: "ev_key2.jpg",
+    name: { vi: "Chìa phòng làm việc", en: "Study key" },
+    desc: { vi: "Chìa của cha, chiếc duy nhất từ khi thay ổ khoá. Nằm phía trong, cách ngưỡng cửa chính chừng một mét, ngay sát cuối một vệt trầy mới trên ván sàn.", en: "Father's key, the only one since the lock was changed. About a metre inside the main door, beside the end of a fresh mark on the boards." },
+    views: () => (state.flags.lockTested ? ["ev_keyhole_empty.jpg", "ev_keyhole_key.jpg"] : []),
+  },
+  scratch: {
+    img: "ev_scratch.jpg",
+    name: { vi: "Vệt trầy trên sàn", en: "Scratch on the floor" },
+    desc: { vi: "Một vệt mới trên ván sàn gần cửa chính. Nhìn từ trên xuống thì cong.", en: "A fresh mark in the boards by the main door. Seen from above, it curves." },
+    views: () => [
+      ...(state.flags.hingeSeen ? ["ev_hinge.jpg"] : []),
+      ...(state.flags.cornerSeen ? ["ev_corner.jpg"] : []),
+      ...(state.flags.boltSeen ? ["ev_bolt.jpg"] : []),
+    ],
+  },
+  splinter: {
+    img: "ev_splinter.jpg",
+    name: { vi: "Mảnh gỗ", en: "Splinter" },
+    desc: { vi: "Một dăm gỗ màu sáng trên sàn, cạnh chìa khoá. Cạnh gãy khớp với chỗ vừa toạc trên khung cửa.", en: "A sliver of pale wood on the floor by the key. Its broken edge fits the fresh break in the frame." },
+  },
+  window: {
+    img: "ev_window.jpg",
+    name: { vi: "Cửa sổ phòng làm việc", en: "Study window" },
+    desc: { vi: "Đóng kín, chốt đã sập. Nhấc chốt lỏng lên rồi vỗ vào khung thì chốt rơi vào ngàm. Sau cánh kính có một cánh cửa chớp mở ra ngoài, lá chớp cố định, cách nhau một ngón tay.", en: "Shut, latch down. Lift the loose catch and jar the frame and it drops into its slot. Behind the sash, one outward-opening louvred shutter; its fixed slats are a finger apart." },
+  },
+  web: {
+    img: "ev_web.jpg",
+    name: { vi: "Mạng nhện", en: "Spider web" },
+    desc: { vi: "Tơ giăng liền từ mép cánh cửa chớp bên không có bản lề sang khung cố định. Giữa mạng có một cánh hoa giấy khô, bản vẽ lúc 19:40 cũng có. Lài: “Hồi chưa dọn cơm, con tính quơ chổi quét đi. Thấy nó giăng khéo quá, con lại thôi.”", en: "Unbroken threads cross from the free edge of the shutter to the fixed frame. A dry bougainvillea petal hangs in the middle, also in the police sketch of 7:40. Lài: “I went to brush it off before supper. Then I saw what a pretty thing she'd spun and left it.”" },
+  },
+  tea: {
+    img: "ev_tea.jpg",
+    name: { vi: "Chén trà", en: "Tea cup" },
+    desc: { vi: "Khay trà của nhà bếp nằm trên bàn giấy của cha. Trà đổ gần mép bàn, chén đặt thẳng trên khay, không lót gì.", en: "The kitchen's tea tray is on Father's desk. Tea spilled near the edge; the cup stands on the bare tray." },
+  },
+  footprints: {
+    img: "ev_footprints.jpg",
+    name: { vi: "Dấu chân dưới mái hiên", en: "Footprints under the eaves" },
+    desc: { vi: "Chỗ mưa không tạt tới, còn nguyên như bản vẽ của cảnh sát. Mũi giày hướng ra vườn, bước rất ngắn, gót lún sâu, mũi lún cạn, đế cao su trơn. Bùn bắn ra sau từng gót.", en: "Sheltered from the rain, as in the police sketch. Toes towards the garden, very short strides, deep heels, shallow toes, smooth rubber soles. Mud kicked back behind each heel." },
+  },
+  scrap: {
+    img: "ev_scrap.jpg",
+    name: { vi: "Mẩu giấy cháy", en: "Burnt scrap" },
+    desc: { vi: "Trong gạt tàn, còn đọc được: “Kính gửi ông Th…”, “…xin chịu trọn trách nhiệm…”, “…ghe B.N.…”", en: "In the ashtray, still legible: “Dear Mr Th…”, “…accept full responsibility…”, “…barge B.N.…”" },
   },
   autopsy: {
     img: "ev_autopsy.jpg",
     name: { vi: "Biên bản khám nghiệm sơ bộ", en: "Preliminary autopsy report" },
     desc: {
-      vi: "Bác sĩ pháp y, 20:00. Chết trong khoảng 18:30–19:30. Một cú đập duy nhất vào thái dương, khớp với cạnh bàn: bị xô ngã, không phải bị đánh. Cơm tối gần như chưa tiêu. Đồng hồ quả quýt trong túi gi-lê bên trái, đúng bên người áp xuống sàn: kính vỡ, kim phút cong.",
-      en: "Police doctor, 8 p.m. Death between 6:30 and 7:30. A single blow to the temple, matching the desk corner: a fall after a push, not a beating. Dinner barely digested. The pocket watch was in the left waistcoat pocket, on the side he fell on: glass broken, minute hand bent.",
+      vi: "Bác sĩ của cảnh sát, 20:00. Chết trong khoảng 18:30–19:30. Cơm tối gần như chưa tiêu. Một góc bìa mỏng dưới móng tay cái bên phải. Một vết thương chí mạng ở thái dương khớp với góc bàn giấy. Thi thể nằm nghiêng bên trái. Đồng hồ trong túi gi-lê bên trái, miểng kính găm vào vải lót, kim phút cong và lỏng. Chết ngay tại chỗ. Thợ đồng hồ: vỏ móp, máy kẹt ngay lúc va đập, bánh răng kim giờ vẫn ăn khớp, kim phút lỏng, xoay tự do.",
+      en: "Police doctor, 8 p.m. Estimated death 6:30–7:30. Dinner barely digested. A corner of thin card under the right thumbnail. One fatal wound at the temple, matching the desk corner. Body on its left side. Watch in the left waistcoat pocket, broken glass embedded in the lining, minute hand bent and loose. Death immediate. Watchmaker: crushed case, movement jammed on impact, hour wheel still engaged, loose minute hand turns freely.",
     },
   },
   statements: {
     img: "ev_statements.jpg",
     name: { vi: "Hồ sơ lời khai", en: "Police statement file" },
+    desc: { vi: "Lời khai của Lài, Khiêm, Thím Năm, thằng bé giao nước đá, lời khai chung và phụ lục của cảnh sát.", en: "Statements by Lài, Khiêm, Thím Năm and the ice boy, their joint account, and the police appendix." },
+    views: () => (state.flags.wellSeen ? ["ev_well.jpg"] : []),
+    read: true,
+  },
+  bail: {
+    img: "ev_bail.jpg",
+    name: { vi: "Giấy bảo lãnh do Chú Tư ký", en: "Bail paper signed by Uncle Tư" },
     desc: {
-      vi: "Khiêm: “Tôi ở trong bếp suốt buổi tối, không ai đi qua hành lang bếp.” “Tôi thấy cậu Đông chạy ra qua vườn.” “Chìa chủ số 1 chưa rời thắt lưng tôi.” · Lài: “Sáu rưỡi tôi thấy ông chủ chỉnh đồng hồ quả quýt theo đồng hồ phòng khách.” “Đồng hồ phòng khách vừa điểm bảy giờ thì tôi nghe ông chủ ho.” · Thím Năm: “Sáu giờ ba mươi lăm tôi để khay trà ngoài bàn hành lang rồi ra đầu ngõ mua đá. Về thì bảy giờ năm. Khay trà mất rồi.” · Kèm bản vẽ dấu chân lúc 20:15; góc giấy có chữ bút chì: “giày đế đinh?”",
-      en: "Khiêm: “I was in the kitchen all evening; nobody went down the kitchen corridor.” “I saw Master Đông run off through the garden.” “Master key No. 1 never left my belt.” · Lài: “At half past six I saw the master set his pocket watch by the parlour clock.” “The parlour clock had just struck seven when I heard the master cough.” · Thím Năm: “At six thirty-five I put the tea tray on the corridor table and went to the corner for ice. I came back at five past seven. The tray was gone.” · Attached: the footprint sketch, 8:15 p.m.; pencilled in the corner: “hobnailed?”",
+      vi: "Bản than. Chú Tư tự tay điền cả tờ: họ tên Đông Lâm, đại lộ Gaudot, Chợ Lớn, chú ruột, tài sản thế chân Kho hàng công ty, số tiền viết bằng chữ, ngày 15/9. Chú ký, thư ký Bót ký xác nhận và giữ bản chính.",
+      en: "The carbon. Uncle Tư filled in the whole form in his own hand: Đông Lâm, boulevard Gaudot, Chợ Lớn, uncle, security Kho hàng công ty (the firm's godown), the sum written out in words, 15/9. He signed; the Bót clerk countersigned and filed the original.",
     },
-  },
-  watch: {
-    img: "ev_watch.jpg",
-    name: { vi: "Đồng hồ quả quýt", en: "Pocket watch" },
-    desc: { vi: "Của cha. Mặt kính vỡ, kim phút cong. Dừng ở 6 giờ 50.", en: "Father's. Glass broken, minute hand bent. Stopped at 6:50." },
-  },
-  letter: {
-    img: "ev_letter.jpg",
-    name: { vi: "Thư tống tiền", en: "Blackmail letter" },
-    desc: { vi: "Viết tay: “Tiền hay mạng.” Dấu xi đỏ, giấy dó in nổi, thoang thoảng mùi nhang.", en: "Handwritten: “Your money or your life.” Red wax seal, embossed bark paper, a faint smell of incense." },
-  },
-  key2: {
-    img: "ev_key2.jpg",
-    name: { vi: "Chìa số 2", en: "Key No. 2" },
-    desc: { vi: "Chìa riêng của cha. Nằm trên sàn, cách cửa chính gần một mét. Một vệt trầy mới chạy thẳng từ khe cửa tới chỗ chìa.", en: "Father's own key. On the floor almost a metre inside the main door. A fresh scratch runs straight from the gap under the door to the key." },
-  },
-  tea: {
-    img: "ev_tea.jpg",
-    name: { vi: "Chén trà", en: "Tea cup" },
-    desc: { vi: "Chén trà trên khay trà của nhà bếp, nằm trên bàn giấy của cha. Trà đổ gần mép bàn.", en: "A tea cup on the kitchen's tea tray, on Father's desk. Tea spilled near the edge." },
-  },
-  scrap: {
-    img: "ev_scrap.jpg",
-    name: { vi: "Mẩu giấy cháy", en: "Burnt scrap" },
-    desc: { vi: "Trong gạt tàn, còn đọc được: “Kính gửi ông Th…”, “…xin chịu trách nhiệm…”, “…ghe B.N.…”", en: "In the ashtray, still legible: “Dear Mr Th…”, “…accept full responsibility…”, “…barge B.N.…”" },
   },
   envelope: {
     img: "ev_envelope.jpg",
     name: { vi: "Phong bì rỗng", en: "Empty envelope" },
-    desc: { vi: "Dấu bưu điện Thủ Dầu Một, ngày 11/9. Gửi cho cha. Người gửi: “L.” Bên trong không còn gì.", en: "Thủ Dầu Một postmark, 11 Sept. Addressed to Father. Sender: “L.” Nothing inside." },
-  },
-  footprints: {
-    img: "ev_footprints.jpg",
-    name: { vi: "Dấu chân dưới mái hiên", en: "Footprints under the eaves" },
-    desc: { vi: "Dưới mái hiên cửa bếp, mưa không tạt tới. Bước rất ngắn, gót lún sâu, mũi nông, bùn bắn ra sau gót. Đế cao su. Mũi giày hướng ra vườn.", en: "Under the kitchen eaves, out of the rain. Very short strides, deep heels, shallow toes, mud kicked out behind the heel. Rubber soles. Toes pointing out to the garden." },
+    desc: { vi: "Dấu bưu điện Thủ Dầu Một ngày 11/9, gửi cho cha, người gửi “L.” Góc dưới bên trái có số 57 viết nhỏ, khoanh tròn bằng mực. Bên trong không còn gì.", en: "Thủ Dầu Một postmark, 11 Sept. Addressed to Father, sender “L.” A small circled 57 in ink at the lower left corner. Nothing inside." },
   },
 });
+
+// The police statement file, readable in full (case file → "Read the file"). The interviews taken at
+// the villa are added as they happen.
+const STATEMENT_FILE = [
+  { h: { vi: "LÀI", en: "LÀI" }, p: [{ vi: "“Sáu giờ rưỡi con thấy ông chủ lên dây đồng hồ, lấy giờ theo đồng hồ phòng khách. Ông vô phòng khoá cửa lại. Từ đó tới bảy giờ con dọn mấy phòng ngủ. Đồng hồ điểm bảy tiếng, con nghe ông ho. Lúc đó con đang châm đèn.”", en: "“At half past six I saw the master wind his watch and set it by the parlour clock. He locked himself in. I did the bedrooms from then till seven. I heard him cough as the clock struck seven. I was lighting the lamps.”" }] },
+  { h: { vi: "KHIÊM", en: "KHIÊM" }, p: [{ vi: "“Bảy giờ kém mười lăm. Tôi bưng trà tới cửa ngách. Ông chủ đỡ lấy khay, tôi nghe tiếng ông cài then. Từ đó tới bảy giờ lẻ năm tôi ở trong phòng để đồ ăn. Tôi tỉa bấc mấy cây đèn ngoài sảnh rồi cất đồ nghề.”", en: "“A quarter to seven. I took tea to the side door. The master took it and I heard him slide the bolt. From then till five past I was in the pantry. I trimmed the hall-lamp wicks and put my tools away.”" }] },
+  { h: { vi: "THÍM NĂM", en: "THÍM NĂM" }, p: [{ vi: "“Sáu giờ ba mươi lăm tôi lót khăn lên khay, đặt chén lên rồi để khay trà trên bàn ngoài hành lang. Tôi đi mua nước đá. Lúc về, đồng hồ bếp chỉ bảy giờ lẻ năm. Khay trà đã có người bưng đi. Ông Khiêm ngồi sẵn dưới bếp. Từ đó tới lúc lên phụ con Lài, hai chúng tôi ở chung một chỗ.”", en: "“At six thirty-five I laid a cloth on the tray, set out the cup and left the tea on the corridor table. I went for ice. Five past seven by the kitchen clock when I got back. No tray. Mr Khiêm was sitting in the kitchen. We were together till we went to help Lài.”" }] },
+  { h: { vi: "THẰNG BÉ GIAO NƯỚC ĐÁ", en: "THE ICE BOY" }, p: [{ vi: "“Thím đứng đợi với con từ bảy giờ kém hai mươi tới khi chặt được một cục đá. Bảy giờ tụi con mới đi. Con xách đá theo thím về nhà. Lúc con đặt xuống là bảy giờ lẻ năm. Cửa bếp mở toang.”", en: "“She waited with me from twenty to seven till we got a block cut. We left at seven. I carried it home with her. Five past when I put it down. The kitchen door stood wide open.”" }] },
+  { h: { vi: "LÀI (tiếp)", en: "LÀI (continued)" }, p: [{ vi: "“Bảy giờ mười hai, ông Tư gọi dây nói. Con gõ cửa. Cửa khoá rồi. Con quỳ xuống dòm qua lỗ khoá, thấy cây đèn với lưng ghế ông ngồi. Con gọi vọng xuống hành lang rồi đứng luôn ở cửa.”", en: "“Mr Tư rang at twelve past. I knocked. The door was locked. I knelt at the keyhole. I could see the lamp and the back of his chair. I called down the passage and stayed by the door.”" }] },
+  {
+    h: { vi: "LỜI KHAI CHUNG", en: "JOINT ACCOUNT" },
+    p: [
+      { vi: "“Bảy giờ mười lăm, cả ba chúng tôi phá cửa vô. Cửa ngách phía bếp có cài then. Ông Khiêm đi gọi dây nói. Thím Năm đi lấy nước.”", en: "“The three of us broke in at a quarter past. The bolt on the kitchen side door was shot. Mr Khiêm went to telephone. Thím Năm fetched water.”" },
+      { vi: "LÀI: “Con ở một mình với ông chừng một phút. Con không đụng tới cái gì hết. Người đầu tiên ở ngoài vô là cậu Đông, lúc bảy giờ hai mươi. Cậu chạy vô suýt đá trúng cái chìa.”", en: "LÀI: “I had a minute alone with him. I touched nothing. The first one in from outside was Master Đông, at twenty past. He nearly kicked the key coming in.”" },
+      { vi: "THÍM NĂM: “Lúc đó tôi về tới rồi. Tôi thấy chân cậu sượt qua sát bên.”", en: "THÍM NĂM: “I was back by then. I saw his foot miss it.”" },
+    ],
+  },
+  {
+    h: { vi: "PHỤ LỤC", en: "APPENDIX" },
+    p: [
+      { vi: "Sơ đồ từ vườn vào sảnh; bản vẽ phòng làm việc và cửa sổ lúc 19:40, trước khi cảnh sát xê dịch đồ đạc.", en: "Ground plan from the garden to the hall; study and window sketches at 7:40, before anything was moved by police." },
+      { vi: "Giấy tờ cháy thu được trên bàn: một mẩu, “Kính gửi ông Th…”.", en: "Burnt writing recovered from the desk: one scrap, “Dear Mr Th…”." },
+      { vi: "Dấu chân dưới mái hiên bếp, vẽ đúng tỉ lệ lúc 20:15. Đường viền trơn, bằng cỡ thật. Bên lề, bút chì: “giày đế đinh?”", en: "Footprints under the kitchen eaves, drawn to scale at 8:15. Smooth outlines, actual size. In the margin, in pencil: “hobnailed?”" },
+      { vi: "Đế giày của Đông lúc được đưa vào Bót: đế da.", en: "Intake sketch of Đông's shoes: leather soles." },
+    ],
+  },
+  { who: "khiem", h: { vi: "KHIÊM — hỏi tại biệt thự", en: "KHIÊM — at the villa" }, p: [{ vi: "“Bảy giờ kém mười lăm tôi bưng trà. Rồi vô phòng để đồ ăn. Tôi tỉa bấc đèn rồi cất kéo. Lúc tôi ngồi xuống là bảy giờ lẻ năm.”", en: "“Tea at a quarter to seven. Then the pantry. I trimmed the wicks and put the shears away. Five past when I sat down.”" }] },
+  { who: "lai", h: { vi: "LÀI — hỏi tại biệt thự", en: "LÀI — at the villa" }, p: [{ vi: "“Từ hồi ông chủ cho thay ổ khoá, có một chìa hà. Vô phòng là ông cứ để chìa cắm trong ổ phía trong. Bảy giờ con đang châm đèn ngoài sảnh. Con nghe tiếng ho đó. Con đâu có thấy ông.”", en: "“Only one key since he had the lock changed. He'd leave it in the lock inside. At seven I was lighting the hall lamps. I heard that cough. I didn't see him.”" }, { vi: "“Lúc người ta đi kêu cứu, con cứ đứng đó. Con không đụng tới cái gì hết.”", en: "“When they went for help I just stood there. I touched nothing.”" }, { flag: "lampPressed", vi: "“Hồi bảy giờ khói lên dữ lắm. Có ai tỉa bấc đâu. Đầu bấc cây nào cũng còn nguyên cục than đen đóng từ hồi trước.”", en: "“Smoked something awful at seven. Nobody had trimmed those wicks. The old black crust was still on every one.”" }] },
+  { who: "thimnam", h: { vi: "THÍM NĂM — hỏi tại biệt thự", en: "THÍM NĂM — at the villa" }, p: [{ vi: "“Chiều nào thím cũng lấy giờ cho đồng hồ bếp theo đồng hồ trên phòng khách. Dọn khay ra là thím đi mua nước đá liền. Thím để cửa bếp mở cho thằng nhỏ vô. Thím với nó về tới thì ông Khiêm ngồi đó rồi. Thím với ổng đang đập nước đá thì con Lài kêu.”", en: "“I set the kitchen clock by the parlour clock every afternoon. I went straight out for the ice after I set out the tray. I left the kitchen door open for the boy. When we got back Mr Khiêm was sitting there. We were chipping the ice when Lài called.”" }] },
+  { who: "tu", h: { vi: "CHÚ TƯ — hỏi tại biệt thự", en: "UNCLE TƯ — at the villa" }, p: [{ vi: "“Mấy tuần nay cha mày lo lắm. Cứ nhắc ‘sổ sách’. Có lần còn chửi ‘lũ chó Mật thám’. Tối qua tao ở Chợ Lớn.”", en: "“My brother had been worried for weeks. Kept saying ‘the books’. Once he cursed ‘those Sûreté dogs’. I was in Chợ Lớn last night.”" }] },
+];
+
+// 1.8 — the cards for the evening board. `row`: what the person claims, or what somebody else saw.
+// from/to are times on the board; `src` is the statement a wrong placement opens again.
+const BOARD_TIMES = ["6:30", "6:35", "6:40", "6:45", "6:50", "6:55", "7:00", "7:05", "7:10", "7:12", "7:15", "7:16", "7:20"];
+const BOARD_CARDS = [
+  { id: "rooms", row: "self", from: "6:30", to: "7:00", name: { vi: "Lài dọn phòng ngủ", en: "Lài does the bedrooms" }, src: [{ who: "lai", vi: "Từ đó tới bảy giờ con dọn mấy phòng ngủ.", en: "I did the bedrooms from then till seven." }] },
+  { id: "entry", row: "seen", from: "7:15", name: { vi: "Ba người phá cửa", en: "The three break in" }, src: [{ who: "narr", vi: "Lời khai chung: “Bảy giờ mười lăm, cả ba chúng tôi phá cửa vô.”", en: "Joint account: “The three of us broke in at a quarter past.”" }] },
+  { id: "tea", row: "self", from: "6:45", name: { vi: "Khiêm bưng trà", en: "Khiêm takes in the tea" }, src: [{ who: "khiem", vi: "Bảy giờ kém mười lăm. Tôi bưng trà tới cửa ngách.", en: "A quarter to seven. I took tea to the side door." }] },
+  { id: "ice", row: "seen", from: "6:40", to: "7:05", name: { vi: "Thằng bé: thím ở cùng con", en: "Ice boy: she was with him" }, src: [{ who: "narr", vi: "Thằng bé: “Thím đứng đợi với con từ bảy giờ kém hai mươi… Bảy giờ tụi con mới đi… Lúc con đặt xuống là bảy giờ lẻ năm.”", en: "The ice boy: “She waited with me from twenty to seven… We left at seven… Five past when I put it down.”" }] },
+  { id: "lamps", row: "self", from: "7:00", name: { vi: "Lài châm đèn, nghe ho", en: "Lài: lamps, and the cough" }, src: [{ who: "lai", vi: "Đồng hồ điểm bảy tiếng, con nghe ông ho. Lúc đó con đang châm đèn.", en: "I heard him cough as the clock struck seven. I was lighting the lamps." }] },
+  { id: "lock", row: "seen", from: "6:30", name: { vi: "Lài: cha chỉnh giờ, khoá cửa", en: "Lài: he sets his watch, locks up" }, src: [{ who: "lai", vi: "Sáu giờ rưỡi con thấy ông chủ lên dây đồng hồ… Ông vô phòng khoá cửa lại.", en: "At half past six I saw the master wind his watch… He locked himself in." }] },
+  { id: "cookout", row: "self", from: "6:35", to: "7:05", name: { vi: "Thím Năm: đi mua đá", en: "Thím Năm: out for ice" }, src: [{ who: "thimnam", vi: "Tôi đi mua nước đá. Lúc về, đồng hồ bếp chỉ bảy giờ lẻ năm.", en: "I went for ice. Five past seven by the kitchen clock when I got back." }] },
+  { id: "kitchen", row: "seen", from: "7:05", to: "7:15", name: { vi: "Hai người dưới bếp", en: "The two in the kitchen" }, src: [{ who: "thimnam", vi: "Ông Khiêm ngồi sẵn dưới bếp. Từ đó tới lúc lên phụ con Lài, hai chúng tôi ở chung một chỗ.", en: "Mr Khiêm was sitting in the kitchen. We were together till we went to help Lài." }] },
+  { id: "tray", row: "self", from: "6:35", name: { vi: "Thím Năm để khay trà", en: "Thím Năm sets out the tray" }, src: [{ who: "thimnam", vi: "Sáu giờ ba mươi lăm tôi lót khăn lên khay, đặt chén lên rồi để khay trà trên bàn ngoài hành lang.", en: "At six thirty-five I laid a cloth on the tray, set out the cup and left the tea on the corridor table." }] },
+  { id: "dongback", row: "seen", from: "7:20", name: { vi: "Đông về", en: "Đông gets back" }, src: [{ who: "narr", vi: "Lài: “Người đầu tiên ở ngoài vô là cậu Đông, lúc bảy giờ hai mươi.” Thím Năm: “Tôi thấy chân cậu sượt qua sát bên.”", en: "Lài: “The first one in from outside was Master Đông, at twenty past.” Thím Năm: “I saw his foot miss it.”" }] },
+  { id: "knock", row: "self", from: "7:12", name: { vi: "Lài gõ cửa, dòm lỗ khoá", en: "Lài knocks and looks" }, src: [{ who: "lai", vi: "Bảy giờ mười hai, ông Tư gọi dây nói. Con gõ cửa… Con quỳ xuống dòm qua lỗ khoá.", en: "Mr Tư rang at twelve past. I knocked… I knelt at the keyhole." }] },
+  { id: "pantry", row: "self", from: "6:45", to: "7:05", name: { vi: "Khiêm: ở phòng để đồ ăn", en: "Khiêm: in the pantry" }, src: [{ who: "khiem", vi: "Từ đó tới bảy giờ lẻ năm tôi ở trong phòng để đồ ăn.", en: "From then till five past I was in the pantry." }] },
+  { id: "alone", row: "self", from: "7:15", to: "7:16", name: { vi: "Lài ở một mình", en: "Lài alone with him" }, src: [{ who: "lai", vi: "Con ở một mình với ông chừng một phút. Con không đụng tới cái gì hết.", en: "I had a minute alone with him. I touched nothing." }] },
+];
+
+const hint = (vi, en) => [{ who: "dong", face: "thinking", vi: `(${vi})`, en: `(${en})` }];
 
 const SCRIPT1 = {
   // 1.1 — CG, 19:40
@@ -97,43 +197,61 @@ const SCRIPT1 = {
     { who: "narr", vi: "Chủ nhật, 14 tháng Chín 1930. 19 giờ 40. Biệt thự họ Đông.", en: "Sunday, 14 September 1930. 7:40 p.m. The Đông family villa." },
     { who: "vasseur", vi: "Không ai được động đậy! — Cậu kia. Tránh xa cái xác ra.", en: "Nobody move! — You. Step away from the body." },
     { who: "dong", face: "surprised", vi: "…Cha?", en: "…Father?" },
-    { who: "vasseur", vi: "Đông, con trai người chết. Sáu giờ hai mươi ra khỏi cổng, miệng vẫn còn chửi ông cụ. Bảy giờ hai mươi đã quay về. Khéo thật. Cậu đi theo tôi.", en: "Đông, son of the deceased. Out the gate at twenty past six, still cursing the old man. Back already at twenty past seven. Very convenient. You're coming with me." },
+    { who: "vasseur", vi: "Cậu là con ông ấy? Cái cậu bỏ ngang bữa cơm đấy hả? Đứng dậy. Đi theo tôi.", en: "You're the son? The one who walked out on him at dinner? On your feet. You're coming with me." },
+    { who: "khiem", vi: "Từ từ thôi, cậu Đông. Đây, vịn vai tôi.", en: "Easy, Master Đông. Here, lean on me." },
   ],
-  // 1.2 — interrogation room
-  room: [
-    { who: "narr", vi: "Bót Catinat. Phòng thẩm vấn. Ban đêm.", en: "Bót Catinat, Sûreté headquarters. The interrogation room. Night." },
-    { who: "vasseur", face: "stern", vi: "Cửa chính khoá, chìa của ông ấy nằm ngay sau cánh cửa, cửa ngách cài then. Ông ấy tự nhốt mình trong đó, và chỉ mở cho người nhà. Người nhà duy nhất cãi nhau với ông ấy tối nay đang ngồi trước mặt tôi.", en: "Main door locked, his key on the floor right behind it, side door bolted. He shut himself in and opened only to family. The only family who quarrelled with him tonight is sitting in front of me." },
-  ],
-  roomHint: [{ who: "dong", face: "thinking", vi: "(Mình chưa có gì trong tay. Chưa thể đưa vật chứng. Chỉ có thể hỏi thêm.)", en: "(I've got nothing in my hands. Nothing to present. All I can do is press him.)" }],
-  roomPresent: [{ who: "vasseur", face: "skeptical", vi: "Cậu định đưa tôi xem cái gì? Túi cậu rỗng không.", en: "What are you going to show me? Your pockets are empty." }],
-  roomPress: [
-    { who: "dong", face: "angry", vi: "Ông chưa hỏi tôi một câu nào mà đã kết luận rồi.", en: "You've decided before you've asked me a single question." },
-    { who: "vasseur", vi: "Thì tôi hỏi đây. Nào. Cậu với cha cậu cãi nhau chuyện gì?", en: "Then I'm asking. So. What did you and your father argue about?" },
-    { who: "dong", face: "sad", vi: "…Tôi không biết. Tôi không để cha nói hết.", en: "…I don't know. I didn't let him finish." },
+  // 1.2 — interrogation room: nothing to present yet, so each accusation is pressed
+  room: [{ who: "narr", vi: "Bót Catinat. Phòng thẩm vấn. Ban đêm.", en: "Bót Catinat, Sûreté headquarters. The interrogation room. Night." }],
+  roomHint: hint("Mình chưa có gì trong tay. Chỉ có thể hỏi thêm, nghe coi ông ta dựa vào đâu.", "I've got nothing in my hands. All I can do is press him and hear what he's got."),
+  accusations: [
+    {
+      who: "vasseur", face: "stern",
+      vi: "Sáu giờ hai mươi, Lài thấy cậu ra cổng trước. Bảy giờ hai mươi, cậu lại có mặt trong phòng làm việc. Suốt một tiếng đồng hồ đó, cậu làm gì? Nói tôi nghe coi.",
+      en: "Lài saw you go out the front gate at twenty past six. At twenty past seven you're back in the study. Tell me about the hour in between.",
+      press: [
+        { who: "dong", vi: "Ai thấy tôi đi?", en: "Who saw me leave?" },
+        { who: "vasseur", vi: "Con ở trong nhà cậu. Nó đứng ngay cửa sổ bếp.", en: "Your own maid. From the kitchen window." },
+      ],
+    },
+    {
+      who: "vasseur", face: "stern",
+      vi: "Theo tôi, cậu đã lén về ngả vườn. Theo lối lát gạch mà vào bếp. Cha cậu mở cửa cho vào rồi lại khoá. Rồi cậu trèo qua cửa sổ ra ngoài. Chúng tôi tìm thấy dấu giày dưới mái hiên bếp.",
+      en: "I say you came back through the garden. In by the brick path, through the kitchen. Your father lets you in and locks the door again. You leave by the window. We found the prints under the kitchen eaves.",
+      press: [
+        { who: "dong", face: "angry", vi: "Dấu giày nào?", en: "What prints?" },
+        { who: "vasseur", vi: "Dưới mái hiên bếp. Từ bậc thềm chạy thẳng ra vườn.", en: "Under the kitchen eaves. From the step straight out into the garden." },
+      ],
+    },
+    {
+      who: "vasseur", face: "skeptical",
+      vi: "Nào. Cậu với cha cậu cãi nhau chuyện gì?",
+      en: "So. What did you and your father argue about?",
+      press: [{ who: "dong", face: "sad", vi: "…Tôi không biết. Tôi không để cha nói hết.", en: "…I don't know. I didn't let him finish." }],
+    },
   ],
   // 1.3 — the dinner, 18:00
   dinner: [
     { who: "narr", vi: "Trước đó. 18 giờ. Phòng ăn.", en: "Earlier that evening. 6 p.m. The dining room." },
-    { who: "father", vi: "Ngồi đi. Ăn đã. …Khiêm, đóng cửa lại.", en: "Sit. Eat first. …Khiêm, close the door." },
-    { who: "khiem", vi: "Vâng, thưa ông.", en: "Yes, sir." },
-    { who: "father", face: "stern", vi: "Đông. Chuyện công việc…—", en: "Đông. About the business…—" },
+    { who: "father", vi: "Ngồi đi. Ăn đã. …Khiêm, đóng cửa ra hành lang lại.", en: "Sit. Eat first. …Khiêm, close the hall door." },
+    { who: "khiem", vi: "Dạ, thưa ông.", en: "Yes, sir." },
+    { who: "father", face: "stern", vi: "Đông. Chuyện làm ăn…—", en: "Đông. About the business…—" },
   ],
   dinnerChoices: [
     { vi: "“Có phải chuyện ‘thoả thuận’ với Lemaire không?”", en: "“Is this about Lemaire's ‘arrangement’?”" },
-    { vi: "“Cha lại tính thuyết giảng con về chuyện làm thám tử à?”", en: "“Are you going to lecture me about being a detective again?”" },
+    { vi: "“Cha lại tính rầy con chuyện làm thám tử nữa sao?”", en: "“Are you going to lecture me about being a detective again?”" },
   ],
   dinnerA: [
     { who: "dong", face: "angry", vi: "Có phải chuyện “thoả thuận” với Lemaire không?", en: "Is this about Lemaire's “arrangement”?" },
-    { who: "father", face: "stern", vi: "Ai nói với con thứ đó?", en: "Who told you that?" },
-    { who: "dong", face: "angry", vi: "Cha làm tay sai cho Mật thám từ bao giờ vậy?", en: "Since when do you work for the Sûreté?" },
-    { who: "father", vi: "Con không hiểu đâu. Để cha nói hết đã—", en: "You don't understand. Let me finish—" },
+    { who: "father", face: "stern", vi: "Ai nói cho mày hay?", en: "Who told you that?" },
+    { who: "dong", face: "angry", vi: "Cha làm việc cho Sở Mật thám từ hồi nào vậy?", en: "Since when do you work for the Sûreté?" },
+    { who: "father", vi: "Mày không hiểu đâu. Để tao nói hết đã—", en: "You don't understand. Let me finish—" },
     { who: "dong", face: "angry", vi: "Con không muốn nghe.", en: "I don't want to hear it." },
   ],
   dinnerB: [
-    { who: "dong", face: "angry", vi: "Cha lại tính thuyết giảng con về chuyện làm thám tử à?", en: "Are you going to lecture me about being a detective again?" },
-    { who: "father", face: "stern", vi: "Bỏ cái nghề thám tử đó đi. Về đây tiếp quản công việc làm ăn của nhà mình. Cha già rồi—", en: "Give up this detective business. Come home and take over the family firm. I'm getting old—" },
+    { who: "dong", face: "angry", vi: "Cha lại tính rầy con chuyện làm thám tử nữa sao?", en: "Are you going to lecture me about being a detective again?" },
+    { who: "father", face: "stern", vi: "Bỏ cái nghề thám tử đó đi. Về nhà lo việc hãng thay tao. Tao già rồi—", en: "Give up this detective business. Come home and take over the family firm. I'm getting old—" },
     { who: "dong", face: "angry", vi: "Lần nào cũng vậy. Cha chưa bao giờ hỏi con muốn gì.", en: "Every time. You've never once asked what I want." },
-    { who: "father", vi: "Để cha nói hết đã—", en: "Let me finish—" },
+    { who: "father", vi: "Để tao nói hết đã—", en: "Let me finish—" },
     { who: "dong", face: "angry", vi: "Con không muốn nghe.", en: "I don't want to hear it." },
   ],
   dinnerEnd: [
@@ -143,204 +261,214 @@ const SCRIPT1 = {
   ],
   // the cutscene that follows the dinner (bg per line)
   afterDinner: [
-    { who: "narr", bg: "bg_v_corridor.jpg", vi: "Dưới bếp, Thím Năm ngừng tay, nghe tiếng cãi nhau vọng xuống.", en: "In the kitchen, Thím Năm stops working and listens to the shouting." },
-    { who: "narr", bg: "bg_v_gate.jpg", fx: "rain", vi: "Đông bước ra cổng trước, đóng sầm cổng. Qua cửa sổ bếp, Lài nhìn theo.", en: "Đông walks out of the front gate and slams it. From the kitchen window, Lài watches him go." },
-    { who: "narr", vi: "Một tiếng đồng hồ lang thang dọc bến sông, dưới mưa.", en: "An hour wandering along the river, in the rain." },
-    { who: "narr", vi: "19 giờ 20. Đông quay về để xin lỗi cha. Vừa tới cổng đã nghe tiếng Lài khóc vọng ra từ phòng làm việc của cha.", en: "7:20 p.m. Đông comes back to apologise to his father. At the gate he hears Lài crying in his father's study." },
+    { who: "narr", bg: "bg_v_corridor.jpg", vi: "Dưới bếp, Thím Năm ngừng tay, lắng nghe tiếng la lối vọng xuống.", en: "In the kitchen, Thím Năm stops working and listens to the shouting." },
+    { who: "narr", bg: "bg_v_gate.jpg", fx: "rain", vi: "Đông bước ra cổng trước, đóng sầm cổng. Lài nhìn theo qua cửa sổ bếp.", en: "Đông walks out of the front gate and slams it. From the kitchen window, Lài watches him go." },
+    { who: "narr", vi: "Đông một mình bên bờ sông.", en: "Đông, alone by the river." },
+    { who: "narr", vi: "19 giờ 20. Đông quay về để xin lỗi cha. Vừa tới cổng đã nghe tiếng Lài khóc vọng ra từ phòng làm việc của cha.", en: "7:20 p.m. Đông comes back to apologise to his father. At the gate he hears Lài crying from his father's study." },
   ],
-  roomAfter: [
-    { who: "vasseur", vi: "Không biết. Tiện thật. Đêm nay cậu ngủ lại đây.", en: "You don't know. How convenient. You'll spend the night here." },
-  ],
+  roomAfter: [{ who: "vasseur", vi: "Không biết. Tiện thật. Đêm nay cậu ngủ lại đây.", en: "You don't know. How convenient. You'll spend the night here." }],
   // 1.4 — front desk, next morning
   desk: [
-    { who: "narr", vi: "Sáng hôm sau. Quầy tiếp dân, Bót Catinat.", en: "The next morning. The front desk, Bót Catinat." },
-    { who: "narr", give: "bail", vi: "Chú Tư nộp tiền bảo lãnh, tự tay điền cả tờ giấy — họ tên, địa chỉ, quan hệ, số tiền viết bằng chữ, ngày 15/9 — rồi ký. Viên thư ký ký xác nhận.", en: "Uncle Tư pays the bail and fills in the whole form in his own hand — name, address, relationship, the sum in words, the date, 15/9 — then signs. The clerk countersigns." },
-    { who: "tu", face: "scowl", vi: "Cha mày với tao cãi nhau ba chục năm. Không có nghĩa tao để người ta treo cổ con ổng.", en: "Your father and I fought for thirty years. Doesn't mean I'll let them hang his son." },
-    { who: "vasseur", to: "dong", face: "stern", vi: "Cậu vẫn đang là nghi phạm chính trong vụ này. Không được phép rời Sài Gòn – Chợ Lớn đâu đấy.", en: "You're still the main suspect in this case. You are not to leave Saigon or Chợ Lớn." },
+    { who: "narr", vi: "Sáng hôm sau. Bàn trực, Bót Catinat.", en: "The next morning. The front desk, Bót Catinat." },
+    { who: "narr", give: "bail", vi: "Chú Tư nộp tiền bảo lãnh, tự tay điền cả tờ giấy — họ tên, địa chỉ, quan hệ, tài sản thế chân, số tiền viết bằng chữ, ngày 15/9 — rồi ký. Viên thư ký Bót ký xác nhận.", en: "Uncle Tư pays the bail and fills in the whole form in his own hand — name, address, relationship, the security pledged, the sum in words, the date, 15/9 — then signs. The clerk countersigns." },
+    { who: "tu", face: "scowl", vi: "Cha mày với tao cãi nhau ba chục năm. Vậy chớ tao đâu để người ta treo cổ con ổng.", en: "Your father and I fought for thirty years. Doesn't mean I'll let them hang his son." },
+    { who: "vasseur", to: "dong", face: "stern", vi: "Cậu vẫn là nghi phạm chính trong vụ này. Cậu chỉ được đi lại trong hai thành phố Sài Gòn và Chợ Lớn.", en: "You're still the main suspect in this case. You are not to leave Saigon or Chợ Lớn." },
     { who: "narr", vi: "Ra tới cửa, Chú Tư dúi cho Đông một xấp giấy.", en: "At the door, Uncle Tư slips Đông a sheaf of papers." },
-    { who: "tu", to: "dong", give: "autopsy", vi: "Bản sao hồ sơ. Ở cái bót này, tiền mua được nhiều thứ.", en: "Copy of the file. In this station, money buys a lot." },
+    { who: "tu", to: "dong", give: "autopsy", vi: "Họ cho tao một bản sao hồ sơ. Lát ra nhớ ký nhận.", en: "They let me have a copy of the file. Sign for it on your way out." },
     { who: "dong", give: "statements", face: "thinking", vi: "(Biên bản khám nghiệm. Lời khai của cả nhà. Về biệt thự thôi.)", en: "(The autopsy report. Everyone's statements. Back to the villa.)" },
   ],
   // 1.5 — the study
   studyIntro: [
-    { who: "dong", face: "sad", vi: "(Phòng làm việc của cha. Cửa chính bị phá. Cửa ngách vẫn cài then từ bên trong.)", en: "(Father's study. The main door broken in. The side door still bolted from inside.)" },
-    { who: "dong", face: "thinking", vi: "(Nếu ông Vasseur không chịu nhìn, thì mình nhìn.)", en: "(If Vasseur won't look, I will.)" },
+    { who: "narr", vi: "Biệt thự họ Đông. Vasseur cho xem niêm phong từ đêm qua rồi gỡ ra. Đồng hồ nằm trong hộp vật chứng ông mang theo.", en: "The Đông villa. Vasseur shows last night's seal and breaks it. He has brought the watch in its evidence box." },
+    { who: "vasseur", face: "stern", vi: "Xem đi. Tôi đứng đây. Xong tôi niêm phong lại.", en: "Look, then. I'll be standing right here. When you're done it gets sealed again." },
+    { who: "dong", face: "sad", vi: "(Phòng làm việc của cha. Cửa chính bị phá. Cửa ngách vẫn cài then.)", en: "(Father's study. The main door broken in. The side door still bolted.)" },
+    { who: "dong", face: "thinking", vi: "(Nếu ông ta không chịu nhìn, thì mình nhìn. Bàn giấy, sàn nhà, cánh cửa, cửa ngách, cửa sổ.)", en: "(If he won't look, I will. The desk, the floor, the door, the side door, the window.)" },
   ],
-  studySpots: {
+  studyDone: [{ who: "dong", face: "thinking", vi: "(Trong phòng này xem đủ rồi. Ra hỏi người trong nhà.)", en: "(I've seen what's in this room. Time to hear the household.)" }],
+  studySeal: [{ who: "narr", vi: "Vasseur niêm phong phòng làm việc trở lại.", en: "Vasseur seals the study again." }],
+  things: {
     watch: [
-      { who: "dong", face: "sad", vi: "Đồng hồ quả quýt của cha. Mặt kính vỡ, kim phút cong.", en: "Father's pocket watch. The glass is broken, the minute hand bent." },
-      { who: "dong", face: "thinking", give: "watch", vi: "Dừng ở 6 giờ 50.", en: "Stopped at 6:50." },
+      { who: "dong", face: "sad", vi: "Đồng hồ quả quýt của cha. Mặt kính vỡ, kim phút cong, lỏng chân.", en: "Father's pocket watch. The glass is broken; the minute hand is bent and loose." },
+      { who: "dong", face: "thinking", give: "watch", vi: "Đồng hồ chỉ bảy giờ lẻ năm.", en: "It reads five past seven." },
     ],
     letter: [
-      { who: "dong", face: "thinking", vi: "Một lá thư viết tay, giấy dó in nổi, dấu xi đỏ. “Tiền hay mạng.”", en: "A handwritten letter on embossed bark paper, a red wax seal. “Your money or your life.”" },
-      { who: "dong", face: "thinking", give: "letter", vi: "Thoang thoảng mùi nhang. Ai tống tiền cha?", en: "A faint smell of incense. Who was blackmailing Father?" },
+      { who: "dong", face: "thinking", vi: "Một lá thư đã bóc. Viết tay: “Tiền hay mạng.” Dấu xi đỏ, giấy dó in nổi.", en: "An opened letter. In handwriting: “Your money or your life.” A red wax seal, embossed bark paper." },
+      { who: "dong", face: "thinking", give: "letter", vi: "Thoang thoảng mùi nhang.", en: "A faint smell of incense." },
     ],
-    key2: [
-      { who: "dong", face: "thinking", vi: "Chìa số 2, chìa riêng của cha. Nằm trên sàn… gần một mét tính từ cửa.", en: "Key No. 2, Father's own key. On the floor… almost a metre from the door." },
-      { who: "dong", face: "thinking", give: "key2", vi: "Và một vệt trầy mới trên sàn gỗ, chạy thẳng từ khe cửa tới chỗ chìa.", en: "And a fresh scratch on the floorboards, running straight from the gap under the door to the key." },
-    ],
-    tea: [
-      { who: "dong", face: "thinking", give: "tea", vi: "Khay trà của nhà bếp, trên bàn giấy của cha. Trà đổ gần mép bàn.", en: "The kitchen's tea tray, on Father's desk. Tea spilled near the edge." },
-    ],
+    tea: [{ who: "dong", face: "thinking", give: "tea", vi: "Khay trà của nhà bếp, trên bàn giấy của cha. Trà đổ gần mép bàn. Chén đặt thẳng trên khay, không lót gì.", en: "The kitchen's tea tray, on Father's desk. Tea spilled near the edge. The cup stands on the bare tray." }],
     ash: [
       { who: "dong", face: "thinking", vi: "Trong gạt tàn, giấy bị đốt. Còn một mẩu đọc được…", en: "Burnt paper in the ashtray. One scrap is still legible…" },
-      { who: "dong", face: "thinking", give: "scrap", vi: "“Kính gửi ông Th…” “…xin chịu trách nhiệm…” “…ghe B.N.…”", en: "“Dear Mr Th…” “…accept full responsibility…” “…barge B.N.…”" },
+      { who: "dong", face: "thinking", give: "scrap", vi: "“Kính gửi ông Th…” “…xin chịu trọn trách nhiệm…” “…ghe B.N.…”", en: "“Dear Mr Th…” “…accept full responsibility…” “…barge B.N.…”" },
     ],
     drawer: [
-      { who: "dong", face: "thinking", vi: "Ngăn kéo. Một phong bì, dấu bưu điện Thủ Dầu Một, ngày 11/9. Người gửi chỉ ký “L.”", en: "The drawer. An envelope, Thủ Dầu Một postmark, 11 September. The sender signs only “L.”" },
+      { who: "dong", face: "thinking", vi: "Ngăn kéo. Một phong bì dấu bưu điện Thủ Dầu Một, ngày 11/9, gửi cho cha. Người gửi chỉ ký “L.” Góc dưới có số 57 khoanh tròn.", en: "The drawer. An envelope to Father, Thủ Dầu Một postmark, 11 September. The sender signs only “L.” A circled 57 in the lower corner." },
       { who: "dong", face: "thinking", give: "envelope", vi: "Rỗng không.", en: "Empty." },
     ],
-    sideDoor: [
-      { who: "dong", face: "thinking", vi: "Cửa ngách thông ra hành lang bếp. Chỉ có then cài phía trong. Cha lúc nào cũng cài then.", en: "The side door to the kitchen corridor. Only a bolt, on the inside. Father always bolted it." },
-    ],
-    window: [
-      { who: "dong", face: "thinking", vi: "Cửa sổ trông ra lối đi hông nhà, có giàn hoa giấy.", en: "The window onto the side passage, with the bougainvillea." },
-    ],
-    door: [
-      { who: "dong", face: "thinking", vi: "Cửa chính. Khung cửa vỡ toác quanh ổ khoá. Tối qua người nhà phải phá cửa mới vào được.", en: "The main door. The frame split around the lock. Last night they had to break it in." },
+    scratch: [{ who: "dong", face: "thinking", give: "scratch", vi: "Một vệt trầy mới trên ván sàn gần cửa. Từ trên nhìn xuống mới thấy nó cong.", en: "A fresh mark in the boards by the door. Only from above can you see that it curves." }],
+    splinter: [{ who: "dong", face: "thinking", give: "splinter", vi: "Một dăm gỗ màu sáng. Cạnh gãy khớp với chỗ vừa toạc trên khung cửa.", en: "A sliver of pale wood. Its broken edge fits the fresh break in the frame." }],
+    key: [{ who: "dong", face: "thinking", give: "studykey", vi: "Chìa phòng làm việc của cha. Nằm phía trong, cách ngưỡng cửa chừng một mét, ngay sát cuối vệt trầy.", en: "Father's study key. About a metre inside the door, right by the end of the mark." }],
+    hinge: [{ who: "dong", face: "thinking", vi: "Bản lề trên bung khỏi khung, gỗ toạc theo. Bản lề dưới còn giữ.", en: "The top hinge is torn out of the frame, wood and all. The lower one still holds." }],
+    corner: [{ who: "dong", face: "thinking", vi: "Góc dưới cánh cửa còn dính một dăm gỗ từ ván sàn.", en: "A sliver of floorboard is still caught on the door's bottom corner." }],
+    sideDoor: [{ who: "dong", face: "thinking", vi: "Cửa ngách thông ra hành lang bếp. Chỉ có then cài phía trong, không có lỗ khoá.", en: "The side door to the kitchen corridor. Only a bolt, on the inside. No keyhole." }],
+    latch: [{ who: "dong", face: "thinking", vi: "Cửa sổ đóng kín, chốt đã sập. Chốt này lỏng.", en: "The window is shut, the latch down. The catch is loose." }],
+    latchTest: [
+      { who: "dong", face: "thinking", vi: "Nhấc chốt lên rồi vỗ mạnh vào khung: chốt rơi trở vào ngàm.", en: "Lift the catch and jar the frame: it drops back into its slot." },
+      { who: "dong", face: "thinking", give: "window", vi: "Sau cánh kính là một cánh cửa chớp mở ra ngoài. Lá chớp cố định, cách nhau một ngón tay. Muốn chui qua phải đẩy cả khung cửa chớp ra.", en: "Behind the sash is one louvred shutter that opens outward. Its slats are fixed, a finger apart. To get through, the whole frame has to swing out." },
     ],
   },
-  studyMore: [{ who: "dong", face: "thinking", vi: "(Còn hành lang bếp và vườn sau, rồi Chú Tư đang đợi ở phòng khách. Phải nghe người trong nhà nói, và xem chỗ ông Khiêm bảo mình đã chạy qua.)", en: "(There's still the kitchen corridor and the garden, and Uncle Tư is waiting in the parlour. I need to hear the household, and see where Khiêm says I ran.)" }],
-  studyReady: [{ who: "dong", face: "thinking", vi: "(Đủ rồi. Thử dựng lại chuyện đã xảy ra trong căn phòng này.)", en: "(That's enough. Let's rebuild what happened in this room.)" }],
   // 1.6 — corridor and kitchen
-  corridorIntro: [{ who: "dong", face: "thinking", vi: "(Hành lang bếp. Cái bàn nhỏ để khay trà, cửa ngách phòng cha, và cửa bếp ra vườn ở cuối.)", en: "(The kitchen corridor. The little table for the tea tray, the side door to Father's study, the kitchen door to the garden at the end.)" }],
+  corridorIntro: [{ who: "dong", face: "thinking", vi: "(Hành lang bếp. Cái bàn để khay trà, cửa ngách phòng cha, và cửa bếp.)", en: "(The kitchen corridor. The table for the tea tray, the side door to Father's study, the kitchen door.)" }],
   parlourIntro: [{ who: "dong", face: "thinking", vi: "(Phòng khách. Chú Tư tới, đang đợi mình.)", en: "(The parlour. Uncle Tư has come over and is waiting for me.)" }],
   khiem: [
     { who: "khiem", face: "sorrow", vi: "Cậu Đông. Tôi rất tiếc.", en: "Master Đông. I'm so sorry." },
-    { who: "khiem", vi: "Tôi ở trong bếp suốt buổi tối. Không ai đi qua hành lang bếp cả.", en: "I was in the kitchen all evening. Nobody went down the kitchen corridor." },
-    { who: "khiem", face: "tense", vi: "Chìa chủ số 1 chưa rời thắt lưng tôi. Cậu xem đây.", en: "Master key No. 1 never left my belt. See for yourself." },
-    { who: "dong", face: "thinking", vi: "(Ông giơ chùm chìa lên. Một chiếc đeo thẻ “1”.)", en: "(He holds up his key ring. One key wears a tag marked “1”.)" },
+    { who: "khiem", vi: "Bảy giờ kém mười lăm tôi bưng trà. Rồi vô phòng để đồ ăn. Tôi tỉa bấc đèn rồi cất kéo. Lúc tôi ngồi xuống là bảy giờ lẻ năm.", en: "Tea at a quarter to seven. Then the pantry. I trimmed the wicks and put the shears away. Five past when I sat down." },
+    { who: "khiem", vi: "Sáng giờ cậu chưa ăn gì hết phải hôn? Cậu ngồi đi.", en: "You haven't had breakfast, have you? Sit down." },
   ],
-  khiemAgain: [{ who: "khiem", face: "tense", vi: "Tôi đã khai hết với ông đại uý rồi, thưa cậu.", en: "I've told the captain everything, sir." }],
+  khiemRing: [
+    { who: "narr", vi: "Lúc ông với tay lấy chén, cả chùm chìa khoá ở thắt lưng phơi ra.", en: "As he reaches for a bowl, the whole ring at his belt comes into view." },
+    { who: "narr", vi: "Không chiếc nào là chìa phòng làm việc.", en: "None of them fits the study lock." },
+  ],
+  khiemAgain: [{ who: "khiem", face: "tense", vi: "Cậu ngồi đi. Để tôi lấy chén.", en: "Sit down. Let me get you a bowl." }],
   lai: [
-    { who: "lai", face: "crying", vi: "Cậu Đông… con xin lỗi, con không nín được…", en: "Master Đông… I'm sorry, I can't stop crying…" },
-    { who: "lai", vi: "Sáu rưỡi con thấy ông chủ chỉnh đồng hồ quả quýt theo đồng hồ phòng khách, như mọi tối.", en: "At half past six I saw the master set his pocket watch by the parlour clock, like every evening." },
-    { who: "lai", vi: "Đồng hồ phòng khách vừa điểm bảy giờ thì con nghe ông chủ ho trong phòng.", en: "The parlour clock had just struck seven when I heard the master cough in his room." },
-    { who: "lai", face: "frightened", vi: "Ông chủ lúc nào cũng để chìa cắm trong ổ, phía trong.", en: "The master always leaves his key in the lock, on the inside." },
+    { who: "lai", face: "crying", vi: "Cậu Đông…", en: "Master Đông…" },
+    { who: "lai", vi: "Từ hồi ông chủ cho thay ổ khoá, có một chìa hà. Vô phòng là ông cứ để chìa cắm trong ổ phía trong.", en: "Only one key since he had the lock changed. He'd leave it in the lock inside." },
+    { who: "lai", face: "frightened", vi: "Bảy giờ con đang châm đèn ngoài sảnh. Con nghe tiếng ho đó. Con đâu có thấy ông.", en: "At seven I was lighting the hall lamps. I heard that cough. I didn't see him." },
+    { who: "lai", vi: "Lúc người ta đi kêu cứu, con cứ đứng đó. Con không đụng tới cái gì hết.", en: "When they went for help I just stood there. I touched nothing." },
+    { who: "narr", vi: "Lài xốc chồng đồ vải tựa bên hông. Một tay vẫn che túi tạp dề. Mấy chìa tủ đồ vải nhỏ bằng đồng thau treo trên một sợi dây.", en: "She shifts a pile of linen against her hip. One hand stays over her apron pocket. The little brass linen keys hang from a cord." },
   ],
-  laiAgain: [{ who: "lai", face: "crying", vi: "Con thấy cậu ra cổng trước mà… con thấy qua cửa sổ bếp…", en: "I saw you go out the front gate… through the kitchen window…" }],
+  laiLamp: [{ who: "lai", vi: "Hồi bảy giờ khói lên dữ lắm. Có ai tỉa bấc đâu. Đầu bấc cây nào cũng còn nguyên cục than đen đóng từ hồi trước.", en: "Smoked something awful at seven. Nobody had trimmed those wicks. The old black crust was still on every one." }],
+  laiAgain: [{ who: "lai", face: "crying", vi: "Con khai hết rồi, cậu…", en: "I've told you all I know, sir…" }],
   thimnam: [
-    { who: "thimnam", face: "worried", vi: "Cậu Đông, cậu ăn gì chưa? …Thôi, để thím nói chuyện chính.", en: "Master Đông, have you eaten? …No, let me tell you what matters." },
-    { who: "thimnam", vi: "Đồng hồ bếp chỉ sáu giờ ba mươi lăm thì thím để khay trà ngoài bàn đây, rồi ra đầu ngõ mua đá. Về thì bảy giờ năm, khay trà mất rồi.", en: "The kitchen clock said six thirty-five when I put the tray out here and went to the corner for ice. I came back at five past seven and the tray was gone." },
-    { who: "thimnam", face: "worried", vi: "Ông Tây có hỏi, thím khai rồi, mà ổng đâu có để tâm.", en: "The Frenchman asked, I told him, but he didn't care." },
+    { who: "thimnam", face: "worried", vi: "Chiều nào thím cũng lấy giờ cho đồng hồ bếp theo đồng hồ trên phòng khách.", en: "I set the kitchen clock by the parlour clock every afternoon." },
+    { who: "thimnam", vi: "Dọn khay ra là thím đi mua nước đá liền. Thím để cửa bếp mở cho thằng nhỏ vô.", en: "I went straight out for the ice after I set out the tray. I left the kitchen door open for the boy." },
+    { who: "thimnam", face: "worried", vi: "Thím với nó về tới thì ông Khiêm ngồi đó rồi. Thím với ổng đang đập nước đá thì con Lài kêu.", en: "When we got back Mr Khiêm was sitting there. We were chipping the ice when Lài called." },
+    { who: "narr", vi: "Thím chỉ có một chiếc chìa, chìa phòng để đồ ăn, buộc ở dải lưng.", en: "Her single key, to the pantry, is tied to her sash." },
   ],
   thimnamAgain: [{ who: "thimnam", face: "smile", vi: "Lát thím nấu cháo cho cậu. Đừng có bỏ bữa.", en: "I'll make you some rice porridge later. Don't skip meals." }],
+  table: [{ who: "dong", face: "thinking", vi: "Cái bàn cuối hành lang. Sáu giờ ba mươi lăm khay trà nằm ở đây. Bảy giờ lẻ năm thì không còn.", en: "The table in the corridor. At 6:35 the tray was here. By 7:05 it was gone." }],
+  ledger: [
+    { who: "thimnam", vi: "Tiền chợ thím ghi. Đồ vải con Lài lo. Đồ trong kho ông Khiêm lo. Ngày chót mỗi tháng đem nguyên cuốn lên văn phòng hãng. Trên đó coi xong mới gởi trả.", en: "I put down the market money. Lài does the linen. Mr Khiêm does the stores. Last day of the month the whole book goes to the company office. They send it back when they've checked it." },
+    { who: "dong", face: "thinking", vi: "(Cả mục đồ vải lẫn mục kho đều bị cha đánh dấu hỏi bằng bút chì.)", en: "(Father has queried both the linen and the stores, in pencil.)" },
+  ],
   tu: [
-    { who: "tu", face: "concerned", vi: "Mấy tuần nay anh tao lo lắm. Cứ nhắc “sổ sách”. Có lần còn chửi “lũ chó Mật thám”.", en: "My brother had been worried for weeks. Kept saying “the books”. Once he cursed “those Sûreté dogs”." },
+    { who: "tu", face: "concerned", vi: "Mấy tuần nay cha mày lo lắm. Cứ nhắc “sổ sách”. Có lần còn chửi “lũ chó Mật thám”.", en: "My brother had been worried for weeks. Kept saying “the books”. Once he cursed “those Sûreté dogs”." },
     { who: "tu", vi: "Tối qua tao ở Chợ Lớn.", en: "I was in Chợ Lớn last night." },
   ],
-  tuLetter: [
-    { who: "tu", face: "scowl", vi: "Đưa tao coi. …Giấy lạ thì đem hỏi Dì Ba, như hồi nhỏ mày vẫn làm.", en: "Let me see that. …Strange paper, take it to Auntie Ba, like you always did as a boy." },
-  ],
+  tuLetter: [{ who: "tu", face: "scowl", vi: "Giấy này lạ. Mày đem qua hỏi Dì Ba đi, như mày vẫn làm hồi trước.", en: "Strange paper. Take it to Auntie Ba, like you used to." }],
   tuAgain: [{ who: "tu", face: "scowl", vi: "Còn đứng đó làm gì? Đi làm việc của mày đi.", en: "What are you standing there for? Go and do your job." }],
-  table: [{ who: "dong", face: "thinking", vi: "Cái bàn nhỏ cuối hành lang. Sáu giờ ba mươi lăm khay trà nằm ở đây. Bảy giờ năm thì không còn.", en: "The little table at the end of the corridor. At 6:35 the tray was here. By 7:05 it was gone." }],
   // 1.7 — the garden
-  gardenIntro: [{ who: "dong", face: "thinking", vi: "(Vườn sau. Đất còn ướt mưa. Ông Khiêm nói tôi chạy ra lối này.)", en: "(The back garden. The ground's still wet. Khiêm says I ran out this way.)" }],
+  gardenIntro: [{ who: "dong", face: "thinking", vi: "(Vườn sau, mưa vừa tạnh. Ông ta nói mình chạy ra lối này.)", en: "(The back garden, just after the rain. He says I ran out this way.)" }],
+  kitchenDoor: [{ who: "dong", face: "thinking", vi: "Từ lối lát gạch thấy cửa bếp không cài then.", en: "From the brick path: the kitchen door isn't barred." }],
+  web: [
+    { who: "dong", face: "thinking", vi: "Tơ nhện giăng liền từ mép cánh cửa chớp bên không có bản lề sang khung cố định. Giữa mạng có một cánh hoa giấy khô.", en: "Unbroken threads cross from the free edge of the shutter to the fixed frame. A dry bougainvillea petal hangs in the middle." },
+    { who: "lai", vi: "Cậu thấy cái cánh hoa đó hôn? Hồi chưa dọn cơm, con tính quơ chổi quét đi. Thấy nó giăng khéo quá, con lại thôi.", en: "See that petal? I went to brush it off before supper. Then I saw what a pretty thing she'd spun and left it." },
+    { who: "narr", give: "web", vi: "Từ lối đi, nghe tiếng đồng hồ ngoài sảnh vọng qua các lá chớp.", en: "From the passage you can hear the hall clock through the slats." },
+  ],
   prints: [
-    { who: "dong", face: "thinking", vi: "Dấu chân dưới mái hiên cửa bếp. Mưa không tạt tới nên còn nguyên, khớp với bản vẽ của cảnh sát.", en: "Footprints under the kitchen eaves. The rain didn't reach them, so they match the police sketch." },
-    { who: "dong", face: "thinking", vi: "Bước rất ngắn. Gót lún sâu, mũi nông. Bùn bắn ra phía sau gót. Đế cao su.", en: "Very short strides. Deep heels, shallow toes. Mud kicked out behind the heel. Rubber soles." },
-    { who: "dong", face: "thinking", give: "footprints", vi: "Mũi giày hướng ra vườn, như có người từ trong nhà chạy ra.", en: "Toes pointing out to the garden, as if someone ran out of the house." },
+    { who: "dong", face: "thinking", vi: "Dấu chân dưới mái hiên, mưa không tạt tới nên còn nguyên, khớp với bản vẽ của cảnh sát.", en: "Footprints under the eaves. The rain didn't reach them, so they match the police sketch." },
+    { who: "dong", face: "thinking", give: "footprints", vi: "Mũi giày hướng ra vườn. Bước rất ngắn, gót lún sâu, mũi lún cạn. Bùn bắn ra sau từng gót. Đế cao su trơn.", en: "Toes towards the garden. Very short strides, deep heels, shallow toes. Mud kicked back behind each heel. Smooth rubber soles." },
   ],
   well: [
-    { who: "dong", face: "thinking", vi: "Nắp giếng bị xê dịch. Thành giếng có một vết trầy mới.", en: "The well cover has been shifted. A fresh scrape on the rim." },
-    { who: "dong", vi: "Đại uý, cho người xuống giếng xem.", en: "Captain, send someone down the well." },
-    { who: "vasseur", face: "skeptical", vi: "Tôi không cho người lặn giếng chỉ vì một vết trầy.", en: "I'm not sending a man down a well over a scratch." },
-    { who: "dong", face: "thinking", vi: "(Ghi vào mục nghi vấn.)", en: "(Noted under Doubts.)" },
+    { who: "dong", face: "thinking", vi: "Nắp giếng bị xê dịch. Một vết trầy mới chạy vắt qua mép trong miệng giếng. Nhìn xuống không thấy gì.", en: "The well cover has shifted. A fresh scrape runs over the inner lip. Nothing to see below." },
+    { who: "narr", vi: "Ghi vào mục Nghi vấn: “Miệng giếng”. Hình được đính vào hồ sơ cảnh sát.", en: "Noted under Doubts: “Well rim”. The view is added to the police file." },
   ],
   vasseurGarden: [{ who: "vasseur", face: "stern", vi: "Tôi để cậu xem vì luật cho phép. Đừng có đụng vào cái gì.", en: "I'm letting you look because the law allows it. Don't touch anything." }],
   // 1.8 — reconstruction
-  reconIntro: [{ who: "dong", face: "thinking", vi: "(Dựng lại từng bước. Cha ngã lúc nào, ai vào bằng lối nào, cửa khoá từ phía nào.)", en: "(Step by step. When Father fell, who came in which way, which side the door was locked from.)" }],
-  recon1: [{ who: "dong", face: "thinking", vi: "(Đồng hồ vỡ trong túi gi-lê, đúng bên cha ngã xuống. Nó dừng lúc cha ngã: 6 giờ 50.)", en: "(The watch broke in his waistcoat pocket, on the side he fell on. It stopped when he fell: 6:50.)" }],
-  recon2: [{ who: "dong", face: "thinking", vi: "(Khay trà để ngoài hành lang lúc 6:35, giờ nằm trên bàn cha. Nó vào bằng cửa ngách, và chỉ cha mới mở then được.)", en: "(The tray was in the corridor at 6:35; now it's on Father's desk. It came through the side door, and only Father could draw that bolt.)" }],
-  recon3: [{ who: "dong", face: "thinking", vi: "(Chìa rơi khỏi ổ lúc phá cửa thì phải nằm sát chân cửa. Chìa này trượt vào gần một mét: nó bị luồn qua khe cửa, từ bên ngoài.)", en: "(A key knocked out when the door was broken would land at its foot. This one slid almost a metre: it was pushed under the door, from outside.)" }],
-  reconWrong: [{ who: "dong", face: "thinking", vi: "(Không… cái này không trả lời được câu đó.)", en: "(No… that doesn't answer it.)" }],
-  reconDone: [
-    { who: "dong", face: "thinking", vi: "(Cha chết lúc 6 giờ 50, sau khi tự mở then cho một người mang khay trà vào. Người đó khoá cửa từ ngoài rồi luồn chìa vào.)", en: "(Father died at 6:50, after drawing the bolt for someone who brought the tray in. That person locked the door from outside and slid the key back in.)" },
-    { who: "dong", face: "angry", vi: "(Mà giờ đó mình đang ở bờ sông. Gọi mọi người ra phòng khách.)", en: "(And at that hour I was by the river. Get everyone into the parlour.)" },
+  allSeen: hint("Đủ rồi. Ra phòng khách dựng lại năm mươi phút đó.", "That's everything. To the parlour, and rebuild those fifty minutes."),
+  boardIntro: [{ who: "vasseur", face: "skeptical", vi: "Dựng lại cho tôi năm mươi phút đó coi. Ai khai gì, cậu cứ xếp lên đây.", en: "Give me those fifty minutes. Put down what each of them said." }],
+  boardFallWrong: hint("Đồng hồ trong hộp vật chứng chỉ mấy giờ?", "What does the watch in the evidence box read?"),
+  boardTurnWrong: hint("Chỉ nghe tiếng, chỉ biết người đó vẫn làm mỗi ngày, hay chỉ có lời người đó khai thì chưa đủ.", "A voice, a chore or one's own word isn't enough."),
+  boardEnd: [{ who: "vasseur", face: "stern", vi: "Bảy giờ lẻ năm. Tạm gác bà bếp với ông quản gia qua một bên. Còn cậu với Lài. Cô ta đâu có cãi nhau om sòm với cha cậu. Mà tôi đã thấy mấy dấu giày đó rồi.", en: "Five past seven. I'll leave the cook and the butler out of it for now. That leaves you and Lài. She didn't have a shouting match with him. And I've seen those prints." }],
+  // 1.9 — four checkpoints, in order
+  checkpoints: [
+    {
+      who: "vasseur", face: "stern",
+      vi: "Cậu chui ra cửa sổ. Ra rồi giật mạnh cửa lại là chốt sập xuống.",
+      en: "Out you went by the window. Pull it hard behind you and the catch drops.",
+      answer: ["window", "web"],
+      solve: [
+        { who: "dong", vi: "Chốt có sập. Nhưng muốn ra, tôi phải đẩy cánh cửa chớp ra ngoài. Từ trước bữa cơm, cánh hoa đó đã mắc trên mấy sợi tơ giăng ngang khe cửa. Chính người của ông cũng vẽ nó vào đây.", en: "The catch drops. But I'd have to swing the shutter out. That petal's been hanging across the opening since before dinner. Even your man drew it." },
+        { who: "vasseur", face: "skeptical", vi: "Được rồi. Vậy thì cửa ra vào.", en: "Very well. The door." },
+      ],
+      wrong: hint("Chốt có thể tự sập. Chỉ nhìn mạng nhện thì không biết lá chớp mở được tới đâu. Dấu chân dưới bếp không chứng tỏ ai đã tới bên cửa sổ. Lài hay người lạ chui qua thì cũng làm đứt mấy sợi tơ đó.", "A shut latch can fall by itself. A web alone doesn't show how far the slats open. The kitchen tracks place nobody at the window. The same threads bar Lài and a stranger."),
+      hints: [
+        hint("Thử tìm cách chui ra trước khi tính chuyện đóng cửa.", "Try getting out before shutting up."),
+        hint("So cánh cửa chớp với hình nhìn từ vườn.", "Compare the shutter with the garden view."),
+        hint("Đẩy cửa chớp ra sẽ làm đứt những sợi tơ giữ cánh hoa.", "Swinging the shutter would tear the threads that held the petal."),
+      ],
+    },
+    {
+      who: "vasseur", face: "stern",
+      vi: "Cha cậu tự khoá cửa bên trong. Chìa vẫn cắm trong ổ cho tới lúc người ta phá cửa.",
+      en: "Your father locked himself in. The key stayed in the lock till they broke the door.",
+      answer: ["statements", "studykey"],
+      solve: [
+        { who: "dong", show: ["ev_keyhole_empty.jpg", "ev_keyhole_key.jpg"], vi: "Bảy giờ mười hai, Lài thấy cây đèn với lưng ghế. Đây là hai hình lúc mình thử. Cắm chìa vào rồi, ông thấy gì?", en: "At twelve past, Lài saw the lamp and the back of the chair. Here are the two views we took. With the key in, what can you see?" },
+        { who: "vasseur", face: "irritated", vi: "Chẳng thấy gì hết.", en: "Nothing." },
+        { who: "dong", face: "angry", vi: "Nếu Lài nói thật thì trước khi phá cửa, trong ổ đã không còn chìa.", en: "If she's telling the truth, the lock was empty before they broke in." },
+      ],
+      wrong: hint("Thói quen của cha cho biết ban đầu ông để chìa thế nào. Bản vẽ sàn cho biết sau cùng chìa nằm đâu. Hai điều đó không kiểm chứng được những gì Lài thấy qua lỗ khoá. Then cửa ngách không cần chìa.", "Father's habit says how he left it. The floor drawing says where it ended. Neither tests what Lài saw earlier. The side bolt needs no key."),
+      hints: [
+        hint("Trước khi phá cửa có thể kiểm tra điều gì?", "What could be checked before the break?"),
+        hint("Đối chiếu lời Lài kể về lúc 7:12 với kết quả thử ổ khoá.", "Read Lài at 7:12 beside the lock test."),
+        hint("Nếu chìa còn cắm phía trong thì cô không thể thấy ghế.", "With the key inside she couldn't have seen the chair."),
+      ],
+    },
+    {
+      who: "vasseur", face: "skeptical",
+      vi: "Có người đứng ngoài sảnh khoá cửa rồi luồn chìa trở vô phòng qua khe dưới cửa. Vệt trầy đó chạy tới tận chiếc chìa.",
+      en: "Somebody locked up from the hall and slid it back underneath. That scratch runs right to the key.",
+      answer: ["scratch", "splinter", "studykey"],
+      solve: [{ who: "dong", vi: "Nhìn từ trên xuống, nó cong vòng quanh bản lề. Góc cửa cào ra vệt đó. Mảnh gỗ văng từ khung cửa nằm đè lên vệt trầy, chìa lại nằm trên mảnh gỗ. Cửa bật vào trước. Chìa rơi sau.", en: "From above it curves round the hinge. The door corner cut it. Wood torn from the frame lies across the cut, and the key rests on the wood. Door first. Then the key." }],
+      wrong: hint("Riêng đường cong không cho biết lúc nào chìa rơi. Mạng nhện và then cửa không cho biết thứ tự. Hình nhìn qua lỗ khoá chỉ nói được chuyện trước khi phá cửa.", "The arc alone dates no key. The web and bolt tell no order. The keyhole view ends before entry."),
+      hints: [
+        hint("Xem các dấu trên sàn từ lớp dưới lên lớp trên.", "Read the floor from bottom to top."),
+        hint("So bản lề, mảnh gỗ và chìa trong các hình lúc 19:40. Rồi xem lời khai lúc Đông về.", "Compare the hinge, torn wood and key in the 7:40 views. Then check the arrival accounts."),
+        hint("Gỗ đè lên vệt cửa cào, chìa đè lên gỗ, hai người thấy chìa trước khi mình quỳ xuống.", "The wood covers the door cut, the key covers the wood, and two people saw it before I knelt."),
+      ],
+    },
+    {
+      who: "vasseur", face: "stern",
+      vi: "Cậu quỳ ngay bên xác mà. Biết đâu cậu thả chìa xuống lúc đó?",
+      en: "You knelt beside the body. You could have dropped it then.",
+      answer: ["statements"],
+      follow: true, // the second half of the same checkpoint
+      solve: [
+        { who: "dong", vi: "Hai người thấy tôi chạy vô suýt đá trúng nó. Trước khi tôi quỳ xuống, nó đã nằm đó rồi. Lúc ấy những ai đã bước qua cửa?", en: "Two people saw me nearly kick it on the way in. It was down before I knelt. Who'd been through that door?" },
+        { who: "lai", face: "frightened", vi: "Dạ, có ba người tụi con thôi. Thím Năm, ông Khiêm với con.", en: "Just us three, sir. Thím Năm, Mr Khiêm and me." },
+      ],
+      wrong: hint("Đông về trễ quá, không thể đặt chìa trước lúc đó. Cả ba người vào trước đều có cơ hội, bản vẽ không phân biệt được ai.", "I got there too late to plant it before that. All three who went in had a chance, and the sketch can't tell them apart."),
+      hints: [
+        hint("Ai đã thấy chiếc chìa trước khi mình quỳ xuống?", "Who saw the key before I knelt?"),
+        hint("Xem lời khai lúc mình chạy vô.", "Check the accounts of the moment I came in."),
+        hint("Lài với Thím Năm thấy mình suýt đá trúng nó.", "Lài and Thím Năm saw me nearly kick it."),
+      ],
+    },
+    {
+      who: "vasseur", face: "stern",
+      vi: "Còn mấy dấu giày của cậu thì sao? Từ bậc thềm bếp chạy thẳng ra vườn đó.",
+      en: "I still have your tracks. Straight out from the kitchen steps, running for the garden.",
+      answer: ["footprints", "statements"],
+      solve: [
+        { who: "dong", vi: "Bước ngắn. Gót lún sâu. Đây, bùn từ gót này bắn ra nằm dưới dấu đế giày kế bên, gần bếp hơn. Mũi hướng ra, người đi giật lùi vô nhà. Đế cao su trơn. Giày tôi mang, ông đã cho ghi lại rồi. Đế da.", en: "Short steps. Deep heels. Here, mud thrown off this heel lies under the next sole, nearer the kitchen. Toes out, walking backwards towards the house. Smooth rubber. You took down what I wore. Leather." },
+        { who: "vasseur", face: "skeptical", vi: "Vậy là người đó muốn tôi tưởng họ từ bếp chạy ra vườn.", en: "And whoever made them wanted me to read them from the other end." },
+      ],
+      wrong: hint("Hướng mũi giày chỉ cho biết người quay mặt về đâu. Bản vẽ ghi hình đế giày nhưng không ghi các vết đè lên nhau ra sao. Vết trầy miệng giếng không cho biết ai đi.", "Toe direction gives facing only. The sketch records soles but misses the overlap. The well scrape names no walker."),
+      hints: [
+        hint("Dấu nào in xuống sau?", "Which mark came second?"),
+        hint("Tìm chỗ bùn bắn bị đạp bẹp giữa hai dấu rồi so với bản vẽ của viên cảnh sát.", "Find flattened spray between prints, then compare the officer's drawing."),
+        hint("Đế giày phía bếp đạp lên bùn bắn từ phía vườn. So đế đó với đế giày mình.", "The kitchen-side sole stepped on mud from the garden side. Compare that sole with mine."),
+      ],
+    },
   ],
-  // 1.9 — cross-examination
-  crossIntro: [
-    { who: "vasseur", face: "skeptical", vi: "Cậu muốn nói gì thì nói nhanh. Tôi cho cậu mười phút.", en: "Say what you have to say, and quickly. You get ten minutes." },
-    { who: "dong", face: "thinking", vi: "(Bốn lời khai. Bốn chỗ không khớp. Nghe từng câu, rồi đưa vật chứng.)", en: "(Four statements. Four things that don't fit. Hear each one, then present the evidence.)" },
-  ],
-  statements: [
-    {
-      who: "lai",
-      vi: "Đồng hồ phòng khách vừa điểm bảy giờ thì con nghe ông chủ ho trong phòng.",
-      en: "The parlour clock had just struck seven when I heard the master cough in his room.",
-      answer: ["watch", "autopsy"],
-      press: [
-        { who: "dong", vi: "Em chắc là tiếng của cha không?", en: "Are you sure it was Father?" },
-        { who: "lai", face: "frightened", vi: "Dạ… tiếng ho của ông chủ mà, con nghe quen lắm…", en: "Yes… it was the master's cough, I know it well…" },
-      ],
-      solve: [
-        { who: "dong", vi: "Sáu rưỡi cha vừa chỉnh đồng hồ theo đồng hồ phòng khách. Nó đúng giờ. Nó vỡ trong túi gi-lê lúc cha ngã, và dừng ở 6 giờ 50.", en: "At half past six Father set his watch by the parlour clock. It was right. It broke in his waistcoat pocket when he fell, and it stopped at 6:50." },
-        { who: "dong", face: "angry", vi: "Bảy giờ, cha đã chết rồi. Người ho lúc bảy giờ không phải là cha.", en: "At seven, Father was already dead. Whoever coughed at seven wasn't Father." },
-        { who: "lai", face: "frightened", vi: "Vậy… vậy con nghe ai…?", en: "Then… then who did I hear…?" },
-      ],
-    },
-    {
-      who: "khiem",
-      vi: "Tôi ở trong bếp suốt buổi tối. Không ai đi qua hành lang bếp.",
-      en: "I was in the kitchen all evening. Nobody went down the kitchen corridor.",
-      answer: ["tea", "statements"],
-      press: [
-        { who: "dong", vi: "Suốt buổi tối? Không rời bếp lần nào?", en: "All evening? You never left the kitchen?" },
-        { who: "khiem", face: "tense", vi: "Không lần nào, thưa cậu.", en: "Not once, sir." },
-      ],
-      solve: [
-        { who: "dong", vi: "Thím Năm để khay trà ngoài bàn hành lang lúc 6 giờ 35. Bảy giờ năm thì nó mất. Sáng nay nó nằm trên bàn giấy của cha.", en: "Thím Năm left the tray on the corridor table at 6:35. By 7:05 it was gone. This morning it's on Father's desk." },
-        { who: "dong", face: "angry", vi: "Có người đã bưng nó dọc hành lang, vào bằng cửa ngách. Và cửa ngách chỉ có then phía trong: chính cha đã mở cho người đó vào.", en: "Someone carried it down the corridor and in through the side door. That door only has a bolt on the inside: Father drew it himself, for them." },
-        { who: "khiem", face: "tense", vi: "…", en: "…" },
-      ],
-    },
-    {
-      who: "vasseur",
-      vi: "Khoá từ bên trong, chìa của ông ấy nằm ngay sau cánh cửa.",
-      en: "Locked from the inside, his key right behind the door.",
-      answer: ["key2"],
-      press: [
-        { who: "dong", vi: "Ngay sau cánh cửa là cách bao xa?", en: "How far behind the door, exactly?" },
-        { who: "vasseur", face: "irritated", vi: "Trên sàn. Sau cửa. Cậu muốn tôi đo bằng thước à?", en: "On the floor. Behind the door. Do you want me to measure it?" },
-      ],
-      solve: [
-        { who: "dong", vi: "Gần một mét. Chìa bị văng ra lúc phá cửa thì phải nằm sát chân cửa.", en: "Almost a metre. A key knocked out when the door was broken would land at its foot." },
-        { who: "dong", face: "angry", vi: "Vệt trầy chạy thẳng từ khe cửa tới chỗ chìa. Nó đã bị luồn qua khe cửa, từ ngoài hành lang. Có người khoá cửa từ bên ngoài, rồi trả chìa của cha vào trong.", en: "The scratch runs straight from the gap under the door to the key. It was slid under the door from the hall. Someone locked it from outside and pushed Father's key back in." },
-        { who: "vasseur", face: "skeptical", vi: "Khoá từ bên ngoài thì phải có chìa thứ hai.", en: "Locking it from outside takes a second key." },
-        { who: "khiem", face: "tense", vi: "Chìa chủ số 1 chưa hề rời thắt lưng tôi.", en: "Master key No. 1 never left my belt." },
-        { who: "dong", face: "thinking", vi: "(Ông lại giơ chiếc chìa đeo thẻ “1”. Mình chưa có cách thử. Ghi vào mục nghi vấn.)", en: "(He holds up the key tagged “1” again. I can't test it yet. Noted under Doubts.)" },
-      ],
-    },
-    {
-      who: "khiem",
-      vi: "Tôi thấy cậu Đông chạy ra qua vườn.",
-      en: "I saw Master Đông run off through the garden.",
-      answer: ["footprints"],
-      press: [
-        { who: "dong", vi: "Ông thấy tận mắt?", en: "You saw it with your own eyes?" },
-        { who: "khiem", face: "sorrow", vi: "Thấy dáng người chạy, và dấu chân còn đó. Tôi đã chỉ cho ông đại uý.", en: "I saw someone running, and the prints are still there. I showed them to the captain." },
-      ],
-      solve: [
-        { who: "dong", vi: "Người chạy thì bước dài, mũi giày lún sâu. Đây là bước ngắn, gót lún, bùn bắn ra sau gót. Có người đã đi giật lùi vào nhà, để dựng dấu vết một người chạy ra.", en: "A runner takes long strides and digs in his toes. These are short strides, deep heels, mud kicked behind the heel. Someone walked backwards into the house to fake the trail of a man running out." },
-        { who: "dong", face: "angry", vi: "Lại là đế cao su. Tôi đi giày da. Và Lài thấy tôi ra bằng cổng trước.", en: "And they're rubber soles. I wear leather shoes. And Lài saw me leave by the front gate." },
-        { who: "lai", face: "frightened", vi: "Dạ… con thấy cậu ra cổng trước thật.", en: "Yes… I did see you go out the front gate." },
-      ],
-    },
-  ],
-  wrong: [{ who: "vasseur", face: "irritated", vi: "Cái đó thì liên quan gì? Đừng phí thời gian của tôi.", en: "What does that have to do with anything? Don't waste my time." }],
   fail: [
     { who: "vasseur", face: "irritated", vi: "Đủ rồi. Cậu đang đoán mò.", en: "Enough. You're guessing." },
-    { who: "dong", face: "thinking", vi: "(Bình tĩnh. Nghe lại từ đầu.)", en: "(Calm down. Start again from the top.)" },
-  ],
-  allSolved: [
-    { who: "vasseur", face: "skeptical", vi: "…Đồng hồ dừng trước bảy giờ. Khay trà đi qua hành lang. Chìa luồn qua khe cửa. Dấu chân đi giật lùi.", en: "…A watch that stopped before seven. A tray that went down the corridor. A key slid under the door. Footprints walked backwards." },
+    { who: "dong", face: "thinking", vi: "(Bình tĩnh. Nghe lại câu đó.)", en: "(Calm down. Hear it again.)" },
   ],
   // 1.10 — ending
   ending: [
-    { who: "vasseur", vi: "Được rồi. Cậu không còn là nghi phạm chính nữa. Nhưng tôi vẫn để mắt tới cậu.", en: "All right. You're no longer the main suspect. But I'm still watching you." },
-  ],
-  endingStudy: [
-    { who: "narr", vi: "Đông một mình trong phòng làm việc của cha. Chiếc phong bì rỗng trong tay.", en: "Đông, alone in his father's study. The empty envelope in his hands." },
-    { who: "dong", face: "sad", vi: "Thủ Dầu Một… Cha chết vì thứ từng nằm trong này. Ai đã lấy nó?", en: "Thủ Dầu Một… Father died because of what was in here. Who took it?" },
+    { who: "vasseur", to: "dong", vi: "Cậu không còn là người tôi nghi nhất nữa. Đừng đi khỏi thành phố.", en: "You're no longer my first choice. Stay in town." },
+    { who: "narr", vi: "Lài gom chén. Thím Năm xếp khăn bàn. Khiêm đóng cửa ra vườn. Đông lật mặt sau bản sao phong bì rỗng.", en: "Lài gathers the cups. Thím Năm folds the tablecloth. Khiêm closes the garden door. Đông turns the copy of the empty envelope over." },
+    { who: "dong", face: "sad", vi: "Thủ Dầu Một. Người ta gởi gì cho cha vậy, cha? Rồi ai lấy đi?", en: "Thủ Dầu Một. What did you get in the post, Father? And who took it?" },
   ],
 };

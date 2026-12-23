@@ -36,7 +36,9 @@ const DOC_WRITING = {
       [178, 312, 30, { vi: "L.", en: "L." }],
       [258, 420, 28, { vi: "Kính gửi ông Đông Đức", en: "Mr Đông Đức" }],
       [258, 454, 28, { vi: "Sài Gòn", en: "Saigon" }],
+      [163, 533, 24, { vi: "57", en: "57" }],
     ],
+    circles: [[176, 524, 22]], // the number is ringed in ink
     // the postmark stamped in the round mark
     marks: [
       [480, 344, 11, { vi: "THỦ DẦU MỘT", en: "THỦ DẦU MỘT" }],
@@ -48,10 +50,11 @@ const DOC_WRITING = {
     title: [333, 154, 30, { vi: "GIẤY BẢO LÃNH", en: "BAIL BOND" }],
     lines: [
       [214, 228, 21, { vi: "Người bảo lãnh: Đông Lâm", en: "Surety: Đông Lâm" }],
-      [178, 258, 21, { vi: "Địa chỉ: phố Khổng Tử, Chợ Lớn", en: "Address: rue Khổng Tử, Chợ Lớn" }],
+      [178, 258, 21, { vi: "Địa chỉ: đại lộ Gaudot, Chợ Lớn", en: "Address: blvd Gaudot, Chợ Lớn" }],
       [181, 281, 21, { vi: "Quan hệ: chú ruột", en: "Relation: uncle" }],
       [184, 306, 21, { vi: "Người được bảo lãnh: Đông", en: "Released: Đông" }],
-      [322, 447, 24, { vi: "Ngày 15/9/1930", en: "15 September 1930" }],
+      [187, 331, 21, { vi: "Thế chân: Kho hàng công ty", en: "Security: Kho hàng công ty" }],
+      [322, 447, 24, { vi: "Ngày 15/9/1930", en: "Date: 15/9/1930" }],
       [334, 520, 40, { vi: "Đông Lâm", en: "Đông Lâm" }],
     ],
   },
@@ -65,7 +68,8 @@ const DOC_WRITING = {
       [186, 306, 20, { vi: "khớp với cạnh bàn: bị xô ngã.", en: "matching the desk corner: a fall." }],
       [190, 329, 20, { vi: "Cơm tối gần như chưa tiêu.", en: "Dinner barely digested." }],
       [193, 353, 20, { vi: "Đồng hồ ở túi áo gi-lê bên trái:", en: "Watch in left waistcoat pocket:" }],
-      [197, 377, 20, { vi: "kính vỡ, kim phút cong.", en: "glass broken, minute hand bent." }],
+      [197, 377, 20, { vi: "kính vỡ, kim phút cong, lỏng.", en: "glass broken, minute hand loose." }],
+      [200, 401, 20, { vi: "Góc bìa mỏng dưới móng tay cái.", en: "Card corner under the thumbnail." }],
       [438, 595, 22, { vi: "Bác sĩ pháp y", en: "Police doctor" }],
     ],
   },
@@ -106,6 +110,11 @@ function documentWriting(id) {
     tx.textContent = t(words);
     svg.appendChild(tx);
   };
+  (doc.circles || []).forEach(([cx, cy, r]) => {
+    const c = document.createElementNS(NS, "circle");
+    Object.entries({ cx, cy, r, fill: "none", stroke: "#2f2117", "stroke-width": 2.5 }).forEach(([k, v]) => c.setAttribute(k, v));
+    svg.appendChild(c);
+  });
   doc.lines.forEach((line) => write(line, "hand-" + doc.hand, doc.mid));
   if (doc.title) write(doc.title, "hand-print", true);
   (doc.marks || []).forEach((mark) => write(mark, "hand-mark", true));

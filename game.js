@@ -67,7 +67,7 @@ async function fadeTo(fn) {
 function clearScene() {
   $("#world").innerHTML = "";
   $("#scene-ui").innerHTML = "";
-  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "busy");
+  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "portrait-right", "busy");
   $("#cg").hidden = true;
   $("#bg").style.filter = "";
   state.rerender = null;
@@ -325,10 +325,12 @@ function evidenceArt(id, parent, big) {
   return wrap;
 }
 
-// Large view of one piece of evidence over the case file; any click closes it.
-function zoomEvidence(id, parent) {
+// Large view of one piece of evidence (or of one of its extra pictures) over the case file; any click
+// closes it.
+function zoomEvidence(id, parent, picture) {
   const z = el("div", "ev-zoom", parent);
-  evidenceArt(id, z, true).classList.add("huge");
+  if (picture) el("img", "ev-view-large", z).src = A(picture);
+  else evidenceArt(id, z, true).classList.add("huge");
   el("div", "hint", z, "").textContent = t(UI.clickToClose);
   z.onclick = (e) => {
     e.stopPropagation();
@@ -336,8 +338,27 @@ function zoomEvidence(id, parent) {
   };
 }
 
+// The police statement file, page by page (STATEMENT_FILE in strings_ch1.js). Interviews appear once
+// they have been held.
+function readFile(parent) {
+  const sheet = el("div", "file-sheet", parent);
+  const pages = el("div", "file-pages", sheet);
+  for (const part of STATEMENT_FILE) {
+    if (part.who && !state.flags.talked?.has(part.who)) continue;
+    const sec = el("section", "", pages);
+    if (part.who) el("img", "", sec).src = A(`portrait_${part.who}.jpg`);
+    el("h4", "", sec).textContent = t(part.h);
+    part.p.filter((p) => !p.flag || state.flags[p.flag]).forEach((p) => (el("p", "", sec).textContent = t(p)));
+  }
+  const close = el("button", "paper-btn", sheet);
+  close.textContent = t(UI.close);
+  close.onclick = () => sheet.remove();
+}
+
 /* ---------------- case file ---------------- */
-function openCaseFile(pickMode) {
+// pickMode: false (just look), true (present one) or a UI string to ask instead. With `multi`, any
+// number of pieces can be picked and the answer is an array.
+function openCaseFile(pickMode, { multi = false } = {}) {
   return new Promise((resolve) => {
     const m = $("#modal");
     m.hidden = false;
@@ -353,22 +374,25 @@ function openCaseFile(pickMode) {
     const actions = el("div", "actions", row);
     const presentBtn = pickMode ? el("button", "paper-btn", actions) : null;
     const closeBtn = el("button", "paper-btn", actions);
-    let selected = null;
+    let selected = null; // the piece being looked at
+    const picked = new Set(); // multi: the pieces that will be presented
 
-    // pickMode: true (present evidence) or a UI string to ask instead (the evening deduction)
     const render = () => {
       h.textContent = t(UI.caseFile);
       hint.textContent = pickMode ? t(pickMode === true ? UI.pickEvidence : pickMode) : "";
       closeBtn.textContent = t(UI.close);
       if (presentBtn) presentBtn.textContent = t(UI.present);
+      const scrolled = grid.scrollTop; // picking a card further down must not jump back up
       grid.innerHTML = "";
       detail.innerHTML = "";
       state.evidence.forEach((id) => {
-        const card = el("div", "ev" + (id === selected ? " sel" : ""), grid);
+        const card = el("div", "ev" + (id === selected ? " sel" : "") + (picked.has(id) ? " picked" : ""), grid);
         const pic = el("img", "ev-thumb", card);
         pic.src = A(EVIDENCE[id].img);
         el("div", "name", card, "").textContent = t(EVIDENCE[id].name);
         card.onclick = () => {
+          // multi: a click picks a piece; a second click on the same one puts it back
+          if (multi) picked.has(id) && selected === id ? picked.delete(id) : picked.add(id);
           selected = id;
           render();
         };
@@ -380,11 +404,26 @@ function openCaseFile(pickMode) {
         art.classList.add("zoomable");
         art.title = t(UI.enlarge);
         art.onclick = () => zoomEvidence(selected, box);
+        const views = EVIDENCE[selected].views?.() || [];
+        if (views.length) {
+          const col = el("div", "ev-views", detail);
+          views.forEach((f) => {
+            const v = el("img", "", col);
+            v.src = A(f);
+            v.onclick = () => zoomEvidence(selected, box, f);
+          });
+        }
         const d = el("div", "ev-desc", detail);
         el("b", "", d, "").textContent = t(EVIDENCE[selected].name);
         el("p", "", d, "").textContent = t(EVIDENCE[selected].desc);
+        if (EVIDENCE[selected].read) {
+          const b = el("button", "paper-btn ev-read", d);
+          b.textContent = t(UI.readFile);
+          b.onclick = () => readFile(box);
+        }
       }
-      if (presentBtn) presentBtn.disabled = !selected;
+      grid.scrollTop = scrolled;
+      if (presentBtn) presentBtn.disabled = multi ? !picked.size : !selected;
     };
     const done = (val) => {
       m.hidden = true;
@@ -393,7 +432,9 @@ function openCaseFile(pickMode) {
       resolve(val);
     };
     closeBtn.onclick = () => done(null);
-    if (presentBtn) presentBtn.onclick = () => selected && done(selected);
+    if (presentBtn) presentBtn.onclick = () => {
+      if (multi ? picked.size : selected) done(multi ? [...picked] : selected);
+    };
     state.modalRender = render;
     render();
   });
@@ -1295,6 +1336,7 @@ function choosePrologue(labels) {
 // Lemaire knocks with the cat: cutscene, the ball question and the player's choice, Sang cleared.
 async function resolution() {
   $("#bg").src = A("bg_duval.jpg");
+  $("#stage").classList.add("portrait-right"); // Lemaire stands in the front door on the left
   const duval = addActor({ ...FLAT.duval, pose: "fret" });
   const lemaire = addActor({ ...FLAT.lemaire, hidden: true, pose: "cat", rig: "lemaire_r" }); // arrives carrying Bijou, facing into the room
   const sang = addActor({ ...FLAT.sang, hidden: true, pose: "nervous" });

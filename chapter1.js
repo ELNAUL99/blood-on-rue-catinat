@@ -2,11 +2,11 @@
 // reuses its helpers (say, addHotspot, openCaseFile, stamp, fadeTo …). Text is in strings_ch1.js.
 //
 // The Chapter 1 art is drawn full-bleed at 16:9 (no paper margin), so it fills the stage as it is
-// and every coordinate here is a stage pixel (addHotspot with stage: true).
+// and every coordinate here is a stage pixel (addHotspot with stage: true). Pictures that must be
+// exact (watch, footprints, web, keyhole views …) are built by tools/build_ch1_v2.py.
 
 const CH1_ART = {
   study: "bg_v_study.jpg",
-  studyNight: "bg_v_study_night.jpg",
   corridor: "bg_v_corridor.jpg",
   garden: "bg_v_garden.jpg",
   dining: "bg_v_dining.jpg",
@@ -17,25 +17,10 @@ const CH1_ART = {
   arrival: "cg_1_arrival.jpg",
   argument: "cg_1_argument.jpg",
 };
-// Pictures still being drawn fall back to the nearest one we have (with a tint), so the chapter
-// always plays.
-const CH1_FALLBACK = {
-  "bg_v_study_night.jpg": ["bg_v_study.jpg", "brightness(.5) sepia(.35)"],
-  "bg_v_parlour.jpg": ["bg_v_dining.jpg", ""],
-  "cg_1_arrival.jpg": ["bg_v_study_night.jpg", ""],
-  "cg_1_argument.jpg": ["bg_v_dining.jpg", ""],
-};
+const CH1_VIEWS = ["closeup_desk.jpg", "cu_floor.jpg", "cu_floor_splinter.png", "cu_floor_keyshadow.png", "cu_floor_key.png", "cu_hinge.jpg", "cu_latch.jpg", "cu_ledger.jpg", "cu_sidewindow.jpg", "cu_prints.jpg", "cu_well.jpg", "kh_empty.jpg", "kh_key.jpg"];
+
 function setBg(file) {
-  const bg = $("#bg");
-  bg.onerror = () => {
-    const [next, filter] = CH1_FALLBACK[bg.dataset.want] || ["card_chapter.jpg", ""];
-    if (bg.dataset.want === "card_chapter.jpg") return (bg.onerror = null);
-    bg.dataset.want = next;
-    if (filter) bg.style.filter = filter;
-    bg.src = A(next);
-  };
-  bg.dataset.want = file;
-  bg.src = A(file);
+  $("#bg").src = A(file);
 }
 
 // Rigged characters. Heights are relative to a man of Đông's height (MAN stage px at baseY 1040);
@@ -55,7 +40,7 @@ function sceneMenu(items) {
   const bar = el("div", "scene-btn");
   const btns = items.map(([label, fn]) => {
     const b = el("button", "paper-btn", bar);
-    b.onclick = () => !state.inDialog && $("#modal").hidden && fn();
+    b.onclick = () => !state.inDialog && $("#modal").hidden && !$("#stage").classList.contains("busy") && fn();
     b.refresh = () => (b.textContent = t(label));
     b.refresh();
     return b;
@@ -88,119 +73,74 @@ function choose(options) {
   });
 }
 
-// Cross-examination, as in the Prologue's testimony(): step through statements, Press or Present.
-// A statement is solved by presenting any id in its `answer`, or (tutorial) by pressing when
-// `pressSolves` is set. Four wrong presentations fill the gauge and restart from the first statement.
-function crossExam({ title, statements, intro, wrong, fail, presentEmpty }) {
-  return new Promise(async (resolve) => {
-    state.pressure = 0;
-    const solved = new Set();
-    const need = statements.filter((s) => s.answer || s.pressSolves).length;
-    let idx = 0;
-    let busy = false;
-
-    const head = el("div", "testimony-head");
-    const gauge = el("div", "");
-    gauge.id = "gauge";
-    el("img", "", gauge).src = A("ui_gauge_empty.png");
-    const gFull = el("img", "full", gauge);
-    gFull.src = A("ui_gauge_full.png");
-    const gLabel = el("div", "label", gauge);
-    const setGauge = () => (gFull.style.clipPath = `inset(${100 - state.pressure * 25}% 0 0 0)`);
-    setGauge();
-    const bar = el("div", "tm-bar");
-    const prevBtn = el("button", "paper-btn tm-arrow", bar, "◀");
-    const pressBtn = el("button", "paper-btn", bar);
-    const presentBtn = el("button", "paper-btn", bar);
-    const nextBtn = el("button", "paper-btn tm-arrow", bar, "▶");
-    const count = el("div", "tm-count");
-    if (statements.length < 2) prevBtn.hidden = nextBtn.hidden = true;
-    bar.hidden = true;
-
-    const show = () => {
-      const s = statements[idx];
-      lastSpeaker = null;
-      turnForLine(s); // the others look at whoever is testifying
-      showLine({ who: s.who, face: s.face, vi: s.vi, en: s.en }, true);
-      $("#next").classList.add("hide");
-      count.textContent = `${idx + 1} / ${statements.length}` + (solved.has(idx) ? "  " + t(UI.solved) : "");
-      count.classList.toggle("done", solved.has(idx));
-      bar.hidden = false;
-    };
+// A closer view laid over the room. `spots` are [key, x, y, w, h, onUse]; `buttons` are
+// [label, onUse, shownWhen]; `layers` are [file, class] drawn over the picture. Resolves when the
+// player steps back.
+function closeUp({ img, layers = [], spots = [], buttons = [], seen, onOpen }) {
+  return new Promise((resolve) => {
+    const stage = $("#stage");
+    const view = el("div", "closeup", $("#world"));
+    el("img", "", view).src = A(img);
+    for (const [file, cls] of layers) el("img", cls, view).src = A(file);
+    const wasTop = stage.classList.contains("dialog-top");
+    // The room spot that opened this view holds the stage "busy" until it closes; the view's own
+    // spots and buttons must still answer.
+    stage.classList.remove("busy");
+    stage.classList.remove("dialog-top");
+    stage.classList.add("dialog-cg"); // the dialogue box goes low, clear of the things
+    const menus = [...document.querySelectorAll(".scene-btn")];
+    menus.forEach((m) => (m.hidden = true));
+    const free = () => !state.inDialog && $("#modal").hidden && !stage.classList.contains("busy");
+    const things = spots.map(([key, x, y, w, h, onUse]) => {
+      const s = addHotspot({ x, y, w, h, stage: true, onUse: async () => {
+        await onUse(view);
+        seen?.add(key);
+        refresh();
+      } });
+      if (seen?.has(key)) s.classList.add("seen");
+      view.appendChild(s);
+      return s;
+    });
+    const bar = el("div", "closeup-bar", view);
+    const back = el("button", "paper-btn", bar);
+    const extra = buttons.map(([label, onUse, when]) => {
+      const b = el("button", "paper-btn", bar);
+      b.onclick = async () => {
+        if (!free()) return;
+        stage.classList.add("busy");
+        try { await onUse(view); } finally { stage.classList.remove("busy"); }
+        refresh();
+      };
+      return { b, label, when };
+    });
     const outer = state.rerender;
-    state.rerender = () => {
-      if (outer) outer();
-      head.textContent = `${t(title)}  ·  ${solved.size}/${need}`;
-      gLabel.textContent = t(UI.pressure);
-      pressBtn.textContent = t(UI.press);
-      presentBtn.textContent = t(UI.present);
-      if (!bar.hidden) show();
+    const refresh = () => {
+      back.textContent = t(UI.stepBack);
+      extra.forEach(({ b, label, when }) => {
+        b.textContent = t(label);
+        b.hidden = !!when && !when();
+      });
+      things.forEach((s) => s.refresh());
     };
-    state.rerender();
-
-    const finish = () => {
-      [head, gauge, bar, count].forEach((n) => n.remove());
+    state.rerender = () => {
+      outer?.();
+      refresh();
+    };
+    refresh();
+    back.onclick = () => {
+      if (!free()) return;
+      view.remove();
       state.rerender = outer;
+      stage.classList.remove("dialog-cg");
+      if (wasTop) stage.classList.add("dialog-top");
+      menus.forEach((m) => (m.hidden = false));
       resolve();
     };
-    const solve = async (s) => {
-      if (!s.pressSolves) await stamp("contradiction");
-      await say(s.solve);
-      solved.add(idx);
-      state.rerender();
-      if (solved.size === need) return finish();
-      do idx = (idx + 1) % statements.length; while (solved.has(idx) && solved.size < statements.length);
-      show();
-    };
-    const run = async (fn) => {
-      if (busy) return;
-      busy = true;
-      bar.hidden = true;
-      await fn();
-      busy = false;
-    };
-    const step = (d) => run(async () => {
-      idx = (idx + statements.length + d) % statements.length;
-      show();
-    });
-    prevBtn.onclick = () => step(-1);
-    nextBtn.onclick = () => step(1);
-    pressBtn.onclick = () => run(async () => {
-      const s = statements[idx];
-      await say(s.press);
-      if (s.pressSolves && !solved.has(idx)) return solve(s);
-      show();
-    });
-    presentBtn.onclick = () => run(async () => {
-      if (presentEmpty && !state.evidence.length) {
-        await say(presentEmpty);
-        state.pressure += 1;
-        setGauge();
-        return show();
-      }
-      const id = await openCaseFile(true);
-      if (!id) return show();
-      const s = statements[idx];
-      await stamp("objection");
-      if (s.answer && s.answer.includes(id) && !solved.has(idx)) return solve(s);
-      state.pressure += 1;
-      setGauge();
-      await say(wrong);
-      if (state.pressure >= 4) {
-        await say(fail);
-        state.pressure = 0;
-        setGauge();
-        idx = 0;
-      }
-      show();
-    });
-
-    if (intro) await say(intro);
-    show();
+    onOpen?.(view);
   });
 }
 
-/* ---------------- scenes ---------------- */
+/* ---------------- 1.1 – 1.4 ---------------- */
 
 function ch1Card() {
   $("#bg").src = A("card_chapter.jpg");
@@ -209,7 +149,7 @@ function ch1Card() {
   state.evidence = [];
   state.flags = {};
   state.pressure = 0;
-  for (const f of Object.values(CH1_ART)) new Image().src = A(f); // no blank frame on a cut
+  for (const f of [...Object.values(CH1_ART), ...CH1_VIEWS]) new Image().src = A(f); // no blank frame on a cut
   const box = el("div", "card-text");
   const k = el("div", "kicker", box);
   const h2 = el("h2", "", box);
@@ -235,7 +175,7 @@ function ch1Card() {
 // 1.1 — 19:40, the study: Vasseur bursts in, Đông kneeling by his father.
 async function ch1Arrival() {
   setBg(CH1_ART.arrival);
-  $("#stage").classList.add("dialog-cg");
+  $("#stage").classList.add("dialog-top"); // the body and Đông kneeling by it are low in the picture
   // No rain overlay here: this is indoors (the rain shows through the window in the picture).
   await wait(900);
   await say(SCRIPT1.open);
@@ -243,7 +183,6 @@ async function ch1Arrival() {
   fadeTo(ch1Room);
 }
 
-// 1.2 — the interrogation room. Tutorial: no evidence yet, so the right move is Press.
 // The Bót interrogation room: Đông sits at the left end of the table, facing Vasseur, who stands at
 // the other end by the window. The room is drawn larger than the villa (its chair seats are ~185 px
 // above the floor), so a man is ~700 px here; the table's top and front legs are drawn over Đông.
@@ -255,36 +194,76 @@ function ch1RoomCast() {
   ch1Actor("vasseur", 1500, { baseY: 1030, pose: "folded", man: ROOM_MAN });
 }
 
+// 1.2 — tutorial: nothing to present yet, so each accusation is pressed for its grounds.
 async function ch1Room() {
   ch1RoomCast();
   await wait(500);
   await say(SCRIPT1.room);
-  await crossExam({
-    title: UI.interrogation,
-    statements: [{ ...SCRIPT1.room[1], pressSolves: true, press: SCRIPT1.roomPress, solve: [] }],
-    intro: SCRIPT1.roomHint,
-    wrong: SCRIPT1.roomPresent,
-    fail: SCRIPT1.fail,
-    presentEmpty: SCRIPT1.roomPresent,
-  });
+  await say(SCRIPT1.roomHint);
+  await pressThrough(SCRIPT1.accusations, UI.interrogation);
   fadeTo(ch1Dinner);
+}
+
+// Statements one at a time, each with only a Press button.
+function pressThrough(statements, title) {
+  return new Promise((resolve) => {
+    const head = el("div", "testimony-head");
+    const bar = el("div", "tm-bar");
+    const pressBtn = el("button", "paper-btn", bar);
+    let i = 0;
+    const show = () => {
+      lastSpeaker = null;
+      turnForLine(statements[i]);
+      showLine(statements[i], true);
+      $("#next").classList.add("hide");
+      bar.hidden = false;
+    };
+    const outer = state.rerender;
+    state.rerender = () => {
+      outer?.();
+      head.textContent = `${t(title)}  ·  ${i + 1}/${statements.length}`;
+      pressBtn.textContent = t(UI.press);
+      if (!bar.hidden) show();
+    };
+    pressBtn.onclick = async () => {
+      if (bar.hidden) return;
+      bar.hidden = true;
+      await say(statements[i].press);
+      i += 1;
+      if (i === statements.length) {
+        head.remove();
+        bar.remove();
+        state.rerender = outer;
+        return resolve();
+      }
+      state.rerender();
+      show();
+    };
+    state.rerender();
+    show();
+  });
 }
 
 // 1.3 — flashback, 18:00: the dinner. Sepia, the one choice, and Đông walks out either way.
 async function ch1Dinner() {
   setBg(CH1_ART.dining);
   $("#bg").style.filter = "sepia(.45) brightness(.92)";
-  $("#stage").classList.add("dialog-top");
+  // The portrait goes on the right: on the left it would cover Khiêm in the doorway.
+  $("#stage").classList.add("dialog-top", "portrait-right");
   const tint = (a) => (a.style.filter = "sepia(.35)");
-  const cast = [
-    ch1Actor("khiem", 250, { baseY: 1000, pose: "butler" }),
-    ch1Actor("lai", 560, { baseY: 1010, pose: "dish" }), // serving
-    // Father is never mirrored (watch in his LEFT pocket) and is drawn facing left, so Đông stands
-    // on his left, facing him.
-    ch1Actor("dong", 1020, { baseY: 1045, pose: "fists" }), // standing up to his father
-    ch1Actor("father", 1500, { baseY: 1030, pose: "behind" }), // the patriarch lecturing his son
-  ];
-  cast.forEach(tint);
+  // Everyone sits or stands on the side the argument picture has them (cg_1_argument), so nobody
+  // swaps sides when the fight starts: Khiêm in the doorway, Lài bringing a dish to Father's side of
+  // the table, Father in his chair at the left and Đông in the chair at the right, the one he jumps
+  // up from. All of them stay turned to the table (rigs are drawn facing left; flip faces right).
+  const dong = ch1Actor("dong", 1330, { baseY: 978, pose: "seated", man: 560 });
+  const khiem = ch1Actor("khiem", 215, { baseY: 928, pose: "butler", flip: true });
+  const lai = ch1Actor("lai", 715, { baseY: 885, pose: "dish", flip: true });
+  [dong, khiem, lai].forEach((a) => (a.noTurn = true));
+  const father = addProp("prop_dinner_father.png", 940);
+  const table = addProp("prop_dinner_table.png", 985); // in front of Đông: he sits at it, not on it
+  const cast = [khiem, lai, father, dong, table];
+  [khiem, lai, dong].forEach(tint);
+  [father, table].forEach((p) => (p.style.filter = $("#bg").style.filter)); // lit exactly like the room
   await wait(600);
   await say(SCRIPT1.dinner);
   const pick = await choose(SCRIPT1.dinnerChoices);
@@ -302,13 +281,27 @@ async function ch1Dinner() {
   fadeTo(ch1AfterDinner);
 }
 
-// The walk-out and the return, as a short cutscene over still pictures.
+// The walk-out and the return, as a short cutscene over still pictures. Each line shows whom it
+// speaks of, where it puts them: Thím Năm in the kitchen doorway; Đông leaving by the gate; the river
+// (there is no picture of it, so only the rain); Đông coming back to the gate.
 async function ch1AfterDinner() {
   $("#stage").classList.add("dialog-cg");
   $("#bg").style.filter = "sepia(.45) brightness(.92)";
   const rain = el("div", "rain", $("#world"));
   rain.hidden = true;
+  const shots = [
+    ["thimnam", 1190, { baseY: 715, pose: "cloth" }],
+    ["dong", 800, { baseY: 815, pose: "fists", face: "angry", man: 340 }],
+    null,
+    ["dong", 860, { baseY: 815, face: "surprised", man: 340, flip: true }],
+  ];
+  let who = null;
   state.lineHook = (line) => {
+    const i = SCRIPT1.afterDinner.indexOf(line);
+    who?.remove();
+    who = shots[i] ? ch1Actor(...shots[i]) : null;
+    if (who) who.style.filter = "sepia(.35)";
+    $("#bg").style.filter = shots[i] ? "sepia(.45) brightness(.92)" : "brightness(.1)";
     if (line.bg) {
       setBg(line.bg);
       const bg = $("#bg");
@@ -336,116 +329,250 @@ async function ch1Desk() {
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
   // Đông is here too: both men are talking to him.
-  ch1Actor("tu", 640, { baseY: 1040 });
-  ch1Actor("dong", 1010, { baseY: 1045, pose: "folded", face: "sad" });
-  ch1Actor("vasseur", 1450, { baseY: 1030, pose: "behind" });
+  const tu = ch1Actor("tu", 640, { baseY: 1040 });
+  const dong = ch1Actor("dong", 1010, { baseY: 1045, pose: "folded", face: "sad" });
+  const vasseur = ch1Actor("vasseur", 1450, { baseY: 1030, pose: "behind" });
+  // "At the door, Uncle Tư slips Đông the file": the two have left the captain at the counter.
+  state.lineHook = (line) => {
+    if (line !== SCRIPT1.desk[4]) return;
+    [tu, dong, vasseur].forEach((a) => a.remove());
+    ch1Actor("tu", 400, { baseY: 1040, flip: true, pose: "papers" });
+    ch1Actor("dong", 640, { baseY: 1045, pose: "pockets" });
+  };
   await wait(600);
   await say(SCRIPT1.desk);
   fadeTo(ch1Study);
 }
 
-// 1.5 — the study, the morning after. Six things to find; then the corridor and the garden.
-const STUDY_SPOTS = [
-  // [key, x, y, w, h] in stage px on bg_v_study.jpg; the desk and floor items are the
-  // prop_study_* layers (tools/build_study_props.py), so each box sits on its own object
-  ["door", 214, 343, 280, 600],
-  ["key2", 386, 930, 200, 124],
-  ["sideDoor", 1114, 386, 230, 370],
-  ["window", 1543, 86, 370, 360], // the room buttons sit over the lower half
-  ["tea", 1034, 746, 74, 66],
-  ["ash", 1108, 746, 96, 58],
-  ["watch", 1210, 746, 84, 62],
-  ["letter", 1340, 746, 122, 58],
-  ["drawer", 1300, 804, 180, 54],
-];
-// What lies in the room for the eye to find. The desk things sit behind anyone walking in front of
-// the desk; the key lies out on the floor.
-const STUDY_PROPS = { tea: 850, ash: 850, watch: 850, letter: 850, envelope: 860, key: 1040 };
-const addStudyProps = () => Object.entries(STUDY_PROPS).forEach(([name, floorY]) => addProp(`prop_study_${name}.png`, floorY));
+/* ---------------- 1.5: the study ---------------- */
+
 const STUDY_MAN = 500; // the study's doors are ~600 px tall at the front
-const studyReady = () => has("watch", "letter", "key2", "tea", "scrap", "envelope", "footprints") && ["khiem", "lai", "thimnam"].every((k) => state.flags.talked?.has(k));
+// The desk and floor things that can be made out from the middle of the room (tools/build_ch1_v2.py).
+const addStudyProps = () => [["floor", 1], ["tea", 850], ["letter", 850]].forEach(([name, floorY]) => addProp(`prop_study_${name}.png`, floorY));
+// Close view of the desk (closeup_desk.jpg, tools/build_desk_closeup.py).
+const DESK_SPOTS = [
+  ["tea", 90, 155, 520, 326],
+  ["watch", 706, 118, 320, 440],
+  ["letter", 1052, 207, 340, 406],
+  ["ash", 1470, 128, 380, 344],
+  ["drawer", 96, 820, 480, 232],
+];
 
 async function ch1Study() {
   setBg(CH1_ART.study);
   addStudyProps();
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
-  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
-  const spots = STUDY_SPOTS.map(([key, x, y, w, h]) =>
-    addHotspot({ x, y, w, h, stage: true, onUse: async () => {
-      await say(SCRIPT1.studySpots[key]);
-      await checkReady();
-    } })
-  );
+  ch1Actor("dong", 700, { baseY: 1045, man: STUDY_MAN, pose: "pockets" });
+  ch1Actor("vasseur", 930, { baseY: 950, man: STUDY_MAN, pose: "behind" });
+  const seen = (state.flags.seen ||= new Set());
+  const all = (...keys) => keys.every((k) => seen.has(k));
+  const thing = (key) => () => say(SCRIPT1.things[key]);
+  const spot = (key, x, y, w, h) => [key, x, y, w, h, thing(key)];
+
+  const desk = () => closeUp({ img: "closeup_desk.jpg", seen, spots: DESK_SPOTS.map((s) => spot(...s)) });
+  const floor = () => closeUp({
+    img: "cu_floor.jpg",
+    seen,
+    layers: [["cu_floor_splinter.png", ""], ["cu_floor_keyshadow.png", "keyshadow"], ["cu_floor_key.png", "key"]],
+    spots: [
+      spot("scratch", 240, 700, 700, 300),
+      spot("splinter", 930, 262, 130, 90),
+      ["key", 1064, 212, 140, 115, async (view) => {
+        await say(SCRIPT1.things.key);
+        if (!state.flags.keyLifted) await liftKey(view);
+      }],
+    ],
+  });
+  const door = () => closeUp({
+    img: "cu_hinge.jpg",
+    seen,
+    spots: [
+      ["hinge", 330, 420, 400, 420, async () => { await say(SCRIPT1.things.hinge); state.flags.hingeSeen = true; }],
+      ["corner", 1260, 700, 520, 300, async () => { await say(SCRIPT1.things.corner); state.flags.cornerSeen = true; }],
+    ],
+    buttons: [[UI.tryLock, keyholeScene, () => has("studykey")]],
+  });
+  const latch = () => closeUp({
+    img: "cu_latch.jpg",
+    seen,
+    spots: [spot("latch", 780, 340, 420, 370)],
+    buttons: [[UI.liftCatch, async (view) => {
+      view.classList.remove("jar");
+      void view.offsetWidth;
+      view.classList.add("jar");
+      await wait(600);
+      await say(SCRIPT1.things.latchTest);
+      seen.add("latchTest");
+    }, () => seen.has("latch")]],
+  });
+
+  // [x, y, w, h, label, open, examined]
+  const ROOM = [
+    [60, 300, 475, 620, UI.lookDoor, door, () => all("hinge", "corner") && !!state.flags.lockTested],
+    [1115, 385, 230, 330, UI.examine, async () => { await say(SCRIPT1.things.sideDoor); seen.add("sideDoor"); state.flags.boltSeen = true; }, () => all("sideDoor")],
+    [1610, 90, 290, 370, UI.lookWindow, latch, () => all("latch", "latchTest")],
+    [90, 935, 470, 145, UI.lookFloor, floor, () => all("scratch", "splinter", "key")],
+    [1045, 730, 585, 320, UI.lookDesk, desk, () => all("tea", "watch", "letter", "ash", "drawer")],
+  ];
   let menu = null;
-  let reconOffered = false;
-  const buildMenu = () => {
-    if (menu) menu.remove();
-    const items = [[UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toParlour, () => fadeTo(ch1Parlour)], [UI.toGarden, () => fadeTo(ch1Garden)]];
-    if (studyReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Recon)]);
-    menu = sceneMenu(items);
+  const done = () => ROOM.every((r) => r[6]());
+  const spots = ROOM.map(([x, y, w, h, label, open, examined]) => {
+    const s = addHotspot({ x, y, w, h, stage: true, label, onUse: async () => {
+      await open();
+      await check();
+    } });
+    s.tick = () => s.classList.toggle("seen", examined());
+    return s;
+  });
+  const leave = () => {
+    menu.remove();
+    say(SCRIPT1.studySeal).then(() => fadeTo(ch1Corridor));
   };
-  const checkReady = async () => {
-    if (studyReady() && !reconOffered) {
-      reconOffered = true;
-      await say(SCRIPT1.studyReady);
-      buildMenu();
+  const check = async () => {
+    spots.forEach((s) => s.tick());
+    if (done() && !menu) {
+      await say(SCRIPT1.studyDone);
+      menu = sceneMenu([[UI.leaveStudy, leave]]);
     }
   };
-  buildMenu();
+  state.rerender = () => {
+    spots.forEach((s) => s.refresh());
+    menu?.refresh();
+  };
+  await wait(500);
+  await say(SCRIPT1.studyIntro);
+}
+
+// The first reveal: the key comes up off the floor and the splinter is seen lying across the mark.
+async function liftKey(view) {
+  state.flags.keyLifted = true;
+  view.classList.add("lifting");
+  await wait(3200);
+  view.classList.remove("lifting");
+  await wait(1100);
+}
+
+// The second: the view through the keyhole from the hall, first empty, then with the key. No words.
+async function keyholeScene() {
+  const box = el("div", "keyhole", $("#world"));
+  el("img", "", box).src = A("kh_empty.jpg");
+  const shut = el("img", "shut", box);
+  shut.src = A("kh_key.jpg");
+  $("#btn-case").hidden = true;
+  await wait(2600);
+  shut.classList.add("on");
+  await wait(2400);
+  box.remove();
+  $("#btn-case").hidden = false;
+  if (!state.flags.lockTested) toast(t(UI.savedViews) + t(EVIDENCE.studykey.name));
+  state.flags.lockTested = true;
+}
+
+/* ---------------- 1.6 – 1.7: the household and the garden ---------------- */
+
+const talkedTo = () => (state.flags.talked ||= new Set());
+const boardReady = () =>
+  has("watch", "letter", "studykey", "scratch", "splinter", "window", "web", "tea", "footprints", "scrap") &&
+  ["khiem", "lai", "thimnam", "tu"].every((k) => talkedTo().has(k)) &&
+  ["tuLetter", "ledgerSeen", "wellSeen", "kitchenDoorSeen"].every((f) => state.flags[f]);
+
+// The travel buttons of one of the three places, plus its own. Returns a check to run after each
+// thing done there: once everything has been seen the reconstruction is offered.
+function villaMenu(here, own, spots) {
+  let menu = null;
+  const build = () => {
+    menu?.remove();
+    const places = [["corridor", UI.toCorridor, ch1Corridor], ["parlour", UI.toParlour, ch1Parlour], ["garden", UI.toGarden, ch1Garden]];
+    const items = [...own, ...places.filter((p) => p[0] !== here).map((p) => [p[1], () => fadeTo(p[2])])];
+    if (boardReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Board)]);
+    menu = sceneMenu(items);
+  };
+  build();
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
     menu.refresh();
   };
-  await wait(500);
-  if (!state.flags.studyIntro) {
-    state.flags.studyIntro = true;
-    await say(SCRIPT1.studyIntro);
-  } else if (studyReady()) {
-    reconOffered = true;
-    await say(SCRIPT1.studyReady);
-  } else await say(SCRIPT1.studyMore);
+  return async () => {
+    if (!boardReady()) return;
+    if (!state.flags.allSeenSaid) {
+      state.flags.allSeenSaid = true;
+      await say(SCRIPT1.allSeen);
+    }
+    build();
+  };
 }
 
-// 1.6 — the kitchen corridor: Khiêm, Lài, Thím Năm; Uncle Tư comes by.
+// A hotspot whose action is followed by the place's "is that everything?" check.
+const spotThen = (check, x, y, w, h, onUse, label = UI.examine) =>
+  addHotspot({ x, y, w, h, stage: true, label, onUse: async () => {
+    await onUse();
+    await check();
+  } });
+
+// 1.6 — the kitchen corridor: Khiêm at the front, Lài halfway, Thím Năm by the kitchen door; Đông by
+// the study's side door.
 async function ch1Corridor() {
   setBg(CH1_ART.corridor);
   $("#stage").classList.add("dialog-top");
-  const talked = (state.flags.talked ||= new Set());
-  // Spread down the corridor's depth, clear of both walls, the study's side door and the tray table:
-  // Khiêm at the front, Lài halfway, Thím Năm by the kitchen door at the far end.
-  const khiem = ch1Actor("khiem", 760, { baseY: 1045, pose: "butler" });
+  const khiem = ch1Actor("khiem", 800, { baseY: 1045, pose: "butler" });
   const lai = ch1Actor("lai", 1090, { baseY: 880, pose: "nervous" });
   const nam = ch1Actor("thimnam", 1190, { baseY: 715, pose: "cloth" });
+  ch1Actor("dong", 490, { baseY: 1050, pose: "pockets" });
   await Promise.all([khiem, lai, nam].map((a) => a.rig.ready));
-  const talk = (a, key) =>
-    talkSpot(a, async () => {
-      await say(talked.has(key) ? SCRIPT1[key + "Again"] : SCRIPT1[key]);
-      talked.add(key);
+  const talked = talkedTo();
+  const spots = [];
+  let check = async () => {};
+  const talk = (a, fn) => {
+    const s = talkSpot(a, async () => {
+      await fn();
+      await check();
     });
-  const spots = [
-    talk(khiem, "khiem"),
-    talk(lai, "lai"),
-    talk(nam, "thimnam"),
-    addHotspot({ x: 1400, y: 620, w: 310, h: 370, stage: true, onUse: () => say(SCRIPT1.table) }), // the tray table, right wall (legs too: the room buttons cover its top)
-  ];
-  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toParlour, () => fadeTo(ch1Parlour)], [UI.toGarden, () => fadeTo(ch1Garden)]]);
-  state.rerender = () => {
-    spots.forEach((s) => s.refresh());
-    menu.refresh();
+    spots.push(s);
   };
+  talk(khiem, async () => {
+    if (!talked.has("khiem")) {
+      await say(SCRIPT1.khiem);
+      await say([SCRIPT1.khiemRing[0]]);
+      await showKeyRing();
+      await say([SCRIPT1.khiemRing[1]]);
+      talked.add("khiem");
+    } else {
+      await say(SCRIPT1.khiemAgain);
+      await showKeyRing();
+    }
+  });
+  talk(lai, async () => {
+    await say(talked.has("lai") ? SCRIPT1.laiAgain : SCRIPT1.lai);
+    talked.add("lai");
+    if (!state.flags.lampPressed && (await choose([UI.askLamp, UI.letHerBe])) === 0) {
+      await say(SCRIPT1.laiLamp);
+      state.flags.lampPressed = true;
+    }
+  });
+  talk(nam, async () => {
+    await say(talked.has("thimnam") ? SCRIPT1.thimnamAgain : SCRIPT1.thimnam);
+    talked.add("thimnam");
+  });
+  spots.push(spotThen(() => check(), 1420, 640, 300, 360, () => say(SCRIPT1.table))); // the tray table
+  const ledger = async () => {
+    await showLedger();
+    await check();
+  };
+  check = villaMenu("corridor", [[UI.toLedger, ledger]], spots);
   await wait(500);
   await say(SCRIPT1.corridorIntro);
 }
 
-// 1.7 — the back garden: the footprints under the eaves, the well.
-// 1.6 — Uncle Tư has come by and waits in the parlour (script: "by phone or visit").
+// 1.6 — Uncle Tư has come by and waits in the parlour.
 async function ch1Parlour() {
   setBg(CH1_ART.parlour);
   $("#stage").classList.add("dialog-top");
-  const talked = (state.flags.talked ||= new Set());
+  const talked = talkedTo();
   const tu = ch1Actor("tu", 1250, { baseY: 1070 }); // in front of the dining table, clear of the open French doors
+  ch1Actor("dong", 740, { baseY: 1060, pose: "pockets" });
   await tu.rig.ready;
+  let check = async () => {};
   const spots = [
     talkSpot(tu, async () => {
       const letterNow = has("letter") && !state.flags.tuLetter;
@@ -456,88 +583,407 @@ async function ch1Parlour() {
         await say(SCRIPT1.tuLetter);
       }
       talked.add("tu");
+      await check();
     }),
   ];
-  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toGarden, () => fadeTo(ch1Garden)]]);
-  state.rerender = () => {
-    spots.forEach((s) => s.refresh());
-    menu.refresh();
-  };
+  check = villaMenu("parlour", [], spots);
   await wait(500);
   await say(SCRIPT1.parlourIntro);
 }
 
+// 1.7 — the back garden: the side window, the footprints under the eaves, the well, the kitchen door.
 async function ch1Garden() {
   setBg(CH1_ART.garden);
   addProp("prop_garden_prints.png", 870); // under the kitchen eaves
   $("#stage").classList.add("dialog-top");
-  const vasseur = ch1Actor("vasseur", 800, { baseY: 1040, pose: "behind" }); // between the path and the well, clear of the room buttons
+  // Đông on the left, Vasseur on the right, as at the Bót: between the footprints and the well.
+  ch1Actor("dong", 650, { baseY: 1045, pose: "pockets" });
+  const vasseur = ch1Actor("vasseur", 890, { baseY: 1030, pose: "behind" });
   await vasseur.rig.ready;
+  let check = async () => {};
+  const after = () => check();
+  const look = (img, key, box, lines, flag) => () =>
+    closeUp({
+      img,
+      spots: [[key, ...box, async () => {
+        await say(lines);
+        if (flag) state.flags[flag] = true;
+      }]],
+    });
   const spots = [
-    addHotspot({ x: 224, y: 866, w: 342, h: 208, stage: true, onUse: () => say(SCRIPT1.prints) }), // below the kitchen doorstep
-    addHotspot({ x: 960, y: 390, w: 410, h: 490, stage: true, onUse: () => say(SCRIPT1.well) }),
+    spotThen(after, 190, 230, 160, 500, async () => {
+      await say(SCRIPT1.kitchenDoor);
+      state.flags.kitchenDoorSeen = true;
+    }),
+    spotThen(after, 224, 866, 342, 208, look("cu_prints.jpg", "prints", [740, 320, 420, 700], SCRIPT1.prints), UI.lookPrints),
+    spotThen(after, 960, 390, 410, 490, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), UI.lookWell),
     talkSpot(vasseur, () => say(SCRIPT1.vasseurGarden)),
   ];
-  const menu = sceneMenu([[UI.toStudy, () => fadeTo(ch1Study)], [UI.toCorridor, () => fadeTo(ch1Corridor)], [UI.toParlour, () => fadeTo(ch1Parlour)]]);
-  state.rerender = () => {
-    spots.forEach((s) => s.refresh());
-    menu.refresh();
+  const sideWindow = async () => {
+    await look("cu_sidewindow.jpg", "web", [540, 270, 260, 280], SCRIPT1.web)();
+    await check();
   };
+  check = villaMenu("garden", [[UI.toSideWindow, sideWindow]], spots);
   await wait(500);
   await say(SCRIPT1.gardenIntro);
 }
 
-// 1.8 — reconstruction in the study: three questions, answered from the case file. No penalty.
-async function ch1Recon() {
-  setBg(CH1_ART.study);
-  addStudyProps();
-  $("#stage").classList.add("dialog-top");
-  ch1Actor("dong", 790, { baseY: 1050, man: STUDY_MAN, pose: "pockets" });
-  await wait(500);
-  await say(SCRIPT1.reconIntro);
-  const steps = [[UI.recon1, ["watch"], SCRIPT1.recon1], [UI.recon2, ["tea"], SCRIPT1.recon2], [UI.recon3, ["key2"], SCRIPT1.recon3]];
-  for (const [prompt, answers, after] of steps) {
-    for (;;) {
-      const id = await openCaseFile(prompt);
-      if (answers.includes(id)) break;
-      await say(SCRIPT1.reconWrong);
+// Khiêm's key ring: clockwise from the long round-bowed godown key, a square, an oval, a triangle and a
+// round bow, and the domed brass stud of his belt facing us. Drawn here so the order is exact.
+function showKeyRing() {
+  const INK = "#2f2117";
+  const key = (angle, bow, long) => {
+    const L = long ? 330 : 200;
+    const x = 450 + 150 * Math.sin((angle * Math.PI) / 180);
+    const y = 230 - 150 * Math.cos((angle * Math.PI) / 180);
+    const head = {
+      round: `<circle cx="0" cy="40" r="${long ? 40 : 30}"/>`,
+      square: `<rect x="-28" y="14" width="56" height="56" rx="4"/>`,
+      oval: `<ellipse cx="0" cy="42" rx="21" ry="34"/>`,
+      triangle: `<path d="M0 8 L34 70 L-34 70 Z"/>`,
+    }[bow];
+    const bit = long ? `M0 ${L - 8} h36 v-18 h-14 v-14 h14 v-20 h-36 Z` : `M0 ${L - 6} h28 v-14 h-12 v-10 h12 v-12 h-28 Z`;
+    return `<g transform="translate(${x} ${y}) rotate(${angle + 180})" fill="none" stroke="${INK}" stroke-width="${long ? 17 : 15}" stroke-linejoin="round">
+      <g>${head}<path d="M0 ${long ? 80 : 72} V${L}"/><path d="${bit}"/></g>
+      <g stroke="#c49a46" stroke-width="${long ? 9 : 7}">${head}<path d="M0 ${long ? 80 : 72} V${L}"/><path d="${bit}" fill="#c49a46"/></g></g>`;
+  };
+  return paperView("keyring-view", (box) => {
+    box.innerHTML = `<svg viewBox="0 0 900 640" width="900" height="640">
+      <defs><radialGradient id="stud" cx=".38" cy=".32"><stop offset="0" stop-color="#fbe9ad"/><stop offset=".55" stop-color="#b98b35"/><stop offset="1" stop-color="#5c4018"/></radialGradient></defs>
+      <rect x="150" y="30" width="600" height="86" fill="#5a3b25" stroke="${INK}" stroke-width="6"/>
+      <path d="M160 46 H740 M160 100 H740" stroke="#c9a77c" stroke-width="3" stroke-dasharray="12 10" fill="none"/>
+      <circle cx="450" cy="230" r="150" fill="none" stroke="${INK}" stroke-width="22"/>
+      <circle cx="450" cy="230" r="150" fill="none" stroke="#b98b35" stroke-width="12"/>
+      ${key(120, "round", true)}${key(150, "square")}${key(180, "oval")}${key(210, "triangle")}${key(240, "round")}
+      <circle cx="450" cy="76" r="34" fill="url(#stud)" stroke="${INK}" stroke-width="5"/>
+      <path d="M628 326 Q680 280 690 236" fill="none" stroke="#8a7350" stroke-width="5"/>
+      <g transform="rotate(-8 730 206)"><rect x="646" y="178" width="178" height="58" rx="10" fill="#efe6cf" stroke="${INK}" stroke-width="4"/>
+      <circle cx="668" cy="207" r="8" fill="none" stroke="${INK}" stroke-width="4"/>
+      <text class="tag" x="750" y="219" text-anchor="middle" font-size="34" font-family="EB Garamond, serif" font-weight="700" fill="${INK}"></text></g>
+    </svg>`;
+    return () => (box.querySelector(".tag").textContent = state.lang === "vi" ? "KHO" : "GODOWN");
+  });
+}
+
+// The household account book on the kitchen table. The pages are lettered here; the stub keeps the
+// right-hand end of a cut line of figures, with half of a looped 8 at the cut.
+async function showLedger() {
+  let turned = false;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1920 1080");
+  svg.setAttribute("class", "doc-writing ledger-writing");
+  const line = (n) => 215 + 35 * n - 7;
+  const draw = () => {
+    const L = (vi, en) => (state.lang === "vi" ? vi : en);
+    const tx = (x, n, text, hand = "clerk", size = 26, extra = "") => `<text class="hand-${hand}" x="${x}" y="${line(n)}" font-size="${size}" ${extra}>${text}</text>`;
+    const pencil = 'style="fill:#6d6a66"';
+    const right = 'text-anchor="end"';
+    // the stub: what is left of the cut leaf
+    let s = `<clipPath id="cut"><rect x="830" y="0" width="125" height="1080"/></clipPath>
+      <g clip-path="url(#cut)">${tx(830, 6, "8", "clerk", 34, 'text-anchor="middle"')}${tx(854, 6, "· 0$45", "clerk", 26)}${tx(848, 7, "1$10", "clerk", 24)}${tx(848, 8, "0$35", "clerk", 24)}</g>`;
+    if (!turned) {
+      s += tx(525, 2, L("Sổ chi tiêu trong nhà", "Household accounts"), "clerk", 30) + tx(525, 4, L("Tháng 9 – 1930", "September 1930"), "clerk", 26);
+      s += tx(1180, 3, L("BIÊN NHẬN", "RECEIPT"), "print", 30) +
+        tx(1095, 6, L("Đã nhận đủ số tiền 3$00", "Received in full 3$00")) +
+        tx(1095, 7, L("tiền giặt ủi tuần này.", "for this week's laundry.")) +
+        tx(1300, 10, L("Người nhận,", "Received by,")) +
+        `<path d="M1300 ${line(13)} c30 -48 44 24 62 -6 s18 -34 34 -2 s34 6 66 -20" fill="none" stroke="#23303f" stroke-width="3"/>`;
+    } else {
+      s += tx(525, 1, L("Tiền chợ — 15/9", "Market — 15/9"), "clerk", 28);
+      [["Rau muống", "Water greens", "0$15"], ["Cá lóc", "Snakehead fish", "0$80"], ["Thịt ba rọi", "Pork belly", "0$65"], ["Nước đá", "Ice", "0$10"], ["Nước mắm", "Fish sauce", "0$30"]]
+        .forEach(([vi, en, sum], i) => (s += tx(525, 3 + i * 2, L(vi, en)) + tx(800, 3 + i * 2, sum, "clerk", 26, right)));
+      s += tx(525, 14, L("Cộng", "Total")) + tx(800, 14, "2$00", "clerk", 28, right) +
+        `<path d="M730 ${line(14) + 9} H805 M730 ${line(14) + 16} H805" stroke="#2f2117" stroke-width="3" fill="none"/>`;
+      s += tx(1095, 1, L("Đồ vải — Lài", "Linen — Lài"), "lam", 28);
+      [["Khăn bàn, 3 tấm", "3 tablecloths", "4$50"], ["Khăn lau, 12 cái", "12 cloths", "2$40"], ["Giặt ủi", "Laundry", "3$00"]]
+        .forEach(([vi, en, sum], i) => (s += tx(1095, 3 + i * 2, L(vi, en), "lam") + tx(1440, 3 + i * 2, sum, "lam", 26, right)));
+      s += tx(1095, 10, L("Đồ kho — Khiêm", "Stores — Khiêm"), "loi", 28);
+      [["Gạo, 50 ký", "Rice, 50 kg", "6$00"], ["Dầu lửa, 2 thùng", "Lamp oil, 2 tins", "7$20"], ["Củi", "Firewood", "4$00"]]
+        .forEach(([vi, en, sum], i) => (s += tx(1095, 12 + i * 2, L(vi, en), "loi") + tx(1440, 12 + i * 2, sum, "loi", 26, right)));
+      for (const n of [3, 5, 14]) s += tx(1456, n, "?", "father", 34, pencil) + `<ellipse cx="1410" cy="${line(n) - 9}" rx="46" ry="21" fill="none" stroke="#6d6a66" stroke-width="3"/>`;
+      s += tx(1095, 18, L("Hạn thứ Hai phải bù cho đủ,", "Make good by Monday"), "father", 26, pencil) + tx(1095, 19, L("bằng không thì nghỉ.", "or leave."), "father", 26, pencil);
     }
-    await stamp("objection");
-    await say(after);
-  }
-  await say(SCRIPT1.reconDone);
+    svg.innerHTML = s;
+  };
+  await closeUp({
+    img: "cu_ledger.jpg",
+    buttons: [[UI.turnLeaf, async () => {
+      turned = !turned;
+      draw();
+      if (turned && !state.flags.ledgerSeen) {
+        state.flags.ledgerSeen = true;
+        await say(SCRIPT1.ledger);
+      }
+    }]],
+    onOpen: (view) => {
+      view.appendChild(svg);
+      const prev = state.rerender;
+      state.rerender = () => {
+        prev();
+        draw();
+      };
+      draw();
+    },
+  });
+}
+
+/* ---------------- 1.8: the evening board ---------------- */
+
+async function ch1Board() {
+  setBg(CH1_ART.parlour);
+  $("#stage").classList.add("dialog-top");
+  ch1Actor("dong", 900, { baseY: 1060, pose: "folded" });
+  ch1Actor("vasseur", 1450, { baseY: 1045, pose: "behind" });
+  await wait(500);
+  await say(SCRIPT1.boardIntro);
+  await runBoard();
+  await say(SCRIPT1.boardEnd);
   fadeTo(ch1Cross);
 }
 
-// 1.9 — the parlour: four statements, four contradictions.
-async function ch1Cross() {
-  setBg(CH1_ART.parlour);
-  ch1Actor("khiem", 330, { baseY: 1010, pose: "butler" });
-  ch1Actor("lai", 640, { baseY: 1015, pose: "nervous" });
-  ch1Actor("vasseur", 1450, { baseY: 1040, pose: "folded" });
-  await wait(500);
-  await crossExam({
-    title: UI.testimonyCh1,
-    statements: SCRIPT1.statements,
-    intro: SCRIPT1.crossIntro,
-    wrong: SCRIPT1.wrong,
-    fail: SCRIPT1.fail,
+function runBoard() {
+  return new Promise((resolve) => {
+    const stage = $("#stage");
+    stage.classList.replace("dialog-top", "dialog-cg");
+    const root = el("div", "board", $("#world"));
+    const X0 = 290, COL = 122, LANE = 60;
+    const ROWS = { self: 190, seen: 468 };
+    const at = (time) => BOARD_TIMES.indexOf(time);
+    const placed = new Map(); // id -> card
+    const turned = new Set();
+    let sel = null, start = null, phase = "place";
+
+    const box = (cls, x, y, w, h, text = "") => {
+      const d = el("div", cls, root);
+      Object.assign(d.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      d.textContent = text;
+      return d;
+    };
+    // cards in one row never cover each other: each takes the first lane that is free for its span
+    const lanes = () => {
+      const out = new Map();
+      for (const row of Object.keys(ROWS)) {
+        const ends = [];
+        BOARD_CARDS.filter((c) => c.row === row && placed.has(c.id)).sort((a, b) => at(a.from) - at(b.from)).forEach((c) => {
+          let lane = ends.findIndex((e) => e < at(c.from));
+          if (lane < 0) lane = ends.length;
+          ends[lane] = at(c.to || c.from);
+          out.set(c.id, lane);
+        });
+      }
+      return out;
+    };
+    const busy = () => state.inDialog || !$("#modal").hidden;
+
+    const cell = async (row, i) => {
+      if (busy() || phase !== "place" || !sel) return;
+      const wrong = async () => {
+        start = null;
+        await say(sel.src); // the statement is opened again
+        draw();
+      };
+      if (row !== sel.row) return wrong();
+      if (start == null) {
+        if (i !== at(sel.from)) return wrong();
+        if (sel.to) start = i;
+        else placed.set(sel.id, sel), (sel = null);
+      } else {
+        if (i !== at(sel.to)) return wrong();
+        placed.set(sel.id, sel);
+        sel = start = null;
+      }
+      if (placed.size === BOARD_CARDS.length) phase = "fall";
+      draw();
+    };
+    const fall = async (i) => {
+      if (busy() || phase !== "fall") return;
+      if (BOARD_TIMES[i] !== "7:05") return say(SCRIPT1.boardFallWrong);
+      phase = "turn";
+      draw();
+    };
+    const finish = async () => {
+      if (busy() || phase !== "turn") return;
+      // only what somebody else saw at five past seven: the ice boy with the cook, the cook with the butler
+      if (turned.size !== 2 || !turned.has("ice") || !turned.has("kitchen")) {
+        turned.clear();
+        await say(SCRIPT1.boardTurnWrong);
+        return draw();
+      }
+      phase = "done";
+      draw();
+      await wait(1400);
+      root.remove();
+      state.rerender = outer;
+      stage.classList.replace("dialog-cg", "dialog-top");
+      resolve();
+    };
+
+    const draw = () => {
+      root.innerHTML = "";
+      box("board-title", 0, 18, 1920, 50, t(UI.boardTitle));
+      const help = phase === "fall" ? UI.boardFall : phase === "turn" ? UI.boardTurn : !sel ? UI.boardPick : start == null ? UI.boardStart : UI.boardEnd;
+      if (phase !== "done") box("board-help", 0, 72, 1920, 36, t(help));
+      BOARD_TIMES.forEach((time, i) => {
+        const h = box("board-time" + (phase === "fall" ? " live" : ""), X0 + i * COL + 2, 120, COL - 4, 52, time);
+        h.onclick = () => fall(i);
+      });
+      for (const [row, y] of Object.entries(ROWS)) {
+        const height = (row === "self" ? 4 : 3) * LANE + 12;
+        box("board-label", 30, y, 250, height, t(row === "self" ? UI.rowSelf : UI.rowSeen));
+        BOARD_TIMES.forEach((_, i) => {
+          const c = box("board-cell" + (sel && start === i && row === sel.row ? " start" : ""), X0 + i * COL + 2, y, COL - 4, height);
+          c.onclick = () => cell(row, i);
+        });
+      }
+      box("board-margin", 30, 664, 1860, 40, t(UI.boardMargin));
+      const lane = lanes();
+      for (const c of placed.values()) {
+        const span = at(c.to || c.from) - at(c.from) + 1;
+        const d = box(`board-card placed ${c.row}` + (turned.has(c.id) ? " turned" : ""), X0 + at(c.from) * COL + 3, ROWS[c.row] + 6 + lane.get(c.id) * LANE, span * COL - 6, LANE - 6, t(c.name));
+        if (phase === "turn") {
+          d.classList.add("live");
+          d.onclick = () => {
+            if (busy()) return;
+            turned.has(c.id) ? turned.delete(c.id) : turned.add(c.id);
+            draw();
+          };
+        }
+      }
+      if (phase === "turn" || phase === "done") box("board-fall", X0 + at("7:05") * COL + COL / 2 - 3, 172, 6, 486);
+      BOARD_CARDS.forEach((c, i) => {
+        if (placed.has(c.id)) return;
+        const d = box("board-card live" + (sel === c ? " sel" : ""), 80 + (i % 5) * 358, 726 + Math.floor(i / 5) * 104, 340, 88, t(c.name));
+        d.onclick = () => {
+          if (busy()) return;
+          sel = c;
+          start = null;
+          draw();
+        };
+      });
+      if (phase === "turn") {
+        const b = el("button", "paper-btn board-done", root);
+        b.textContent = t(UI.boardDone);
+        b.onclick = finish;
+      }
+    };
+    const outer = state.rerender;
+    state.rerender = () => {
+      outer?.();
+      draw();
+    };
+    draw();
   });
-  await say(SCRIPT1.allSolved);
-  await say(SCRIPT1.ending);
-  fadeTo(ch1Envelope);
 }
 
-// 1.10 — that evening, alone in the study with the empty envelope.
-async function ch1Envelope() {
-  setBg(CH1_ART.studyNight);
+/* ---------------- 1.9: cross-examination ---------------- */
+
+// Four checkpoints in order (the third has a second half). Each wants one exact set of evidence.
+// Every miss raises the gauge and draws a further hint; four misses empty the gauge and start the
+// checkpoint again.
+async function ch1Cross() {
+  setBg(CH1_ART.parlour);
+  // The two witnesses on the left (clear of the portrait), Đông questioning them, Vasseur behind
+  // him on the right.
+  ch1Actor("khiem", 540, { baseY: 1010, pose: "butler" });
+  ch1Actor("lai", 790, { baseY: 1015, pose: "nervous" });
+  ch1Actor("dong", 1140, { baseY: 1050, pose: "folded" });
+  ch1Actor("vasseur", 1520, { baseY: 1030, pose: "folded" });
+  state.pressure = 0;
+
+  const head = el("div", "testimony-head");
+  const gauge = el("div", "");
+  gauge.id = "gauge";
+  el("img", "", gauge).src = A("ui_gauge_empty.png");
+  const full = el("img", "full", gauge);
+  full.src = A("ui_gauge_full.png");
+  const gLabel = el("div", "label", gauge);
+  const setGauge = () => (full.style.clipPath = `inset(${100 - state.pressure * 25}% 0 0 0)`);
+  setGauge();
+  const bar = el("div", "tm-bar");
+  const presentBtn = el("button", "paper-btn", bar);
+  bar.hidden = true;
+
+  let current = null, number = 0, ask = null, views = null;
+  const show = () => {
+    lastSpeaker = null;
+    turnForLine(current);
+    showLine(current, true);
+    $("#next").classList.add("hide");
+    bar.hidden = false;
+  };
+  const outer = state.rerender;
+  state.rerender = () => {
+    outer?.();
+    head.textContent = `${t(UI.testimonyCh1)}  ·  ${number}/4`;
+    gLabel.textContent = t(UI.pressure);
+    presentBtn.textContent = t(UI.present);
+    if (!bar.hidden) show();
+  };
+  // a line may bring pictures with it (the two keyhole views)
+  state.lineHook = (line) => {
+    views?.remove();
+    views = null;
+    if (line.show) {
+      views = el("div", "shown-views", $("#world"));
+      line.show.forEach((f) => (el("img", "", views).src = A(f)));
+    }
+  };
+  presentBtn.onclick = () => ask?.();
+
+  for (const point of SCRIPT1.checkpoints) {
+    current = point;
+    if (!point.follow) number += 1;
+    state.rerender();
+    let misses = 0;
+    await new Promise((done) => {
+      ask = async () => {
+        if (bar.hidden) return;
+        bar.hidden = true;
+        const ids = await openCaseFile(UI.pickMany, { multi: true });
+        if (!ids) return show();
+        await stamp("objection");
+        if (ids.length === point.answer.length && point.answer.every((a) => ids.includes(a))) {
+          await stamp("contradiction");
+          await say(point.solve);
+          views?.remove();
+          return done();
+        }
+        await say(point.wrong);
+        await say(point.hints[Math.min(misses, point.hints.length - 1)]);
+        misses += 1;
+        state.pressure += 1;
+        setGauge();
+        if (state.pressure >= 4) {
+          await say(SCRIPT1.fail);
+          state.pressure = 0;
+          setGauge();
+          misses = 0;
+        }
+        show();
+      };
+      show();
+    });
+  }
+  fadeTo(ch1Ending);
+}
+
+/* ---------------- 1.10 ---------------- */
+
+// The parlour, the study sealed across the hall: everyone goes about tidying up.
+async function ch1Ending() {
+  setBg(CH1_ART.parlour);
   $("#stage").classList.add("dialog-top");
-  $("#btn-case").hidden = true;
-  const d = ch1Actor("dong", 1300, { baseY: 1050, face: "sad", man: STUDY_MAN, pose: "pockets" });
-  $("#bg").addEventListener("load", () => (d.style.filter = $("#bg").style.filter ? "brightness(.6) sepia(.3)" : ""), { once: true });
+  const nam = ch1Actor("thimnam", 520, { baseY: 1000, pose: "cloth", flip: true });
+  const lai = ch1Actor("lai", 800, { baseY: 1040, pose: "nervous", flip: true });
+  const dong = ch1Actor("dong", 1110, { baseY: 1060, pose: "folded" });
+  ch1Actor("vasseur", 1380, { baseY: 1045, pose: "behind" });
+  const khiem = ch1Actor("khiem", 1690, { baseY: 935, pose: "butler", flip: true }); // at the garden doors
+  [nam, lai, khiem].forEach((a) => (a.noTurn = true));
+  state.lineHook = (line) => line === SCRIPT1.ending[1] && dong.rig.setPose("envelope");
   await wait(700);
-  await say(SCRIPT1.endingStudy);
-  await wait(500);
+  await say(SCRIPT1.ending);
+  await wait(600);
   fadeTo(ch1End);
 }
 
