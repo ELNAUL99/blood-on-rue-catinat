@@ -450,6 +450,7 @@ async function ch1Study() {
   };
   await wait(500);
   await say(SCRIPT1.studyIntro);
+  await check(); // a study restored with everything already found still offers the way out
 }
 
 // The first reveal: the key comes up off the floor and the splinter is seen lying across the mark.
