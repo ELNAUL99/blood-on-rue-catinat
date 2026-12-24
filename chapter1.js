@@ -179,7 +179,7 @@ function ch1Card() {
   $("#btn-case").hidden = true;
   // A fresh case file: the Prologue's clues belong to the cat case.
   state.evidence = [];
-  state.flags = {};
+  state.flags = state.flags.gaveBallBack ? { gaveBallBack: true } : {}; // Chapter 2 opens his desk drawer
   state.pressure = 0;
   for (const f of [...Object.values(CH1_ART), ...CH1_VIEWS]) new Image().src = A(f); // no blank frame on a cut
   const box = el("div", "card-text");
@@ -204,9 +204,14 @@ function ch1Card() {
   $("#scene-ui").onclick = go;
 }
 
+// The study's wall calendar, by the side door: printed in the player's language.
+const studyCalendar = (red = "#a03a28", ink = "#3b2418") => letters($("#world"), (L) => signText("1930", 1026, 565, 20, 1, red)
+  + signText(L("THÁNG CHÍN", "SEPTEMBER"), 1026, 580, 11, 1, ink) + signText(L("năm Canh Ngọ", "Year of the Horse"), 1026, 595, 9, 1, ink));
+
 // 1.1 — 19:40, the study: Vasseur bursts in, Đông kneeling by his father.
 async function ch1Arrival() {
   setBg(CH1_ART.arrival);
+  studyCalendar("#74291c", "#24160d"); // darker print: the room is lit by one lamp
   $("#stage").classList.add("dialog-top"); // the body and Đông kneeling by it are low in the picture
   // No rain overlay here: this is indoors (the rain shows through the window in the picture).
   await wait(900);
@@ -353,10 +358,23 @@ async function ch1RoomAfter() {
   fadeTo(ch1Desk);
 }
 
+// The notices pinned up behind the front desk, and the slip on the counter: small, but printed.
+const NOTICES = [
+  [813, 512, 7.5, 0.5, ["AVIS", "AVIS"], [["Cấm ồn", "No noise"], ["sau 22:00", "after 22:00"], ["Bót Catinat", "Bót Catinat"]]],
+  [845, 553, 6.5, 0.5, ["GIỜ TRỰC", "DUTY"], [["ngày 6–18", "day 6–18"], ["đêm 18–6", "night 18–6"], ["3 người", "3 men"]]],
+  [913, 501, 6.5, 4, ["TÌM NGƯỜI", "MISSING"], [["báo tại bàn", "tell the desk"]]],
+  [889, 517, 4.5, 1, ["", ""], [["gọi lại", "call back"], ["số 212", "No. 212"]]],
+  [916, 563, 6.5, -2, ["GIẤY PHÉP", "PERMITS"], [["thứ Hai", "Mondays"]]],
+];
+const deskNotices = () => letters($("#world"), (L) => NOTICES.map(([x, y, size, rot, head, lines]) =>
+  `<g transform="rotate(${rot} ${x} ${y})">` + (head[0] ? signText(L(...head), x, y - 7, size, 0, "#7a2a1e") : "") +
+  lines.map((l, i) => signText(L(...l), x, y + i * 7, 5, 0, "#3b2c20")).join("") + "</g>").join("") +
+  signText(L("Biên nhận", "Receipt"), 973, 668, 8, 0, "#3b2c20") + signText("Bót Catinat", 974, 675, 5, 0, "#3b2c20"));
+
 // 1.4 — the front desk, next morning: Uncle Tư pays the bail and slips Đông the file.
 async function ch1Desk() {
   setBg(CH1_ART.desk);
-  $("#stage").classList.add("dialog-top");
+  deskNotices();
   $("#btn-case").hidden = false;
   // Đông is here too: both men are talking to him.
   const tu = ch1Actor("tu", 640, { baseY: 1040 });
@@ -419,6 +437,7 @@ function writeOnDesk(view) {
 async function ch1Study() {
   setBg(CH1_ART.study);
   addStudyProps();
+  studyCalendar();
   $("#stage").classList.add("dialog-top");
   $("#btn-case").hidden = false;
   ch1Actor("dong", 700, { baseY: 1045, man: STUDY_MAN, pose: "pockets" });
@@ -427,7 +446,11 @@ async function ch1Study() {
   const thing = (key) => () => say(SCRIPT1.things[key]);
   const spot = (key, x, y, w, h) => [key, x, y, w, h, thing(key)];
 
-  const desk = () => closeUp({ img: "closeup_desk.jpg", seen, spots: DESK_SPOTS.map((s) => spot(...s)), onOpen: writeOnDesk });
+  const desk = () => closeUp({ img: "closeup_desk.jpg", seen, spots: DESK_SPOTS.map((s) => spot(...s)), onOpen: (view) => {
+    writeOnDesk(view);
+    // the police tag on the watch's box
+    letters(view, (L) => signText(L("TANG VẬT", "EVIDENCE"), 688, 604, 12, -10, "#3b2c20") + signText("SÛRETÉ", 697, 656, 11, -10, "#3b2c20"));
+  } });
   const floor = () => closeUp({
     img: "cu_floor.jpg",
     seen,
@@ -498,7 +521,9 @@ async function ch1Study() {
       menu = sceneMenu([[UI.leaveStudy, leave]]);
     }
   };
+  const signs = state.rerender;
   state.rerender = () => {
+    signs?.();
     spots.forEach((s) => s.refresh());
     menu?.refresh();
   };
@@ -579,10 +604,9 @@ const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
 // the study's side door.
 async function ch1Corridor() {
   setBg(CH1_ART.corridor);
-  $("#stage").classList.add("dialog-top");
   const khiem = ch1Actor("khiem", 985, { baseY: 1045, pose: "butler" });
   const lai = ch1Actor("lai", 785, { baseY: 880, pose: "nervous" });
-  const nam = ch1Actor("thimnam", 700, { baseY: 715, pose: "cloth" });
+  const nam = ch1Actor("thimnam", 672, { baseY: 715, pose: "cloth" });
   ch1Actor("dong", 1235, { baseY: 1050, pose: "pockets" });
   await Promise.all([khiem, lai, nam].map((a) => a.rig.ready));
   const talked = talkedTo();
@@ -593,6 +617,10 @@ async function ch1Corridor() {
       await fn();
       await check();
     }, undefined, () => talked.has(who));
+    s.style.zIndex = 5001 + Math.round(a.style.zIndex / 20); // whoever stands nearer is the one clicked
+    // Thím Năm and Lài stand close together: each click area keeps to the body, so both can be reached.
+    const body = { thimnam: [600, 128], lai: [730, 115] }[who];
+    if (body) Object.assign(s.style, { left: body[0] + "px", width: body[1] + "px" });
     spots.push(s);
   };
   talk(khiem, "khiem", async () => {
@@ -636,7 +664,6 @@ async function ch1Corridor() {
 // 1.6 — Uncle Tư has come by and waits in the parlour.
 async function ch1Parlour() {
   setBg(CH1_ART.parlour);
-  $("#stage").classList.add("dialog-top");
   const talked = talkedTo();
   const tu = ch1Actor("tu", 1250, { baseY: 1070 }); // in front of the dining table, clear of the open French doors
   ch1Actor("dong", 740, { baseY: 1060, pose: "pockets" });
@@ -665,7 +692,6 @@ async function ch1Garden() {
   setBg(CH1_ART.garden);
   addProp("prop_garden_web.png", 600); // unbroken across the study window
   addProp("prop_garden_prints.png", 830); // from under the study window out to the brick path
-  $("#stage").classList.add("dialog-top");
   // Đông on the left, Vasseur on the right, as at the Bót, before the bare wall between the window and the kitchen: nothing to find is hidden.
   ch1Actor("dong", 1325, { baseY: 1050, pose: "pockets", man: 650 });
   const vasseur = ch1Actor("vasseur", 1590, { baseY: 1040, pose: "behind", man: 650 });
@@ -702,41 +728,9 @@ async function ch1Garden() {
 // Khiêm's key ring: clockwise from the long round-bowed godown key, a square, an oval, a triangle and a
 // round bow, and the domed brass stud of his belt facing us. Drawn here so the order is exact.
 function showKeyRing() {
-  const INK = "#2f2117";
-  const key = (angle, bow, long) => {
-    const L = long ? 330 : 200;
-    const x = 450 + 150 * Math.sin((angle * Math.PI) / 180);
-    const y = 230 - 150 * Math.cos((angle * Math.PI) / 180);
-    const head = {
-      round: `<circle cx="0" cy="40" r="${long ? 40 : 30}"/>`,
-      square: `<rect x="-28" y="14" width="56" height="56" rx="4"/>`,
-      oval: `<ellipse cx="0" cy="42" rx="21" ry="34"/>`,
-      triangle: `<path d="M0 8 L34 70 L-34 70 Z"/>`,
-    }[bow];
-    const bit = long ? `M0 ${L - 8} h36 v-18 h-14 v-14 h14 v-20 h-36 Z` : `M0 ${L - 6} h28 v-14 h-12 v-10 h12 v-12 h-28 Z`;
-    return `<g transform="translate(${x} ${y}) rotate(${angle + 180})" fill="none" stroke="${INK}" stroke-width="${long ? 17 : 15}" stroke-linejoin="round">
-      <g>${head}<path d="M0 ${long ? 80 : 72} V${L}"/><path d="${bit}"/></g>
-      <g stroke="#c49a46" stroke-width="${long ? 9 : 7}">${head}<path d="M0 ${long ? 80 : 72} V${L}"/><path d="${bit}" fill="#c49a46"/></g></g>`;
-  };
-  return paperView("keyring-view", (box) => {
-    box.innerHTML = `<svg viewBox="0 0 900 640" width="900" height="640">
-      <defs><radialGradient id="stud" cx=".38" cy=".32"><stop offset="0" stop-color="#fbe9ad"/><stop offset=".55" stop-color="#b98b35"/><stop offset="1" stop-color="#5c4018"/></radialGradient></defs>
-      <rect x="150" y="30" width="600" height="86" fill="#5a3b25" stroke="${INK}" stroke-width="6"/>
-      <path d="M160 46 H740 M160 100 H740" stroke="#c9a77c" stroke-width="3" stroke-dasharray="12 10" fill="none"/>
-      <circle cx="450" cy="230" r="150" fill="none" stroke="${INK}" stroke-width="22"/>
-      <circle cx="450" cy="230" r="150" fill="none" stroke="#b98b35" stroke-width="12"/>
-      ${key(120, "round", true)}${key(150, "square")}${key(180, "oval")}${key(210, "triangle")}${key(240, "round")}
-      <circle cx="450" cy="76" r="34" fill="url(#stud)" stroke="${INK}" stroke-width="5"/>
-      <path d="M628 326 Q680 280 690 236" fill="none" stroke="#8a7350" stroke-width="5"/>
-      <g transform="rotate(-8 730 206)"><rect x="646" y="178" width="178" height="58" rx="10" fill="#efe6cf" stroke="${INK}" stroke-width="4"/>
-      <circle cx="668" cy="207" r="8" fill="none" stroke="${INK}" stroke-width="4"/>
-      <text class="tag" x="750" y="219" text-anchor="middle" font-size="34" font-family="EB Garamond, serif" font-weight="700" fill="${INK}"></text></g>
-    </svg>`;
-    return () => {
-      const tag = box.querySelector(".tag");
-      tag.textContent = state.lang === "vi" ? "KHO" : "GODOWN";
-      tag.setAttribute("font-size", state.lang === "vi" ? 34 : 27); // the longer word has to stay on the tag
-    };
+  return paperView("keyring-view", (box) => () => {
+    box.querySelector("svg")?.remove();
+    box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 900 640" width="900" height="640">${keyRingArt(["square", "oval", "triangle", "round"], (vi, en) => (state.lang === "vi" ? vi : en))}</svg>`); // sheets_ch3.js
   });
 }
 
@@ -1081,7 +1075,6 @@ function ch1BadCard() {
 // The parlour, the study sealed across the hall: everyone goes about tidying up.
 async function ch1Ending() {
   setBg(CH1_ART.parlour);
-  $("#stage").classList.add("dialog-top");
   const nam = ch1Actor("thimnam", 520, { baseY: 1000, pose: "cloth", flip: true });
   const lai = ch1Actor("lai", 800, { baseY: 1040, pose: "nervous", flip: true });
   const dong = ch1Actor("dong", 1110, { baseY: 1060, pose: "folded" });
@@ -1104,8 +1097,11 @@ function ch1End() {
   const nxt = el("div", "hint", box);
   const menu = el("div", "title-menu");
   menu.style.bottom = "260px";
+  const on = el("button", "paper-btn", menu);
   const back = el("button", "paper-btn", menu);
+  on.onclick = () => fadeTo(ch2Card);
   state.rerender = () => {
+    on.textContent = t(UI.continueCh2);
     kick.textContent = t(UI.endCh1Kicker);
     h2.textContent = t(UI.toBeContinued);
     nxt.textContent = t(UI.nextChapter2);

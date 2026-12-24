@@ -25,7 +25,7 @@ FINGER = 31
 GAP = [(42, 219), (56, 219), (56, 232), (50, 232)]  # a speck of unkeyed paper between two fingers
 WIDTH = 100  # envelope width in pose pixels (the figure is 1048 px tall)
 TILT = 14
-CENTRE = (50, 167)
+CENTRE = (64, 167)
 
 
 def outline(size, points, grow=0):

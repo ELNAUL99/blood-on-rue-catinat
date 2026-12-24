@@ -335,7 +335,7 @@ const SCRIPT1 = {
   ],
   khiemRing: [
     { who: "narr", vi: "Lúc ông với tay lấy chén, cả chùm chìa khoá ở thắt lưng phơi ra.", en: "As he reaches for a bowl, the whole ring at his belt comes into view." },
-    { who: "narr", vi: "Không chiếc nào là chìa phòng làm việc.", en: "None of them fits the study lock." },
+    { who: "narr", vi: "Năm chìa, năm thẻ xương: kho, cổng, sân, cân, xe. Toàn cửa ngoài hãng. Không chiếc nào là chìa phòng làm việc.", en: "Five keys, five bone tags: godown, gate, yard, scales, carts. All doors down at the company. None of them fits the study lock." },
   ],
   khiemAgain: [{ who: "khiem", face: "tense", vi: "Cậu ngồi đi. Để tôi lấy chén.", en: "Sit down. Let me get you a bowl." }],
   lai: [
@@ -358,6 +358,7 @@ const SCRIPT1 = {
   ledger: [
     { who: "thimnam", vi: "Tiền chợ thím ghi. Đồ vải con Lài lo. Đồ trong kho ông Khiêm lo. Ngày chót mỗi tháng đem nguyên cuốn lên văn phòng hãng. Trên đó coi xong mới gởi trả.", en: "I put down the market money. Lài does the linen. Mr Khiêm does the stores. Last day of the month the whole book goes to the company office. They send it back when they've checked it." },
     { who: "dong", face: "thinking", vi: "(Cả mục đồ vải lẫn mục kho đều bị cha đánh dấu hỏi bằng bút chì.)", en: "(Father has queried both the linen and the stores, in pencil.)" },
+    { who: "dong", face: "thinking", vi: "(Có tờ bị cắt mất rồi. Vết cắt thẳng băng, ngang qua dãy số. Ai lấy tờ biên nhận này làm gì?)", en: "(One leaf is gone. A clean, straight cut, right through a line of figures. Who would want an old receipt?)" },
   ],
   tu: [
     { who: "tu", face: "concerned", vi: "Mấy tuần nay cha mày lo lắm. Cứ nhắc “sổ sách”. Có lần còn chửi “lũ chó Mật thám”.", en: "My brother had been worried for weeks. Kept saying “the books”. Once he cursed “those Sûreté dogs”." },

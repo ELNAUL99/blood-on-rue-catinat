@@ -329,7 +329,7 @@ function evidenceArt(id, parent, big) {
 // closes it.
 function zoomEvidence(id, parent, picture) {
   const z = el("div", "ev-zoom", parent);
-  if (picture) el("img", "ev-view-large", z).src = A(picture);
+  if (picture) viewArt(picture, z).classList.add("ev-view-large");
   else evidenceArt(id, z, true).classList.add("huge");
   el("div", "hint", z, "").textContent = t(UI.clickToClose);
   z.onclick = (e) => {
@@ -411,8 +411,8 @@ function openCaseFile(pickMode, { multi = false } = {}) {
         if (views.length) {
           const col = el("div", "ev-views", detail);
           views.forEach((f) => {
-            const v = el("img", "", col);
-            v.src = A(f);
+            const v = viewArt(f, col); // sheets.js: a picture, a written picture or a drawn sheet
+            v.title = t(UI.enlarge);
             v.onclick = () => zoomEvidence(selected, box, f);
           });
         }
@@ -615,9 +615,9 @@ function enterThroughDoor(a) {
 }
 
 // Click-to-talk hotspot over an actor (stage pixels).
-function talkSpot(actor, onUse, walkTo, done) {
+function talkSpot(actor, onUse, walkTo, done, label = UI.talk) {
   const b = actor.box || { x: 0, y: 0, w: 0, h: 0 };
-  return addHotspot({ x: b.x - 10, y: b.y, w: b.w + 20, h: b.h, onUse, walkTo, label: UI.talk, stage: true, done, notice: false });
+  return addHotspot({ x: b.x - 10, y: b.y, w: b.w + 20, h: b.h, onUse, walkTo, label, stage: true, done, notice: false });
 }
 // Rigged actors are placed once their rig.json has loaded; flat sprites once their image has.
 const whenPlaced = (a) => (a.box ? Promise.resolve() : a.rig ? a.rig.ready : new Promise((r) => a.addEventListener("load", () => r(), { once: true })));
@@ -1560,24 +1560,24 @@ const showNote = () =>
   });
 
 // The evening paper: every headline but the one that matters. Body text is drawn as grey rules.
-const showPaper = () =>
+const showPaper = (paper = PAPER) =>
   paperView("note-view", (box) => {
     const sheet = el("div", "newspaper", box);
     const mast = el("div", "np-mast", sheet);
     const date = el("div", "np-date", sheet);
     const lead = el("h2", "np-lead", sheet);
     const cols = el("div", "np-cols", sheet);
-    const heads = PAPER.items.map(() => {
+    const heads = paper.items.map(() => {
       const item = el("div", "np-item", cols);
       const h = el("h4", "", item);
       el("p", "", item);
       return h;
     });
     return () => {
-      mast.textContent = t(PAPER.masthead);
-      date.textContent = t(PAPER.date);
-      lead.textContent = t(PAPER.lead);
-      heads.forEach((h, i) => (h.textContent = t(PAPER.items[i])));
+      mast.textContent = t(paper.masthead);
+      date.textContent = t(paper.date);
+      lead.textContent = t(paper.lead);
+      heads.forEach((h, i) => (h.textContent = t(paper.items[i])));
     };
   });
 

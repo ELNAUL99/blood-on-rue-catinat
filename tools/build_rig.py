@@ -132,7 +132,8 @@ def bbox(m, pad=0):
     return (max(0, xs.min() - pad), max(0, ys.min() - pad), min(w, xs.max() + 1 + pad), min(h, ys.max() + 1 + pad))
 
 
-def main(cid, scale):
+def main(cid, scale, only=None):
+    """only: names of the scene poses to build (default: all of them)"""
     d = os.path.join(SRC, cid)
     f = lambda n: os.path.join(d, f'{cid}.{n}.jpg')
     out = os.path.join(OUT, cid)
@@ -240,7 +241,7 @@ def main(cid, scale):
     tmpl = gray(rig)[hy0:hy1, hx0:hx1]
     for p in sorted(glob.glob(os.path.join(d, f'{cid}.pose.*.jpg'))):
         pname = p.split('.pose.')[1][:-4]
-        if pname == 'point':
+        if pname == 'point' or (only is not None and pname not in only):
             continue
         pimg = load(p)
         if pimg.shape != rig.shape:
@@ -248,8 +249,8 @@ def main(cid, scale):
         # Gemini sometimes redraws a pose bigger (e.g. a squat zoomed to fill the frame). Find the
         # head's scale; if it is off, shrink/grow the whole drawing so the head matches the rig's
         # head again, and stand it on the rig's floor line, centred where the rig figure is.
-        best = (-1, 1.0)
-        for s in np.arange(0.6, 1.62, 0.02):
+        best = (float(cv2.minMaxLoc(cv2.matchTemplate(gray(pimg), tmpl, cv2.TM_CCOEFF_NORMED))[1]), 1.0)
+        for s in (() if best[0] > 0.95 else np.arange(0.6, 1.62, 0.02)):  # already at the rig's size
             t = cv2.resize(tmpl, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
             if t.shape[0] >= H or t.shape[1] >= W:
                 continue

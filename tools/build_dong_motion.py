@@ -28,10 +28,13 @@ RUN_K = 1.65                         # the run sheet is drawn this much smaller
 
 
 # ---------- cutting ----------
-def sheet(name):
+def sheet(name, size=None, folder=SRC):
     """Sheet as float RGBA. The paper outside the ink becomes transparent; pixels on the rim are
     ink mixed with paper, so they turn into part-transparent ink instead of a pale halo."""
-    rgb = np.asarray(Image.open(os.path.join(SRC, name)).convert('RGB')).astype(np.float32)
+    im = Image.open(os.path.join(folder, name)).convert('RGB')
+    if size:
+        im = im.resize((round(im.width * size), round(im.height * size)), Image.LANCZOS)
+    rgb = np.asarray(im).astype(np.float32)
     lo = rgb.min(axis=2)
     paper = (lo > 226).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(paper, connectivity=4)
@@ -93,6 +96,52 @@ def darker(p, k=.74):
 w, r = sheet('0.3w_base.jpg'), sheet('0.3r_base.jpg')
 VEST = (66, 92, 88)
 
+# The approved new head (24 Dec 2026): a side view drawn over the walk sheet's pose, so it only needs the sheet's scale.
+NEW = sheet('dong2.side.walk.jpg', FIG_H / 1981, os.path.join(os.path.dirname(HERE), 'assets', 'v3', 'characters', 'dong'))
+_g = lambda a: cv2.cvtColor(np.clip(a[..., :3], 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+_t = _g(w)[285:400, 345:480]          # collar and knot on the walk sheet
+_, _score, _, _at = cv2.minMaxLoc(cv2.matchTemplate(_g(NEW), _t, cv2.TM_CCOEFF_NORMED))
+NEW = cv2.warpAffine(NEW, np.float32([[1, 0, 345 - _at[0]], [0, 1, 285 - _at[1]]]), (700, 700))
+print('new head: collar match', round(_score, 2), 'moved', 345 - _at[0], 285 - _at[1])
+# above the collar's inner edge, on the walk sheet and on the run sheet
+W_HEAD = [(300, 60), (580, 60), (580, 318), (453, 322), (443, 333), (437, 345), (437, 362), (441, 380), (443, 394), (437, 380), (427, 366), (428, 351), (415, 342),
+          (400, 327), (384, 313), (372, 297), (369, 281), (300, 276)]
+R_HEAD = [(200, 500), (420, 500), (420, 662), (334, 664), (328, 671), (321, 680), (320, 690), (317, 696), (313, 686), (312, 673), (306, 662), (298, 650), (288, 635),
+          (285, 627), (200, 625)]
+EAR, R_EAR = (408, 256), (313, 622)   # the same earlobe on both sheets
+
+
+def without(p, poly):
+    m = np.zeros(p.shape[:2], np.uint8)
+    cv2.fillPoly(m, [np.int32(poly)], 255, cv2.LINE_AA)
+    q = p.copy(); q[..., 3] *= 1 - m / 255.0
+    return q
+
+
+def grown(p, poly, px=7):
+    """The polygon plus a few px, so the neck goes on under the collar."""
+    m = np.zeros(p.shape[:2], np.uint8)
+    cv2.fillPoly(m, [np.int32(poly)], 255)
+    q = p.copy(); q[..., 3] *= cv2.dilate(m, np.ones((2 * px + 1,) * 2, np.uint8)) / 255.0
+    return q
+
+
+def skin(p):
+    r_, g_, b_ = p[..., 0], p[..., 1], p[..., 2]
+    return (r_ > 95) & (r_ - g_ > 14) & (r_ - b_ > 28) & (g_ > b_) & (p[..., 3] > 200)
+
+
+def warm(p):
+    """Hands of the old sheets are greyer than the new face."""
+    m = cv2.GaussianBlur(skin(p).astype(np.float32), (7, 7), 0)[..., None]
+    q = p.copy(); q[..., :3] = np.clip(q[..., :3] * (1 + (SKIN - 1) * m), 0, 255)
+    return q
+
+
+_o, _n = w[290:335, 385:425], NEW[290:335, 385:425]      # the neck, both drawings
+SKIN = _n[skin(_n)][:, :3].mean(0) / _o[skin(_o)][:, :3].mean(0)
+print('skin gain', SKIN.round(2))
+
 ARM_EDGE = [(326, 341), (347, 375), (360, 425), (362, 455), (355, 487), (328, 508), (311, 540), (306, 566)]
 # walk torso: the back of the waistcoat (hidden by the arm in frame 1) comes from frame 6
 W_TORSO = flat(w.shape, [(335, 315), (292, 372), (280, 450), (292, 570), (292, 668), (350, 686), (372, 450), (345, 330)], VEST)
@@ -102,13 +151,16 @@ W_TORSO = over(W_TORSO, part(w, [(300, 90), (560, 90), (560, 318), (482, 335), (
                                  (484, 680), (440, 674), (430, 697), (405, 732), (350, 694), (287, 677), (298, 620), (308, 585)]
                                 + ARM_EDGE[::-1] + [(288, 345), (300, 328), (340, 300), (338, 200)]))
 tame(W_TORSO[540:680, 280:330], 105)  # unpainted specks along the back seam
+W_TORSO = without(W_TORSO, W_HEAD)
+_h = np.zeros_like(W_TORSO); _h[:700, :700] = grown(NEW, W_HEAD)
+W_TORSO = over(_h, W_TORSO)
 W_TORSO, O_TORSO = crop(W_TORSO, 250, 90, 560, 740)
 UPPER = part(w, [(284, 336)] + ARM_EDGE + [(288, 580), (286, 605), (280, 640), (269, 662), (245, 653), (215, 647), (185, 652), (165, 600), (185, 540), (228, 440), (248, 380)])
 UPPER, O_UPPER = crop(UPPER, 150, 320, 380, 680)
 FORE = part(w, [(180, 655), (215, 652), (245, 658), (268, 664), (262, 700), (250, 780), (262, 840), (242, 892), (226, 920), (150, 920), (150, 840), (182, 770)])
 for y in range(600, 672):  # carry the forearm up under the cuff, so a bent elbow never shows a gap
     FORE[y] = FORE[674]
-FORE, O_FORE = crop(FORE, 150, 600, 280, 920)
+FORE, O_FORE = crop(warm(FORE), 150, 600, 280, 920)
 LEG = part(w, [(296, 664), (492, 664), (488, 740), (486, 800), (480, 835), (504, 900), (524, 1000), (536, 1040), (536, 1120), (549, 1200), (572, 1260), (570, 1300),
                (590, 1340), (540, 1356), (482, 1376), (458, 1310), (436, 1250), (416, 1150), (411, 1080), (404, 1054), (393, 1022), (382, 992), (364, 950), (346, 910), (328, 878), (308, 852), (296, 838),
                (276, 790), (274, 740), (290, 690)])
@@ -128,6 +180,9 @@ R_ARM = part(r, [(2518, 676), (2545, 675), (2566, 698), (2580, 740), (2591, 779)
                  (2611, 832), (2608, 840), (2590, 848), (2565, 838), (2550, 832), (2539, 796), (2524, 771), (2509, 753), (2499, 726), (2504, 694)])
 
 
+R_TORSO, R_ARM = without(R_TORSO, R_HEAD), warm(R_ARM)
+
+
 def big(p, x0, y0, x1, y1):
     q, o = crop(p, x0, y0, x1, y1)
     q[..., :3] *= q[..., 3:4] / 255
@@ -138,6 +193,11 @@ def big(p, x0, y0, x1, y1):
 
 
 R_TORSO, OR_TORSO = big(R_TORSO, 170, 530, 400, 880)
+_poly = [tuple((np.array(q) - R_EAR) * RUN_K + EAR) for q in R_HEAD]
+_h = grown(NEW, _poly)
+_d = np.array(R_EAR) * RUN_K - EAR - OR_TORSO
+_h = cv2.warpAffine(_h, np.float32([[1, 0, _d[0]], [0, 1, _d[1]]]), R_TORSO.shape[1::-1])
+R_TORSO = over(_h, R_TORSO)
 TIE, O_TIE = big(TIE, 140, 590, 310, 720)
 R_ARM, OR_ARM = big(R_ARM, 2490, 665, 2720, 855)
 
@@ -342,19 +402,25 @@ def frame(g, i, run):
     return st.img, gx, gy
 
 
-def bake(name, g, run):
-    out = []
-    for i in range(g['n']):
-        im, gx, gy = frame(g, i, run)
-        half = 420 if run else 330
-        base = 755 / 760 * CANVAS_H                 # the ground line inside the canvas
-        Wc = 2 * round(half * S / 0.72)
-        M = np.float32([[S, 0, Wc / 2 - gx * S], [0, S, base - gy * S]])
-        blur = cv2.GaussianBlur(im, (0, 0), .55 / S * .8)
-        q = cv2.warpAffine(blur, M, (Wc, CANVAS_H), flags=cv2.INTER_LINEAR)
-        a = np.clip(q[..., 3:4], 0, 255)
-        q = np.dstack([np.clip(q[..., :3] * 255 / np.maximum(a, 1), 0, 255), a])
-        out.append(Image.fromarray(q.astype(np.uint8), 'RGBA'))
+def cell(name, i):
+    return _cell(*{'dong_walk': (WALK, False), 'dong_run': (RUN, True)}[name], i)
+
+
+def _cell(g, run, i):
+    im, gx, gy = frame(g, i, run)
+    half = 420 if run else 330
+    base = 755 / 760 * CANVAS_H                 # the ground line inside the canvas
+    Wc = 2 * round(half * S / 0.72)
+    M = np.float32([[S, 0, Wc / 2 - gx * S], [0, S, base - gy * S]])
+    blur = cv2.GaussianBlur(im, (0, 0), .55 / S * .8)
+    q = cv2.warpAffine(blur, M, (Wc, CANVAS_H), flags=cv2.INTER_LINEAR)
+    a = np.clip(q[..., 3:4], 0, 255)
+    q = np.dstack([np.clip(q[..., :3] * 255 / np.maximum(a, 1), 0, 255), a])
+    return Image.fromarray(q.astype(np.uint8), 'RGBA')
+
+
+def bake(name, g, run, pool):
+    out = list(pool.map(cell, [name] * g['n'], range(g['n'])))
     cols = 6
     fw, fh = out[0].size
     sheet_ = Image.new('RGBA', (cols * fw, -(-len(out) // cols) * fh))
@@ -374,5 +440,7 @@ if __name__ == '__main__':
             hh = min(760, p.shape[0]); a = p[:hh, :, 3:4] / 255
             sh[:hh, x:x + p.shape[1], :3] = p[:hh, :, :3] * a + sh[:hh, x:x + p.shape[1], :3] * (1 - a); x += p.shape[1] + 10
         Image.fromarray(sh[..., :3].astype(np.uint8)).save(sys.argv[sys.argv.index('--parts') + 1]); sys.exit()
-    m = {'walk': bake('dong_walk', WALK, False), 'run': bake('dong_run', RUN, True)}
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as pool:      # four frames at a time
+        m = {'walk': bake('dong_walk', WALK, False, pool), 'run': bake('dong_run', RUN, True, pool)}
     print('const DONG_MOTION = ' + json.dumps(m) + ';')

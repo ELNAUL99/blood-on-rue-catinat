@@ -15,6 +15,20 @@
   const STUDY = [...DESK, "watch", "letter", "tea", "scrap", "envelope", "scratch", "splinter", "studykey", "window"];
   const VILLA = [...STUDY, "web", "footprints"];
 
+  const CH2_CAFE = ["letter", "c2ledger", "c2wrapper"];
+  const CH2_SHOP = [...CH2_CAFE, "c2receipt", "c2custbook", "c2envelope"];
+  const CH2_CATCH = [...CH2_SHOP, "c2scrap"];
+  const CH2_KITCHEN = [...CH2_CATCH, "c2bundle", "c2signed"];
+  const CH2_CROSS = [...CH2_KITCHEN, "c2kitchen", "c2ticket"];
+  const ch2 = () => ({ ch2: true, seen: new Set() });
+
+  const CH3_IN = ["letter", "c2ledger", "c2bundle", "c3note"];
+  const CH3_HOLD = [...CH3_IN, "c3bachin", "c3map", "c3tally"];
+  const CH3_PLANK = [...CH3_HOLD, "c3scarf", "c3manifest", "c3pass", "c3cipher", "c3opium"];
+  const CH3_CROSS = [...CH3_PLANK, "c3crane"];
+  const ch3 = (more = {}, ...seen) => () => ({ ch2: true, ch3: true, seen: new Set(seen), ...more });
+  const ch3Read = ["duty", "leave", "crane", "fabre", "customsIn", "Lman", "Lstamp", "Ldock", "Lcarbon", "Lledger", "Llog", "Lcheck", "Lland"];
+
   const none = () => ({});
   const studyDone = () => ({
     seen: new Set(["tea", "watch", "letter", "ash", "drawer", "scratch", "splinter", "key", "hinge", "corner", "sideDoor", "latch", "latchTest"]),
@@ -57,6 +71,36 @@
       ["ch1Cross", "Cross-examination", VILLA, villaDone],
       ["ch1BadEnd", "Bad ending", VILLA, villaDone],
       ["ch1Ending", "Ending", VILLA, villaDone],
+    ],
+    "Chapter 2": [
+      ["ch2Card", "Chapter card", [], none],
+      ["ch2Dawn", "Before dawn, ball kept", ["letter"], ch2],
+      ["ch2Office", "Office", ["letter"], ch2],
+      ["ch2Cafe", "Auntie Ba's café", ["letter"], ch2],
+      ["ch2Shop", "Vạn Lợi paper shop", CH2_CAFE, ch2],
+      ["ch2Alley", "Back alley", CH2_SHOP, ch2],
+      ["ch2Chase", "Chase", CH2_CATCH, ch2],
+      ["ch2Catch", "Caught", CH2_CATCH, ch2],
+      ["ch2Kitchen", "Kitchen book", CH2_KITCHEN, ch2],
+      ["ch2Corner", "Rickshaw puller", [...CH2_KITCHEN, "c2kitchen"], ch2],
+      ["ch2Cross", "Cross-examination", CH2_CROSS, ch2],
+      ["ch2BadEnd", "Bad ending", CH2_CROSS, ch2],
+      ["ch2End", "Ending", CH2_CROSS, ch2],
+    ],
+    "Chapter 3": [
+      ["ch3Card", "Chapter card", [], none],
+      ["ch3Office", "Office", CH3_IN.slice(0, 3), ch3()],
+      ["ch3Quay", "Bến Nghé at ten", CH3_IN, ch3()],
+      ["ch3Hold", "Hold of barge No. 3", CH3_HOLD, ch3()],
+      ["ch3Gangplank", "Gangplank", CH3_PLANK, ch3()],
+      ["ch3CastOff", "Cast-off", CH3_PLANK, ch3()],
+      ["ch3Tail", "Tailing the barge", CH3_PLANK, ch3({ castOff: true })],
+      ["ch3KhanhHoi", "Khánh Hội", CH3_PLANK, ch3({ castOff: true, tailWon: true })],
+      ["ch3Customs", "Customs post", CH3_PLANK, ch3({ castOff: true, tailWon: true })],
+      ["ch3Count", "Barge returns", CH3_CROSS, ch3({ castOff: true, tailWon: true, cipherSolved: true }, ...ch3Read)],
+      ["ch3Cross", "Cross-examination", CH3_CROSS, ch3({ castOff: true, tailWon: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
+      ["ch3BadEnd", "Bad ending", CH3_CROSS, ch3({ castOff: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
+      ["ch3End", "Ending", CH3_CROSS, ch3({ castOff: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
     ],
   };
   const all = Object.values(SCENES).flat();

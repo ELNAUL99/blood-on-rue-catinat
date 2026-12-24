@@ -60,7 +60,7 @@ const DOC_WRITING = {
   },
   autopsy: {
     hand: "clerk", rot: -7.3,
-    title: [336, 157, 24, { vi: "BIÊN BẢN KHÁM NGHIỆM", en: "POST-MORTEM REPORT" }],
+    title: [363, 153, 21.5, { vi: "BIÊN BẢN KHÁM NGHIỆM", en: "POST-MORTEM REPORT" }],
     lines: [
       [214, 228, 20, { vi: "Nạn nhân: ông Đông Đức", en: "Deceased: Mr Đông Đức" }],
       [180, 258, 20, { vi: "Chết trong khoảng 18:30 – 19:30.", en: "Death between 6:30 and 7:30 p.m." }],
@@ -79,6 +79,9 @@ const DOC_WRITING = {
       [244, 237, 19, { vi: "Hồ sơ lời khai", en: "Statements" }],
       [254, 266, 17, { vi: "14 - 9 - 1930", en: "14 - 9 - 1930" }],
     ],
+    // what shows of the top sheet: Lài's statement, above her thumbprint
+    extra: (L) => L(["LÀI khai:", "7 giờ 12, gõ cửa.", "Cửa khoá. Dòm", "qua lỗ khoá thấy", "cây đèn, lưng ghế.", "Không đụng", "tới cái gì hết."], ["LÀI states:", "12 past, knocked.", "Locked. Through", "the keyhole, lamp", "and chair back.", "Touched", "nothing."])
+      .map((r, i) => { const [x, y] = [[380, 185], [380, 210], [382, 234], [384, 259], [387, 283], [442, 371], [444, 395]][i]; return `<text class="hand-clerk" x="${x}" y="${y}" font-size="14.5" transform="rotate(-8.4 ${x} ${y})">${r}</text>`; }).join(""),
   },
   words: {
     // one block centred on each page; the two pages lean differently
@@ -118,5 +121,11 @@ function documentWriting(id) {
   doc.lines.forEach((line) => write(line, "hand-" + doc.hand, doc.mid));
   if (doc.title) write(doc.title, "hand-print", true);
   (doc.marks || []).forEach((mark) => write(mark, "hand-mark", true));
+  // what is drawn rather than written: a signature, a seal (sheets.js)
+  if (doc.extra) {
+    const g = document.createElementNS(NS, "g");
+    g.innerHTML = doc.extra((vi, en) => (state.lang === "vi" ? vi : en));
+    svg.appendChild(g);
+  }
   return svg;
 }

@@ -55,7 +55,7 @@ function addRigActor({ cid, x, baseY, height, flip = false, hidden = false, face
   root.style.zIndex = Math.round(baseY);
   root.cid = cid;
   root.who = cid.replace(/_r$/, ""); // lemaire_r: Lemaire drawn facing right (NO_MIRROR)
-  const st = { face: "", want: face, pose: "", talking: false, pointing: false, blinkAt: 0, blinkUntil: 0, phase: Math.random() * 10, hx: 0, hy: 0 };
+  const st = { face: "", want: face, pose: "", talking: false, pointing: false, blinkAt: performance.now() + 1200 + Math.random() * 3000, blinkUntil: 0, phase: Math.random() * 10, hx: 0, hy: 0 };
   const rest = REST_FOR[cid] || REST;
   const L = {};
   const ready = loadRig(cid).then((info) => {
