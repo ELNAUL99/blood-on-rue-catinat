@@ -135,7 +135,7 @@ async function ch3Hold() {
   }, UI.lookSacks);
   place.spot("cabin", 1645, 360, 150, 500, () => say(SCRIPT3.cabin), UI.lookCabin);
   place.spot("rice", 700, 440, 240, 230, () => say(SCRIPT3.rice), UI.lookRice);
-  place.talk(ut, "pocket", () => say(SCRIPT3.pocket), UI.lookPocket);
+  place.talk(ut, "pocket", (again) => say(again ? SCRIPT.investigated : SCRIPT3.pocket), UI.lookPocket);
   await wait(500);
   if (!rescued) {
     state.lineHook = (line) => {
@@ -391,7 +391,7 @@ async function ch3Customs() {
     await say(SCRIPT3.cipherDone);
     fadeTo(ch3Count);
   };
-  place.talk(fabre, "fabre", () => say(SCRIPT3.fabre));
+  place.talk(fabre, "fabre", (again) => say(again ? SCRIPT.heard : SCRIPT3.fabre));
   place.spot(["duty", "leave", "crane"], 960, 560, 260, 110, () => closeUp({
     img: "cu_c3_counter.jpg",
     onOpen: (view) => letters(view, counterWriting, 2),

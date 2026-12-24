@@ -293,6 +293,7 @@ const SCRIPT1 = {
     { who: "dong", face: "sad", vi: "(Phòng làm việc của cha. Cửa chính bị phá. Cửa ngách vẫn cài then.)", en: "(Father's study. The main door broken in. The side door still bolted.)" },
     { who: "dong", face: "thinking", vi: "(Nếu ông ta không chịu nhìn, thì mình nhìn. Bàn giấy, sàn nhà, cánh cửa, cửa ngách, cửa sổ.)", en: "(If he won't look, I will. The desk, the floor, the door, the side door, the window.)" },
   ],
+  noKeyYet: [{ who: "dong", face: "thinking", vi: "(Muốn thử ổ khoá thì phải có chìa. Chìa còn nằm dưới sàn, gần cửa. Xem nó trước đã.)", en: "(To try the lock I need the key. It's still on the floor by the door. I'll look at that first.)" }],
   studyDone: [{ who: "dong", face: "thinking", vi: "(Trong phòng này xem đủ rồi. Ra hỏi người trong nhà.)", en: "(I've seen what's in this room. Time to hear the household.)" }],
   studySeal: [{ who: "narr", vi: "Vasseur niêm phong phòng làm việc trở lại.", en: "Vasseur seals the study again." }],
   things: {

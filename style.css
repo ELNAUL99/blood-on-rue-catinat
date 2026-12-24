@@ -656,8 +656,11 @@ html, body {
 .closeup.lifting > img.key { transform: translate(-1150px, -250px) scale(2) rotate(-4deg); }
 .closeup.lifting > img.keyshadow { opacity: .3; transform: translate(-1180px, 10px) scale(2); }
 .closeup.lifting .hotspot, .closeup.lifting .closeup-bar { visibility: hidden; }
-.closeup.jar { animation: jar .5s linear; }
-@keyframes jar { 20% { translate: -9px 3px; } 40% { translate: 8px -2px; } 60% { translate: -6px 0; } 80% { translate: 4px 1px; } }
+/* the window catch lifted and jarred (jarCatch) */
+.closeup > img.lever { transform-origin: 853px 538px; transition: none; }
+.closeup > img.hand { inset: auto; width: auto; height: auto; transition: none; }
+.closeup .mote { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #e6d8b8; opacity: 0; filter: blur(1px); }
+.closeup.acting .hotspot, .closeup.acting .closeup-bar { visibility: hidden; }
 .ledger-writing { position: absolute; inset: 0; width: 100%; height: 100%; }
 .closeup .desk-writing { inset: 0; width: 100%; height: 100%; }
 .keyhole { position: absolute; inset: 0; z-index: 6500; background: #080604; animation: cg .6s ease-out; }

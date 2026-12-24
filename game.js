@@ -204,6 +204,7 @@ function showLine(line, instant) {
 // A line may carry `hold` (ms of silence before its text appears) or be a bare `pause` (a picture
 // shown with no dialogue for that long, then the next line follows by itself).
 function say(lines) {
+  if (state.quiet) return Promise.resolve(); // a spot looked at again: see addHotspot()
   return new Promise((resolve) => {
     state.inDialog = true;
     lastSpeaker = null; // a new conversation
@@ -450,8 +451,10 @@ let walker = null;
 // Coordinates are in uncropped-art space unless `stage` is set (then they are stage pixels).
 // `done` says whether there is nothing new left at this spot. It draws the ✓, so it must read the
 // case's flags, not the element: a scene is rebuilt every time the player comes back to it. Without
-// it the spot counts as done once used (scenes that are never revisited). A click on a done spot
-// says so, unless `notice` is off (people, doors to another view).
+// it the spot counts as done once used (scenes that are never revisited). On a done spot Đông only says
+// he has been over it: the action runs again without its lines, so papers can still be reopened.
+// `notice` is off for people (they have their own second answer) and for spots that open another view
+// (the things in that view answer for themselves).
 function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = false, done, notice = true }) {
   const hs = el("div", "hotspot", $("#world"));
   const map = stage ? { x: (v) => v, y: (v) => v, k: 1 } : { x: artX, y: artY, k: BG_K };
@@ -476,13 +479,16 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
     $("#stage").classList.add("busy");
     try {
       if (walker && walkTo != null) await walker.goTo(walkTo);
-      if (notice && isDone()) toast(t(UI.investigated));
+      const again = notice && isDone();
+      if (again) await say(SCRIPT.investigated);
+      state.quiet = again;
       used = true;
       const action = onUse();
       tick(); // what the action marks before its first line shows at once
       await action;
       tick();
     } finally {
+      state.quiet = false;
       $("#stage").classList.remove("busy");
     }
   };

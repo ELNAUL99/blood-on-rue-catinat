@@ -14,10 +14,11 @@ const CH1_ART = {
   gate: "bg_v_gate.jpg",
   room: "bg_bot_room.jpg",
   desk: "bg_bot_desk.jpg",
+  sealed: "bg_v_hall_sealed.jpg",
   arrival: "cg_1_arrival.jpg",
   argument: "cg_1_argument.jpg",
 };
-const CH1_VIEWS = ["closeup_desk.jpg", "cu_floor.jpg", "cu_floor_splinter.png", "cu_floor_keyshadow.png", "cu_floor_key.png", "cu_hinge.jpg", "cu_latch.jpg", "cu_ledger.jpg", "cu_sidewindow.jpg", "cu_prints.jpg", "cu_well.jpg", "kh_empty.jpg", "kh_key.jpg"];
+const CH1_VIEWS = ["closeup_desk.jpg", "cu_floor.jpg", "cu_floor_splinter.png", "cu_floor_keyshadow.png", "cu_floor_key.png", "cu_hinge.jpg", "cu_latch.jpg", "cu_latch_shadow.png", "cu_latch_lever.png", "cu_latch_front.png", "cu_latch_lift.png", "cu_latch_palm.png", "prop_side_seal.png", "cu_ledger.jpg", "cu_sidewindow.jpg", "cu_prints.jpg", "cu_well.jpg", "kh_empty.jpg", "kh_key.jpg"];
 
 function setBg(file) {
   $("#bg").src = A(file);
@@ -43,7 +44,6 @@ function sceneMenu(items) {
     const b = el("button", "paper-btn", bar);
     b.onclick = () => {
       if (state.inDialog || !$("#modal").hidden || $("#stage").classList.contains("busy")) return;
-      if (done?.()) toast(t(UI.investigated));
       fn();
     };
     b.refresh = () => (b.textContent = t(label) + (done?.() ? " ✓" : ""));
@@ -325,7 +325,7 @@ async function ch1AfterDinner() {
   const rain = el("div", "rain", $("#world"));
   rain.hidden = true;
   const shots = [
-    ["thimnam", 1190, { baseY: 715, pose: "cloth" }],
+    ["thimnam", 690, { baseY: 708, pose: "cloth" }], // the doorway at the end of the corridor
     ["dong", 800, { baseY: 815, pose: "fists", face: "angry", man: 340 }],
     null,
     ["dong", 860, { baseY: 815, face: "surprised", man: 340, flip: true }],
@@ -477,17 +477,16 @@ async function ch1Study() {
       ["hinge", 330, 420, 400, 420, async () => { await say(SCRIPT1.things.hinge); state.flags.hingeSeen = true; }],
       ["corner", 1260, 700, 520, 300, async () => { await say(SCRIPT1.things.corner); state.flags.cornerSeen = true; }],
     ],
-    buttons: [[UI.tryLock, keyholeScene, () => has("studykey")]],
+    buttons: [[UI.tryLock, () => (has("studykey") ? keyholeScene() : say(SCRIPT1.noKeyYet))]], // offered from the first look at the door
   });
   const latch = () => closeUp({
     img: "cu_latch.jpg",
+    layers: [["cu_latch_shadow.png", "lever"], ["cu_latch_lever.png", "lever"], ["cu_latch_front.png", ""]],
     seen,
     spots: [spot("latch", 780, 340, 420, 370)],
     buttons: [[UI.liftCatch, async (view) => {
-      view.classList.remove("jar");
-      void view.offsetWidth;
-      view.classList.add("jar");
-      await wait(600);
+      if (seen.has("latchTest")) return say(SCRIPT.investigated);
+      await jarCatch(view);
       await say(SCRIPT1.things.latchTest);
       seen.add("latchTest");
     }, () => seen.has("latch")]],
@@ -505,14 +504,14 @@ async function ch1Study() {
   let menu = null;
   const done = () => ROOM.every((r) => r[6]());
   const spots = ROOM.map(([x, y, w, h, label, open, examined]) =>
-    addHotspot({ x, y, w, h, stage: true, label, done: examined, onUse: async () => {
+    addHotspot({ x, y, w, h, stage: true, label, done: examined, notice: label === UI.examine, onUse: async () => { // the others open a closer view
       await open();
       await check();
     } })
   );
   const leave = () => {
     menu.remove();
-    say(SCRIPT1.studySeal).then(() => fadeTo(ch1Corridor));
+    fadeTo(ch1Sealed);
   };
   const check = async () => {
     spots.forEach((s) => s.tick());
@@ -539,6 +538,66 @@ async function liftKey(view) {
   await wait(3200);
   view.classList.remove("lifting");
   await wait(1100);
+}
+
+// The catch really is lifted, stays up, and falls back into its hook when the frame is struck. The lever and its
+// shadow turn about the pivot screw; the hook's stem is drawn in front of them (tools/build_latch_scene.py).
+async function jarCatch(view) {
+  view.classList.add("acting");
+  const hand = (file, x, y) => {
+    const h = el("img", "hand", view);
+    h.src = A(file);
+    h.style.left = x + "px";
+    h.style.top = y + "px";
+    return h;
+  };
+  const lift = hand("cu_latch_lift.png", 900, 528);
+  const palm = hand("cu_latch_palm.png", 735, 735);
+  await Promise.race([Promise.all([lift, palm].map((h) => h.decode().catch(() => {}))), wait(1500)]); // a hidden tab never decodes
+  const T = 5200;
+  const play = (node, frames) => node.animate(frames.map(([ms, f, easing = "ease-in-out"]) => ({ offset: ms / T, easing, ...f })), { duration: T, fill: "both" });
+  const at = (x, y, deg = 0) => ({ transform: `translate(${x}px, ${y}px) rotate(${deg}deg)` });
+  const turn = (deg) => ({ transform: `rotate(${deg}deg)` });
+  play(lift, [[0, at(420, 620)], [800, at(0, 0)], [1050, at(0, 0)], [1900, at(-24, -77)], [2200, at(-24, -77)], [2800, at(420, 620)], [T, at(420, 620)]]);
+  play(palm, [[0, at(60, 420)], [2850, at(60, 420), "ease-in"], [3200, at(0, 0), "ease-out"], [3750, at(0, 12)], [4350, at(60, 420)], [T, at(60, 420)]]);
+  view.querySelectorAll("img.lever").forEach((l) =>
+    play(l, [[0, turn(0)], [1050, turn(0)], [1900, turn(-32)], [2350, turn(-31)], [3230, turn(-31), "ease-in"], [3480, turn(0), "ease-out"], [3560, turn(-4), "ease-in"], [3640, turn(0), "ease-out"], [3690, turn(-1.2), "ease-in"], [3740, turn(0)], [T, turn(0)]]));
+  play(view, [[0, { translate: "0 0" }], [3200, { translate: "0 0" }], [3250, { translate: "-10px -7px" }], [3310, { translate: "8px 4px" }], [3380, { translate: "-5px -2px" }], [3460, { translate: "3px 1px" }], [3540, { translate: "0 0" }], [T, { translate: "0 0" }]]);
+  // dust shaken out of the joint between the two leaves
+  for (let i = 0; i < 16; i++) {
+    const mote = el("i", "mote", view);
+    const x = 945 + ((i * 37) % 30) - 15;
+    const y = 60 + i * 42;
+    mote.style.cssText = `left:${x}px;top:${y}px`;
+    const drift = ((i * 53) % 80) - 40;
+    play(mote, [[0, { opacity: 0, ...at(0, 0) }], [3200, { opacity: 0, ...at(0, 0) }], [3300, { opacity: .85, ...at(drift / 3, 10) }, "ease-out"], [4700 - (i % 4) * 150, { opacity: 0, ...at(drift, 110 + (i % 5) * 22) }], [T, { opacity: 0, ...at(drift, 200) }]]);
+  }
+  await wait(T - 700); // the hand is gone and the dust has settled
+  view.querySelectorAll("img.hand, .mote").forEach((n) => n.remove());
+  view.getAnimations({ subtree: true }).forEach((a) => a.effect?.getTiming().duration === T && a.cancel());
+  view.classList.remove("acting");
+}
+
+// The police seals. The bands are painted blank and lettered here in the player's language; the matrices for
+// the side door come from tools/build_seals.py.
+const SEAL_INK = "#3a2a20";
+const sealText = (words, at, size) => `<text transform="${at}" y="${size * 0.35}" font-size="${size}" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" letter-spacing="1" style="fill:${SEAL_INK}">${words}</text>`;
+const sealWords = (L) => L("MẬT THÁM — NIÊM PHONG", "SÛRETÉ — POLICE SEAL");
+function sideSeal() {
+  addProp("prop_side_seal.png", 1);
+  return letters($("#world"), (L) => sealText(sealWords(L), "matrix(.555 -.06 .028 .876 1385.3 485.8)", 19)
+    + sealText(sealWords(L), "matrix(.556 .193 -.042 .867 1386.9 728.1)", 19), 2);
+}
+function parlourBg() {
+  setBg(CH1_ART.parlour); // across the hall: the study's broken door, sealed
+  letters($("#world"), (L) => [506, 698].map((y) => sealText(L("NIÊM", "SEAL"), `translate(186 ${y}) rotate(${y < 600 ? -3 : 3})`, 9)).join(""));
+}
+async function ch1Sealed() {
+  setBg(CH1_ART.sealed);
+  letters($("#world"), (L) => sealText(sealWords(L), "translate(903.4 494.9) rotate(-2.9)", 19) + sealText(sealWords(L), "translate(906.3 770.7) rotate(4.35)", 19));
+  await wait(900);
+  await say(SCRIPT1.studySeal);
+  fadeTo(ch1Corridor);
 }
 
 // The second: the view through the keyhole from the hall, first empty, then with the key. No words.
@@ -593,9 +652,10 @@ function villaMenu(here, own, spots) {
   };
 }
 
-// A hotspot whose action is followed by the place's "is that everything?" check.
+// A hotspot whose action is followed by the place's "is that everything?" check. One with a label of its
+// own opens a closer view.
 const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
-  addHotspot({ x, y, w, h, stage: true, label, done, onUse: async () => {
+  addHotspot({ x, y, w, h, stage: true, label, done, notice: label === UI.examine, onUse: async () => {
     await onUse();
     await check();
   } });
@@ -604,6 +664,7 @@ const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
 // the study's side door.
 async function ch1Corridor() {
   setBg(CH1_ART.corridor);
+  sideSeal();
   const khiem = ch1Actor("khiem", 985, { baseY: 1045, pose: "butler" });
   const lai = ch1Actor("lai", 785, { baseY: 880, pose: "nervous" });
   const nam = ch1Actor("thimnam", 672, { baseY: 715, pose: "cloth" });
@@ -663,7 +724,7 @@ async function ch1Corridor() {
 
 // 1.6 — Uncle Tư has come by and waits in the parlour.
 async function ch1Parlour() {
-  setBg(CH1_ART.parlour);
+  parlourBg();
   const talked = talkedTo();
   const tu = ch1Actor("tu", 1250, { baseY: 1070 }); // in front of the dining table, clear of the open French doors
   ch1Actor("dong", 740, { baseY: 1060, pose: "pockets" });
@@ -693,8 +754,8 @@ async function ch1Garden() {
   addProp("prop_garden_web.png", 600); // unbroken across the study window
   addProp("prop_garden_prints.png", 830); // from under the study window out to the brick path
   // Đông on the left, Vasseur on the right, as at the Bót, before the bare wall between the window and the kitchen: nothing to find is hidden.
-  ch1Actor("dong", 1325, { baseY: 1050, pose: "pockets", man: 650 });
-  const vasseur = ch1Actor("vasseur", 1590, { baseY: 1040, pose: "behind", man: 650 });
+  ch1Actor("dong", 1200, { baseY: 1055, pose: "pockets", man: 545 });
+  const vasseur = ch1Actor("vasseur", 1420, { baseY: 1048, pose: "behind", man: 545 });
   await vasseur.rig.ready;
   let check = async () => {};
   const after = () => check();
@@ -708,16 +769,16 @@ async function ch1Garden() {
     });
   const seen = (state.flags.seen ||= new Set());
   const spots = [
-    spotThen(after, 1778, 290, 142, 470, async () => {
+    spotThen(after, 1562, 420, 190, 355, async () => {
       await say(SCRIPT1.kitchenDoor);
       state.flags.kitchenDoorSeen = true;
     }, () => !!state.flags.kitchenDoorSeen),
-    spotThen(after, 868, 255, 222, 380, look("cu_sidewindow.jpg", "web", [1120, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
-    spotThen(after, 880, 785, 190, 95, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
-    spotThen(after, 270, 410, 350, 430, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
+    spotThen(after, 818, 400, 190, 315, look("cu_sidewindow.jpg", "web", [1120, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
+    spotThen(after, 830, 836, 156, 84, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
+    spotThen(after, 330, 530, 290, 355, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
     talkSpot(vasseur, async () => {
+      await say(seen.has("vasseurGarden") ? SCRIPT.heard : SCRIPT1.vasseurGarden);
       seen.add("vasseurGarden");
-      await say(SCRIPT1.vasseurGarden);
     }, undefined, () => seen.has("vasseurGarden")),
   ];
   check = villaMenu("garden", [], spots);
@@ -800,7 +861,7 @@ async function showLedger() {
 /* ---------------- 1.8: the evening board ---------------- */
 
 async function ch1Board() {
-  setBg(CH1_ART.parlour);
+  parlourBg();
   $("#stage").classList.add("dialog-top");
   ch1Actor("dong", 900, { baseY: 1060, pose: "folded" });
   ch1Actor("vasseur", 1450, { baseY: 1045, pose: "behind" });
@@ -960,7 +1021,7 @@ function runBoard() {
 // Four checkpoints in order (the third has a second half). Each wants one exact set of evidence.
 // Every miss raises the gauge; four misses end it (ch1BadEnd). Hints come only from the Hint button.
 async function ch1Cross() {
-  setBg(CH1_ART.parlour);
+  parlourBg();
   // The two witnesses on the left (clear of the portrait), Đông questioning them, Vasseur behind
   // him on the right.
   ch1Actor("khiem", 540, { baseY: 1010, pose: "butler" });
@@ -1074,7 +1135,7 @@ function ch1BadCard() {
 
 // The parlour, the study sealed across the hall: everyone goes about tidying up.
 async function ch1Ending() {
-  setBg(CH1_ART.parlour);
+  parlourBg();
   const nam = ch1Actor("thimnam", 520, { baseY: 1000, pose: "cloth", flip: true });
   const lai = ch1Actor("lai", 800, { baseY: 1040, pose: "nervous", flip: true });
   const dong = ch1Actor("dong", 1110, { baseY: 1060, pose: "folded" });

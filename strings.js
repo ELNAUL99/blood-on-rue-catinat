@@ -18,7 +18,6 @@ const UI = {
   badLine: { vi: "Chưa hết tháng Chín, Đông đã phải gỡ tấm biển trước cửa xuống.", en: "Before September was out, Đông took down the sign on his door." },
   examine: { vi: "Xem xét", en: "Examine" },
   talk: { vi: "Nói chuyện", en: "Talk" },
-  investigated: { vi: "✓ Đã xem xét rồi", en: "✓ Already investigated" },
   newEvidence: { vi: "Vật chứng mới: ", en: "New evidence: " },
   lostEvidence: { vi: "Đã trao lại: ", en: "Handed over: " },
   pickEvidence: { vi: "Chọn vật chứng để đưa ra", en: "Choose evidence to present" },
@@ -109,8 +108,8 @@ const EVIDENCE = {
     img: "ev_cubi.jpg",
     name: { vi: "Lời khai của Cu Bi", en: "Cu Bi's statement" },
     desc: {
-      vi: "Sáu giờ, anh Sang xách giỏ không đi chợ; con mèo còn ngồi liếm lông trên ban công. Lát sau ông Tây tầng trên đặt một đĩa cá lên lan can nhà ổng. Cu Bi ngước lên lần nữa thì con mèo đã ngồi trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang vẫn còn xách giỏ ở tít đầu đường.",
-      en: "At six, Sang went off to market with an empty basket; the cat was still on the balcony, licking herself clean. A bit later the Frenchman upstairs put a plate of fish on his railing. Next time Cu Bi looked up, the cat was on the upstairs railing by the plate — and Sang was still way up the street with his basket.",
+      vi: "Sáu giờ, anh Sang xách giỏ không đi chợ; con mèo còn chơi với quả bóng nhỏ trên ban công tầng hai. Lát sau ông Tây tầng trên đặt một đĩa cá lên lan can nhà ổng. Cu Bi ngước lên lần nữa thì con mèo đã ngồi trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang vẫn còn xách giỏ ở tít đầu đường.",
+      en: "At six, Sang went off to market with an empty basket; the cat was still on the second-floor balcony, playing with a little ball. A bit later the Frenchman upstairs put a plate of fish on his railing. Next time Cu Bi looked up, the cat was on the upstairs railing by the plate — and Sang was still way up the street with his basket.",
     },
   },
   night: {
@@ -180,6 +179,10 @@ const EVIDENCE = {
 // box: "side" moves the dialogue box aside; hold: ms of darkness before the line appears;
 // pause: a picture shown with no line for that many ms.
 const SCRIPT = {
+  /* ---------- a second click on something that has nothing new ---------- */
+  investigated: [{ who: "dong", face: "neutral", vi: "Chỗ này mình xem xét rồi.", en: "I've already investigated this." }],
+  heard: [{ who: "dong", face: "neutral", vi: "Chuyện này mình nghe rồi.", en: "I've already heard this." }],
+
   /* ---------- P1 · cold open: 3 a.m., the night before ---------- */
   coldOpen: [
     { who: "narr", bg: "cg_night_street.jpg", vi: "Sài Gòn, tháng Chín năm 1930. Ba giờ sáng.", en: "Saigon, September 1930. Three in the morning." },
@@ -251,7 +254,7 @@ const SCRIPT = {
     { who: "cubi", face: "grin", vi: "Thám tử! Giày da xịn thế kia mà để bụi thì phí lắm. Ngồi đi anh!", en: "A detective! Nice leather shoes like those — shame to let 'em get dusty. Sit down, mister!" },
     { who: "dong", face: "smile", vi: "Đánh đi. Một xu — kèm một câu trả lời.", en: "Go on, then. One cent — and an answer thrown in." },
     { who: "dong", face: "neutral", vi: "Sáng nay em có thấy con mèo Xiêm lông kem của bà đầm tầng hai không?", en: "Did you see a cream Siamese cat this morning? She belongs to the French lady on the second floor." },
-    { who: "cubi", face: "proud", vi: "Thấy chứ! Sáu giờ, anh Sang nhà bà đầm xách giỏ không đi chợ. Lúc ấy con mèo còn ngồi liếm lông trên ban công.", en: "Sure did! At six, the lady's houseboy, Sang, went off to market with an empty basket. The cat was still up on the balcony, licking herself clean." },
+    { who: "cubi", face: "proud", vi: "Thấy chứ! Sáu giờ, anh Sang nhà bà đầm xách giỏ không đi chợ. Lúc ấy con mèo còn đang chơi với quả bóng nhỏ trên ban công tầng hai.", en: "Sure did! At six, the lady's houseboy, Sang, went off to market with an empty basket. The cat was still up on the second-floor balcony, playing with a little ball." },
     { who: "cubi", face: "whisper", vi: "Rồi lát sau, ông Tây tầng trên thò tay ra, đặt một đĩa cá lên lan can nhà ổng. Em ngước lên lần nữa thì con mèo đã ngồi chễm chệ trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang thì vẫn còn đang xách giỏ ở tít đầu đường, chưa khuất. Nó lên bằng cách nào thì em không thấy.", en: "Then a bit later, the Frenchman upstairs reached out and put a plate of fish on his railing. Next time I looked up, the cat was sitting pretty on the upstairs railing, right by the plate — and Sang was still way up the street with his basket, not out of sight yet. How she got up there, I didn't see.", give: "cubi" },
     { who: "dong", face: "thinking", vi: "Còn đêm qua? Chiếc chiếu trong góc quán bên kia đường là của em, phải không?", en: "And last night? That mat in the corner of the café across the street — that's yours, isn't it?" },
     { who: "cubi", face: "scared", vi: "…Dạ. Em ngủ ở góc đó, khuất sau chồng ghế. Khoảng ba giờ, có tiếng kính vỡ trên lầu, cao hơn nhà bà đầm một tầng.", en: "…Yeah. I sleep in that corner, behind the chairs. Around three, I heard glass break upstairs — one floor above the French lady's." },
@@ -322,6 +325,7 @@ const SCRIPT = {
   // solve: lines per evidence id that exposes the statement (no solve: a red herring)
   statements: [
     {
+      // Đông mustn't mention the ball here: Lemaire asks her about it in P7, and he may deny having seen it.
       vi: "Sáng nay chỉ có thằng Sang ở nhà với con Bijou.",
       en: "This morning Sang was the only one home with Bijou.",
       press: [
@@ -330,7 +334,7 @@ const SCRIPT = {
       ],
       solve: {
         cubi: [
-          { who: "dong", face: "angry", vi: "Lúc Bijou lên tới lan can tầng trên, Cu Bi vẫn còn thấy anh Sang xách giỏ ở đầu đường. Khi con mèo rời ban công nhà bà, Sang không có mặt ở số 14.", en: "When Bijou reached the upstairs railing, Cu Bi could still see Sang up the street with his basket. When your cat left this balcony, Sang wasn't at No. 14." },
+          { who: "dong", face: "angry", vi: "Sáu giờ, anh Sang xách giỏ đi chợ. Lúc đó Cu Bi vẫn còn thấy Bijou chơi trên ban công tầng hai, ngay nhà bà đây. Người đi rồi mà mèo còn ở nhà, thì anh ấy bắt trộm kiểu gì?", en: "At six, Sang left for the market. Cu Bi could still see Bijou playing on the second-floor balcony, right here at your flat. He was gone and your cat was still at home — so how did he steal her?" },
           { who: "duval", face: "indignant", vi: "Hừm. Lần này thì nó may. Nhưng bồi thì vẫn là bồi.", en: "Hmph. He got lucky this time. But a servant is still a servant." },
         ],
       },

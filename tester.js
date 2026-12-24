@@ -64,6 +64,7 @@
       ["ch1RoomAfter", "Interrogation, after", [], none],
       ["ch1Desk", "Front desk, bail", [], none],
       ["ch1Study", "Study", DESK, none],
+      ["ch1Sealed", "The study is sealed", STUDY, studyDone],
       ["ch1Corridor", "Kitchen corridor", STUDY, studyDone],
       ["ch1Parlour", "Parlour", STUDY, studyDone],
       ["ch1Garden", "Back garden", STUDY, studyDone],

@@ -371,11 +371,17 @@ def ledge_smears(base, k):
         base.alpha_composite(p, (round(x * k - p.width / 2), round(y * k - p.height / 2)))
 
 
+def back(points):
+    """Stage points of the first garden picture (drawn with the kitchen on the left) in the present one: the camera
+    stands further back, so that the upper floor shows (24 Dec 2026). On the stage: x -> 110 + .82 x, y -> 1080 - .82 (1080 - y)."""
+    return np.float32([(W - (110 + .82 * (W - x)), H - .82 * (H - y)) for x, y in points])
+
+
 def garden_web():
     """The same web on the same window, seen from the garden. Bolder lines, or it is lost at this size."""
     # the shutter's two upright joints, top and bottom, in cu_v_sidewindow and in v_garden (master pixels)
     close = np.float32([(928, 365), (928, 980), (512, 295), (512, 1020)]) / 1.4
-    garden = np.float32([(1455, 452), (1455, 835), (1190, 452), (1190, 835)]) / 1.4
+    garden = back(np.float32([(1455, 452), (1455, 835), (1190, 452), (1190, 835)]) / 1.4)
     layer = ImageOps.mirror(warp(web_and_petal(1.7), cv2.getPerspectiveTransform(close, garden)))
     save_png(layer, 'prop_garden_web.png')
     print('  garden web box', layer.getbbox())
@@ -397,7 +403,7 @@ def garden_prints():
     on the stage in v_garden."""
     k = 2
     above = np.float32([(800, 296), (1100, 296), (1100, 957), (800, 957)]) * k
-    garden = np.float32([(861, 794), (1025, 794), (1037, 873), (849, 873)])
+    garden = back([(861, 794), (1025, 794), (1037, 873), (849, 873)])
     m = cv2.getPerspectiveTransform(above, garden)
     layer = ImageOps.mirror(warp(trail(k), m))
     save_png(layer, 'prop_garden_prints.png')
@@ -443,9 +449,8 @@ def main():
     save_jpg(stage('backgrounds/v_corridor.jpg'), 'bg_v_corridor.jpg', 84)
     save_jpg(stage('backgrounds/v_garden.jpg'), 'bg_v_garden.jpg', 84)
     save_jpg(stage('cg/cg_1_arrival.jpg'), 'cg_1_arrival.jpg', 84)
-    for name in ('hinge', 'latch', 'ledger', 'well'):
+    for name in ('hinge', 'ledger', 'well'):  # the window catch: build_latch_scene.py
         save_jpg(stage(f'backgrounds/cu_v_{name}.jpg'), f'cu_{name}.jpg')
-    square(stage('backgrounds/cu_v_latch.jpg'), (560, 140, 1360, 940), 'ev_window.jpg')
     square(stage('backgrounds/cu_v_well.jpg'), (240, 140, 1140, 1040), 'ev_well.jpg')
     hinge = stage('backgrounds/cu_v_hinge.jpg')
     square(hinge, (0, 62, 955, 1017), 'ev_hinge.jpg')

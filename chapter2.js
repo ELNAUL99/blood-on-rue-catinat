@@ -86,7 +86,7 @@ function explore({ keys, done, exits, low = false }) {
   // key: one key, or the list of keys the spot's closer view holds. onUse returning false leaves it open.
   const spot = (key, x, y, w, h, onUse, label = UI.examine) => {
     const own = [].concat(key);
-    const s = addHotspot({ x, y, w, h, stage: true, label, done: () => all(...own), onUse: async () => {
+    const s = addHotspot({ x, y, w, h, stage: true, label, done: () => all(...own), notice: !Array.isArray(key), onUse: async () => {
       const res = await onUse();
       if (res !== false && !Array.isArray(key)) seen.add(key);
       await check();
@@ -254,7 +254,8 @@ async function ch2Cafe() {
     buttons: [[UI.compareMarks, async () => {
       if (!seen.has("photoSaid")) await say(SCRIPT2.policePhoto);
       seen.add("photoSaid");
-      if (!(await compareMarks())) return;
+      if (seen.has("marks")) return say(SCRIPT.investigated);
+    if (!(await compareMarks())) return;
       await say(SCRIPT2.marksMatch);
       seen.add("marks");
     }, () => seen.has("wrapper")]],
@@ -633,6 +634,7 @@ async function ch2Catch() {
 async function ch2Kitchen() {
   const NIGHT = "brightness(.68) saturate(.85)";
   setBg("bg_v_corridor.jpg");
+  sideSeal(); // chapter1.js: the study is still under seal
   $("#bg").style.filter = NIGHT;
   const nam = actor("thimnam", 700, { baseY: 745, pose: "cloth", flip: true, dim: NIGHT });
   const dong = actor("dong", 930, { baseY: 890, pose: "pockets", dim: NIGHT });
@@ -658,7 +660,8 @@ async function ch2Kitchen() {
   const place = explore({ keys: ["nam", ...PAGES], done: SCRIPT2.kitchenDone, exits: [[UI.toCorner, () => fadeTo(ch2Corner)]] });
   let bookSpot = null;
   const layBook = () => (bookSpot ||= place.spot(PAGES, 200, 640, 300, 360, book, UI.kitchenBook)); // on the hall table
-  place.talk(nam, "nam", async () => {
+  place.talk(nam, "nam", async (again) => {
+    if (again) return say(SCRIPT.heard);
     await say(SCRIPT2.kitchenNam);
     layBook();
   });
