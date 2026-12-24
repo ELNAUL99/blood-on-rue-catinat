@@ -9,7 +9,6 @@ Object.assign(UI, {
   toParlour: { vi: "Phòng khách", en: "Parlour" },
   toGarden: { vi: "Vườn sau", en: "Back garden" },
   toLedger: { vi: "Bàn bếp", en: "Kitchen table" },
-  toSideWindow: { vi: "Cửa sổ lối hông", en: "Side passage window" },
   lookDesk: { vi: "Xem mặt bàn", en: "Look over the desk" },
   lookFloor: { vi: "Xem sàn gần cửa", en: "Look at the floor by the door" },
   lookDoor: { vi: "Xem cánh cửa", en: "Examine the door itself" },
@@ -104,7 +103,7 @@ Object.assign(EVIDENCE, {
   footprints: {
     img: "ev_footprints.jpg",
     name: { vi: "Dấu chân dưới mái hiên", en: "Footprints under the eaves" },
-    desc: { vi: "Chỗ mưa không tạt tới, còn nguyên như bản vẽ của cảnh sát. Mũi giày hướng ra vườn, bước rất ngắn, gót lún sâu, mũi lún cạn, đế cao su trơn. Bùn bắn ra sau từng gót.", en: "Sheltered from the rain, as in the police sketch. Toes towards the garden, very short strides, deep heels, shallow toes, smooth rubber soles. Mud kicked back behind each heel." },
+    desc: { vi: "Ngay dưới cửa sổ phòng làm việc, mưa không tạt tới, còn nguyên như bản vẽ của cảnh sát. Một dãy từ chân tường ra lối gạch, không có dấu đi ngược lại. Mũi giày hướng ra lối gạch, bước rất ngắn, gót lún sâu, mũi lún cạn, đế cao su trơn. Bùn bắn ra sau từng gót. Trên gờ gạch ở chân tường có vài vệt bùn, càng về phía bếp càng mờ.", en: "Right below the study window, sheltered from the rain, as in the police sketch. One line from the wall to the brick path, none the other way. Toes towards the path, very short strides, deep heels, shallow toes, smooth rubber soles. Mud kicked back behind each heel. On the ledge at the foot of the wall, smears of mud, fainter towards the kitchen." },
   },
   scrap: {
     img: "ev_scrap.jpg",
@@ -162,7 +161,7 @@ const STATEMENT_FILE = [
     p: [
       { vi: "Sơ đồ từ vườn vào sảnh; bản vẽ phòng làm việc và cửa sổ lúc 19:40, trước khi cảnh sát xê dịch đồ đạc.", en: "Ground plan from the garden to the hall; study and window sketches at 7:40, before anything was moved by police." },
       { vi: "Giấy tờ cháy thu được trên bàn: một mẩu, “Kính gửi ông Th…”.", en: "Burnt writing recovered from the desk: one scrap, “Dear Mr Th…”." },
-      { vi: "Dấu chân dưới mái hiên bếp, vẽ đúng tỉ lệ lúc 20:15. Đường viền trơn, bằng cỡ thật. Bên lề, bút chì: “giày đế đinh?”", en: "Footprints under the kitchen eaves, drawn to scale at 8:15. Smooth outlines, actual size. In the margin, in pencil: “hobnailed?”" },
+      { vi: "Dấu chân dưới cửa sổ phòng làm việc, vẽ đúng tỉ lệ lúc 20:15. Đường viền trơn, bằng cỡ thật. Bên lề, bút chì: “giày đế đinh?”", en: "Footprints under the study window, drawn to scale at 8:15. Smooth outlines, actual size. In the margin, in pencil: “hobnailed?”" },
       { vi: "Đế giày của Đông lúc được đưa vào Bót: đế da.", en: "Intake sketch of Đông's shoes: leather soles." },
     ],
   },
@@ -217,11 +216,11 @@ const SCRIPT1 = {
     },
     {
       who: "vasseur", face: "stern",
-      vi: "Theo tôi, cậu đã lén về ngả vườn. Theo lối lát gạch mà vào bếp. Cha cậu mở cửa cho vào rồi lại khoá. Rồi cậu trèo qua cửa sổ ra ngoài. Chúng tôi tìm thấy dấu giày dưới mái hiên bếp.",
-      en: "I say you came back through the garden. In by the brick path, through the kitchen. Your father lets you in and locks the door again. You leave by the window. We found the prints under the kitchen eaves.",
+      vi: "Theo tôi, cậu lén về ngả vườn, vào bằng cửa bếp. Cha cậu cho vào rồi khoá lại. Xong chuyện, cậu trèo cửa sổ ra. Dấu giày còn ngay dưới đó, chạy ra lối gạch.",
+      en: "I say you came back by the garden and the kitchen. Your father let you in and locked up again. You left by the window. Your prints are right under it, running to the brick path.",
       press: [
         { who: "dong", face: "angry", vi: "Dấu giày nào?", en: "What prints?" },
-        { who: "vasseur", vi: "Dưới mái hiên bếp. Từ bậc thềm chạy thẳng ra vườn.", en: "Under the kitchen eaves. From the step straight out into the garden." },
+        { who: "vasseur", vi: "Dưới cửa sổ phòng làm việc. Từ đó ra tới lối lát gạch toàn là bùn. Ai trèo ra cũng phải đạp lên.", en: "Under the study window. It's all mud from there to the brick path. Anyone climbing out has to cross it." },
       ],
     },
     {
@@ -367,7 +366,7 @@ const SCRIPT1 = {
   tuLetter: [{ who: "tu", face: "scowl", vi: "Giấy này lạ. Mày đem qua hỏi Dì Ba đi, như mày vẫn làm hồi trước.", en: "Strange paper. Take it to Auntie Ba, like you used to." }],
   tuAgain: [{ who: "tu", face: "scowl", vi: "Còn đứng đó làm gì? Đi làm việc của mày đi.", en: "What are you standing there for? Go and do your job." }],
   // 1.7 — the garden
-  gardenIntro: [{ who: "dong", face: "thinking", vi: "(Vườn sau, mưa vừa tạnh. Ông ta nói mình chạy ra lối này.)", en: "(The back garden, just after the rain. He says I ran out this way.)" }],
+  gardenIntro: [{ who: "dong", face: "thinking", vi: "(Vườn sau, mưa vừa tạnh. Ông ta nói mình trèo ra cửa sổ kia rồi chạy lối này.)", en: "(The back garden, just after the rain. He says I climbed out of that window and ran this way.)" }],
   kitchenDoor: [{ who: "dong", face: "thinking", vi: "Từ lối lát gạch thấy cửa bếp không cài then.", en: "From the brick path: the kitchen door isn't barred." }],
   web: [
     { who: "dong", face: "thinking", vi: "Tơ nhện giăng liền từ mép cánh cửa chớp bên không có bản lề sang khung cố định. Giữa mạng có một cánh hoa giấy khô.", en: "Unbroken threads cross from the free edge of the shutter to the fixed frame. A dry bougainvillea petal hangs in the middle." },
@@ -375,8 +374,10 @@ const SCRIPT1 = {
     { who: "narr", give: "web", vi: "Từ lối đi, nghe tiếng đồng hồ ngoài sảnh vọng qua các lá chớp.", en: "From the passage you can hear the hall clock through the slats." },
   ],
   prints: [
-    { who: "dong", face: "thinking", vi: "Dấu chân dưới mái hiên, mưa không tạt tới nên còn nguyên, khớp với bản vẽ của cảnh sát.", en: "Footprints under the eaves. The rain didn't reach them, so they match the police sketch." },
-    { who: "dong", face: "thinking", give: "footprints", vi: "Mũi giày hướng ra vườn. Bước rất ngắn, gót lún sâu, mũi lún cạn. Bùn bắn ra sau từng gót. Đế cao su trơn.", en: "Toes towards the garden. Very short strides, deep heels, shallow toes. Mud kicked back behind each heel. Smooth rubber soles." },
+    { who: "dong", face: "thinking", vi: "Ngay dưới cửa sổ phòng cha. Mái hiên che nên dấu còn nguyên, khớp với bản vẽ của cảnh sát. Chỉ có một dãy, từ chân tường ra lối gạch.", en: "Right below Father's window. The eaves kept the rain off, so they match the police sketch. Just the one line, from the wall to the brick path." },
+    { who: "dong", face: "thinking", give: "footprints", vi: "Mũi giày hướng ra lối gạch. Bước rất ngắn, gót lún sâu, mũi lún cạn. Bùn bắn ra sau từng gót. Đế cao su trơn.", en: "Toes towards the path. Very short strides, deep heels, shallow toes. Mud kicked back behind each heel. Smooth rubber soles." },
+    { who: "dong", face: "thinking", vi: "Từ bếp ra giếng rồi ra lối hông đều có gạch, đâu ai cần đạp bùn. Chỉ người trèo ra từ cửa sổ này mới phải đi qua đây.", en: "From the kitchen to the well to the side passage, it's brick all the way. Nobody needs to step in the mud. Only someone climbing out of this window would have to cross it." },
+    { who: "dong", face: "thinking", vi: "Trên gờ gạch ở chân tường cũng có vài vệt bùn. Càng về phía bếp càng mờ.", en: "There are smears of mud on the brick ledge too, along the foot of the wall. They get fainter towards the kitchen." },
   ],
   well: [
     { who: "dong", face: "thinking", vi: "Nắp giếng bị xê dịch. Một vết trầy mới chạy vắt qua mép trong miệng giếng. Nhìn xuống không thấy gì.", en: "The well cover has shifted. A fresh scrape runs over the inner lip. Nothing to see below." },
@@ -404,7 +405,7 @@ const SCRIPT1 = {
         { who: "dong", vi: "Chốt có sập. Nhưng muốn ra, tôi phải đẩy cánh cửa chớp ra ngoài. Từ trước bữa cơm, cánh hoa đó đã mắc trên mấy sợi tơ giăng ngang khe cửa. Chính người của ông cũng vẽ nó vào đây.", en: "The catch drops. But I'd have to swing the shutter out. That petal's been hanging across the opening since before dinner. Even your man drew it." },
         { who: "vasseur", face: "skeptical", vi: "Được rồi. Vậy thì cửa ra vào.", en: "Very well. The door." },
       ],
-      wrong: hint("Chốt có thể tự sập. Chỉ nhìn mạng nhện thì không biết lá chớp mở được tới đâu. Dấu chân dưới bếp không chứng tỏ ai đã tới bên cửa sổ. Lài hay người lạ chui qua thì cũng làm đứt mấy sợi tơ đó.", "A shut latch can fall by itself. A web alone doesn't show how far the slats open. The kitchen tracks place nobody at the window. The same threads bar Lài and a stranger."),
+      wrong: hint("Chốt có thể tự sập. Chỉ nhìn mạng nhện thì không biết lá chớp mở được tới đâu. Dấu chân dưới cửa sổ chỉ cho biết có người đứng đó, không chứng tỏ có ai chui ra. Lài hay người lạ chui qua thì cũng làm đứt mấy sợi tơ đó.", "A shut latch can fall by itself. A web alone doesn't show how far the slats open. Prints below the window show that someone stood there, not that anyone came through it. The same threads bar Lài and a stranger."),
       hints: [
         hint("Thử tìm cách chui ra trước khi tính chuyện đóng cửa.", "Try getting out before shutting up."),
         hint("So cánh cửa chớp với hình nhìn từ vườn.", "Compare the shutter with the garden view."),
@@ -460,18 +461,18 @@ const SCRIPT1 = {
     },
     {
       who: "vasseur", face: "stern",
-      vi: "Còn mấy dấu giày của cậu thì sao? Từ bậc thềm bếp chạy thẳng ra vườn đó.",
-      en: "I still have your tracks. Straight out from the kitchen steps, running for the garden.",
+      vi: "Còn mấy dấu giày của cậu thì sao? Từ ngay dưới cửa sổ chạy thẳng ra lối lát gạch đó.",
+      en: "I still have your tracks. From right under that window, running for the brick path.",
       answer: ["footprints", "statements"],
       solve: [
-        { who: "dong", vi: "Bước ngắn. Gót lún sâu. Đây, bùn từ gót này bắn ra nằm dưới dấu đế giày kế bên, gần bếp hơn. Mũi hướng ra, người đi giật lùi vô nhà. Đế cao su trơn. Giày tôi mang, ông đã cho ghi lại rồi. Đế da.", en: "Short steps. Deep heels. Here, mud thrown off this heel lies under the next sole, nearer the kitchen. Toes out, walking backwards towards the house. Smooth rubber. You took down what I wore. Leather." },
-        { who: "vasseur", face: "skeptical", vi: "Vậy là người đó muốn tôi tưởng họ từ bếp chạy ra vườn.", en: "And whoever made them wanted me to read them from the other end." },
+        { who: "dong", vi: "Bước ngắn. Gót lún sâu. Đây, bùn từ gót này bắn ra nằm dưới dấu đế giày kế bên, gần tường hơn. Mũi hướng ra, người đi giật lùi vô. Rồi men theo gờ gạch: vệt bùn trên đó càng về phía bếp càng mờ. Đế cao su trơn. Giày tôi mang, ông đã cho ghi lại rồi. Đế da.", en: "Short steps. Deep heels. Here, mud thrown off this heel lies under the next sole, nearer the wall. Toes out, walking backwards up to the house. Then along the ledge: the mud on it gets fainter towards the kitchen. Smooth rubber. You took down what I wore. Leather." },
+        { who: "vasseur", face: "skeptical", vi: "Vậy là người đó muốn tôi tưởng có người trèo ra cửa sổ đó.", en: "And whoever made them wanted me to think someone went out of that window." },
       ],
-      wrong: hint("Hướng mũi giày chỉ cho biết người quay mặt về đâu. Bản vẽ ghi hình đế giày nhưng không ghi các vết đè lên nhau ra sao. Vết trầy miệng giếng không cho biết ai đi.", "Toe direction gives facing only. The sketch records soles but misses the overlap. The well scrape names no walker."),
+      wrong: hint("Hướng mũi giày chỉ cho biết người quay mặt về đâu. Mạng nhện cho biết không ai chui ra cửa sổ, không cho biết giày của ai ở dưới đó. Bản vẽ ghi hình đế giày nhưng không ghi các vết đè lên nhau ra sao. Vết trầy miệng giếng không cho biết ai đi.", "Toe direction gives facing only. The web says nobody came through the window, not whose shoes stood under it. The sketch records soles but misses the overlap. The well scrape names no walker."),
       hints: [
         hint("Dấu nào in xuống sau?", "Which mark came second?"),
         hint("Tìm chỗ bùn bắn bị đạp bẹp giữa hai dấu rồi so với bản vẽ của viên cảnh sát.", "Find flattened spray between prints, then compare the officer's drawing."),
-        hint("Đế giày phía bếp đạp lên bùn bắn từ phía vườn. So đế đó với đế giày mình.", "The kitchen-side sole stepped on mud from the garden side. Compare that sole with mine."),
+        hint("Đế giày phía tường đạp lên bùn bắn từ phía lối gạch. So đế đó với đế giày mình.", "The sole nearer the wall stepped on mud from the path side. Compare that sole with mine."),
       ],
     },
   ],

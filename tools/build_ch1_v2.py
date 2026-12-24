@@ -221,8 +221,8 @@ def study_props():
 
 # ---------------- the side window: the web and the petal ----------------
 
-def side_window():
-    base = stage('backgrounds/cu_v_sidewindow.jpg').convert('RGBA')
+def web_and_petal(bold=1.0):
+    """The web over the shutter's free edge with the petal in it, placed for cu_v_sidewindow."""
     web = blank((W * 2, H * 2))
     d = ImageDraw.Draw(web)
     hub = (662, 408)
@@ -237,15 +237,15 @@ def side_window():
         mid = ((a[0] + b[0]) / 2 + (hub[0] - (a[0] + b[0]) / 2) * sag,
                (a[1] + b[1]) / 2 + (hub[1] - (a[1] + b[1]) / 2) * sag)
         pts = smooth([a, mid, b], 14)
-        d.line([(x * 2 + 2, y * 2 + 3) for x, y in pts], fill=(40, 26, 16, 90), width=width, joint='curve')
-        d.line([(x * 2, y * 2) for x, y in pts], fill=(250, 248, 240, alpha), width=width, joint='curve')
+        d.line([(x * 2 + 2, y * 2 + 3) for x, y in pts], fill=(40, 26, 16, 90), width=round(width * bold), joint='curve')
+        d.line([(x * 2, y * 2) for x, y in pts], fill=(250, 248, 240, alpha), width=round(width * bold), joint='curve')
 
     for e in ends:
         seg(hub, e, width=3)
     for f in (0.2, 0.33, 0.46, 0.6, 0.75, 0.9):
         for i, e in enumerate(ends):
             seg(toward(e, f), toward(ends[(i + 1) % len(ends)], f), sag=0.14, alpha=190, width=2)
-    base.alpha_composite(web.resize((W, H), Image.LANCZOS))
+    layer = web.resize((W, H), Image.LANCZOS)
 
     # a dry bougainvillea bract caught in the middle
     petal = blank((160, 160))
@@ -260,8 +260,25 @@ def side_window():
         petal.alpha_composite(leaf.rotate(angle, center=(80, 80), resample=Image.BICUBIC))
     p.ellipse([72, 72, 88, 88], fill=(148, 110, 62, 255), outline=INK + (255,))
     petal = petal.resize((66, 66), Image.LANCZOS)
-    base.alpha_composite(shadow_of(petal, (3, 5), 3, 0.5), (hub[0] - 33, hub[1] - 33))
-    base.alpha_composite(petal, (hub[0] - 33, hub[1] - 33))
+    layer.alpha_composite(shadow_of(petal, (3, 5), 3, 0.5), (hub[0] - 33, hub[1] - 33))
+    layer.alpha_composite(petal, (hub[0] - 33, hub[1] - 33))
+    return layer
+
+
+def warp(layer, m):
+    """A clear layer moved by the matrix m, without dark edges."""
+    a = np.asarray(layer).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    big = np.diag([2.0, 2.0, 1.0]) @ m
+    a = cv2.warpPerspective(a, big, (W * 2, H * 2), flags=cv2.INTER_AREA)
+    a = cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
+    a[..., :3] = a[..., :3] / np.maximum(a[..., 3:], 1) * 255
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def side_window():
+    base = stage('backgrounds/cu_v_sidewindow.jpg').convert('RGBA')
+    base.alpha_composite(web_and_petal())
     save_jpg(base, 'cu_sidewindow.jpg')
     square(base, (500, 250, 830, 580), 'ev_web.jpg')
 
@@ -300,63 +317,86 @@ def fleck(d, x, y, r, rng):
     d.polygon(pts, fill=(44, 28, 17, 205))
 
 
-def footprints():
+# Straight down on the mud below the study window (cu_v_mud): brick ledge along the top, brick path along
+# the bottom, the kitchen off to the left. In walked order: backwards from the path up to the ledge.
+PRINTS = [(1000, 868), (915, 773), (1002, 678), (913, 583), (1000, 488), (915, 393)]
+SOLE = 160
+
+
+def trail(k):
+    """The prints and the mud thrown off them, as a clear layer, k times the stage size."""
     rng = np.random.default_rng(5)
-    base = stage('backgrounds/cu_v_mud.jpg').convert('RGBA')
-    # walked in order: from the garden end (bottom) back to the kitchen step (top), toes to the garden
-    prints = [(1000, 955), (895, 838), (1003, 721), (893, 604), (1000, 487), (897, 370)]
-    for i, (x, y) in enumerate(prints):
-        spray = blank()
+    layer = blank((round(W * k), round(H * k)))
+    for i, (x, y) in enumerate(PRINTS):
+        x, y = x * k, y * k
+        spray = blank(layer.size)
         d = ImageDraw.Draw(spray)
-        for _ in range(22):  # thrown out behind the heel: up, towards the house
-            back, wide = rng.uniform(105, 152), rng.uniform(-34, 34)
-            fleck(d, x + wide, y - back, rng.uniform(1.2, 3.8), rng)
-        nxt = prints[i + 1] if i + 1 < len(prints) else None
-        if nxt:  # a few reach the place the next step will cover
-            for k in np.linspace(0.55, 0.8, 5):
-                fleck(d, x + (nxt[0] - x) * k + rng.uniform(-7, 7), y + (nxt[1] - y) * k + rng.uniform(-6, 6), rng.uniform(2.0, 4.2), rng)
+        for _ in range(22):  # thrown out behind the heel: up, towards the wall
+            back, wide = rng.uniform(81, 117), rng.uniform(-26, 26)
+            fleck(d, x + wide * k, y - back * k, rng.uniform(1.1, 3.0) * k, rng)
+        if i + 1 < len(PRINTS):  # a few reach the place the next step will cover
+            nx, ny = (v * k for v in PRINTS[i + 1])
+            for f in np.linspace(0.55, 0.8, 5):
+                fleck(d, x + (nx - x) * f + rng.uniform(-5, 5) * k, y + (ny - y) * f + rng.uniform(-5, 5) * k,
+                      rng.uniform(1.7, 3.4) * k, rng)
         if i == 2:  # the fleck that shows the order: flattened half under the next sole
-            fx, fy = 932, 692
-            d.ellipse([fx - 27, fy - 12, fx + 27, fy + 12], fill=(40, 25, 15, 245))
-            d.arc([fx - 27, fy - 12, fx + 27, fy + 12], 160, 300, fill=(204, 176, 138, 220), width=3)
-        base.alpha_composite(spray)
-        p = sole(208, i % 2 == 1)
-        at = (x - p.width // 2, y - p.height // 2)
+            fx, fy, rx, ry = 943 * k, 652 * k, 23 * k, 10 * k
+            d.ellipse([fx - rx, fy - ry, fx + rx, fy + ry], fill=(40, 25, 15, 245))
+            d.arc([fx - rx, fy - ry, fx + rx, fy + ry], 160, 300, fill=(204, 176, 138, 220), width=round(2.4 * k))
+        layer.alpha_composite(spray)
+        p = sole(round(SOLE * k), i % 2 == 1)
+        at = (round(x - p.width / 2), round(y - p.height / 2))
         rim = Image.new('RGBA', p.size, (186, 160, 124, 0))
         rim.putalpha(p.getchannel('A').point(lambda v: int(v * 0.55)))
-        base.alpha_composite(rim, (at[0] + 3, at[1] + 5))
-        base.alpha_composite(p, at)
-    save_jpg(base, 'cu_prints.jpg')
-    square(base, (710, 440, 1190, 920), 'ev_footprints.jpg')
+        layer.alpha_composite(rim, (at[0] + round(2 * k), at[1] + round(4 * k)))
+        layer.alpha_composite(p, at)
+    return layer
+
+
+def ledge_smears(base, k):
+    """Wet soles along the top of the ledge, toes to the kitchen (left), drier with every step."""
+    rng = np.random.default_rng(11)
+    for n, (x, y) in enumerate([(858, 243), (690, 229), (520, 244), (352, 230), (186, 243)]):
+        p = sole(round(SOLE * k * 0.94), n % 2 == 1).rotate(-90, expand=True, resample=Image.BICUBIC)
+        a = np.asarray(p).astype(np.float32).copy()
+        blot = cv2.GaussianBlur(rng.normal(0, 1, a.shape[:2]).astype(np.float32), (0, 0), 7 * k)
+        blot /= blot.std()
+        a[..., :3] = (74, 50, 33)
+        soft = cv2.GaussianBlur(a[..., 3], (0, 0), 2.5 * k)
+        a[..., 3] = np.clip(soft * 1.8, 0, 235) * np.clip(0.7 + blot * 0.4, 0.1, 1) * (1, 0.76, 0.54, 0.36, 0.2)[n]
+        p = Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+        base.alpha_composite(p, (round(x * k - p.width / 2), round(y * k - p.height / 2)))
+
+
+def garden_web():
+    """The same web on the same window, seen from the garden. Bolder lines, or it is lost at this size."""
+    close = np.float32([(332, 195), (683, 262), (312, 740), (721, 705), (508, 135)])
+    garden = np.float32([(530, 303), (714, 338), (519, 600), (737, 585), (622, 271)])
+    m, _ = cv2.findHomography(close, garden)
+    layer = warp(web_and_petal(1.9), m)
+    save_png(layer, 'prop_garden_web.png')
+    print('  garden web box', layer.getbbox())
+
+
+def footprints():
+    k = 1.4  # the master's own size, so the case-file cut stays sharp
+    base = Image.open(os.path.join(V3, 'backgrounds/cu_v_mud.jpg')).convert('RGBA')
+    ledge_smears(base, k)
+    base.alpha_composite(trail(k))
+    save_jpg(base.convert('RGB').resize((W, H), Image.LANCZOS), 'cu_prints.jpg')
+    square(base, tuple(round(v * k) for v in (640, 176, 1220, 756)), 'ev_footprints.jpg')
 
 
 def garden_prints():
-    """The same trail seen from the garden: from the kitchen step out into the yard, smooth soles."""
-    from build_study_props import dry_mud
-    rng = np.random.default_rng(7)
-    layer = blank()
-    layer.alpha_composite(dry_mud(rng))
-    start, end = (312, 914), (474, 1050)
-    heading = math.atan2(end[1] - start[1], end[0] - start[0])
-    turn = 90 - math.degrees(heading)  # PIL turns anticlockwise; the sole's toe starts pointing down
-    across = (-math.sin(heading), math.cos(heading))
-    mud = ImageDraw.Draw(layer)
-    for i in range(6):
-        f = i / 5
-        side = 1 if i % 2 else -1
-        x = start[0] + (end[0] - start[0]) * f + across[0] * 15 * side
-        y = start[1] + (end[1] - start[1]) * f + across[1] * 15 * side
-        size = 0.92 + 0.2 * f
-        p = sole(60, side < 0).rotate(turn + rng.uniform(-5, 5), expand=True, resample=Image.BICUBIC)
-        p = p.resize((round(p.width * size), round(p.height * size * 0.85)), Image.LANCZOS)
-        layer.alpha_composite(p, (round(x - p.width / 2), round(y - p.height / 2)))
-        for _ in range(7):
-            back, wide = rng.uniform(33, 48) * size, rng.uniform(-11, 11)
-            sx = x - math.cos(heading) * back + across[0] * wide
-            sy = y - math.sin(heading) * back + across[1] * wide
-            r = rng.uniform(0.9, 2.2)
-            mud.ellipse([sx - r, sy - r * 0.65, sx + r, sy + r * 0.65], fill=(30, 20, 12, 205))
+    """The very same trail laid on the garden's ground: four points of the mud strip, seen from above and
+    in v_garden (master pixels)."""
+    k = 2
+    above = np.float32([(800, 296), (1100, 296), (1100, 957), (800, 957)]) * k
+    garden = np.float32([(753, 1146), (1057, 1064), (1376, 1102), (1180, 1212)]) / 1.4
+    m = cv2.getPerspectiveTransform(above, garden)
+    layer = warp(trail(k), m)
     save_png(layer, 'prop_garden_prints.png')
+    print('  garden prints box', layer.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
 
 
 # ---------------- through the keyhole ----------------
@@ -396,6 +436,7 @@ def keyhole():
 def main():
     save_jpg(stage('backgrounds/v_study.day.jpg'), 'bg_v_study.jpg', 84)
     save_jpg(stage('backgrounds/v_corridor.jpg'), 'bg_v_corridor.jpg', 84)
+    save_jpg(stage('backgrounds/v_garden.jpg'), 'bg_v_garden.jpg', 84)
     save_jpg(stage('cg/cg_1_arrival.jpg'), 'cg_1_arrival.jpg', 84)
     for name in ('hinge', 'latch', 'ledger', 'well'):
         save_jpg(stage(f'backgrounds/cu_v_{name}.jpg'), f'cu_{name}.jpg')
@@ -410,6 +451,7 @@ def main():
     study_props()
     side_window()
     footprints()
+    garden_web()
     garden_prints()
     keyhole()
 

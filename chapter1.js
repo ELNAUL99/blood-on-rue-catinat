@@ -550,6 +550,7 @@ function villaMenu(here, own, spots) {
     const items = [...own, ...places.filter((p) => p[0] !== here).map((p) => [p[1], () => fadeTo(p[2])])];
     if (boardReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Board)]);
     menu = sceneMenu(items);
+    if (here === "garden") menu.classList.add("low"); // the well is where the buttons usually hang
   };
   build();
   state.rerender = () => {
@@ -659,14 +660,15 @@ async function ch1Parlour() {
   await say(SCRIPT1.parlourIntro);
 }
 
-// 1.7 — the back garden: the side window, the footprints under the eaves, the well, the kitchen door.
+// 1.7 — the back garden: the kitchen door, the study window with the footprints below it, the well.
 async function ch1Garden() {
   setBg(CH1_ART.garden);
-  addProp("prop_garden_prints.png", 870); // under the kitchen eaves
+  addProp("prop_garden_web.png", 600); // unbroken across the study window
+  addProp("prop_garden_prints.png", 830); // from under the study window out to the brick path
   $("#stage").classList.add("dialog-top");
-  // Đông on the left, Vasseur on the right, as at the Bót: between the footprints and the well.
-  ch1Actor("dong", 650, { baseY: 1045, pose: "pockets" });
-  const vasseur = ch1Actor("vasseur", 890, { baseY: 1030, pose: "behind" });
+  // Đông on the left, Vasseur on the right, as at the Bót, between the prints and the well: nothing to find is hidden.
+  ch1Actor("dong", 1065, { baseY: 1050, pose: "pockets" });
+  const vasseur = ch1Actor("vasseur", 1290, { baseY: 1040, pose: "behind" });
   await vasseur.rig.ready;
   let check = async () => {};
   const after = () => check();
@@ -680,22 +682,19 @@ async function ch1Garden() {
     });
   const seen = (state.flags.seen ||= new Set());
   const spots = [
-    spotThen(after, 190, 230, 160, 500, async () => {
+    spotThen(after, 186, 235, 170, 515, async () => {
       await say(SCRIPT1.kitchenDoor);
       state.flags.kitchenDoorSeen = true;
     }, () => !!state.flags.kitchenDoorSeen),
-    spotThen(after, 224, 866, 342, 208, look("cu_prints.jpg", "prints", [740, 320, 420, 700], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
-    spotThen(after, 960, 390, 410, 490, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
+    spotThen(after, 525, 270, 215, 360, look("cu_sidewindow.jpg", "web", [540, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
+    spotThen(after, 590, 750, 380, 100, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
+    spotThen(after, 1390, 410, 260, 430, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
     talkSpot(vasseur, async () => {
       seen.add("vasseurGarden");
       await say(SCRIPT1.vasseurGarden);
     }, undefined, () => seen.has("vasseurGarden")),
   ];
-  const sideWindow = async () => {
-    await look("cu_sidewindow.jpg", "web", [540, 270, 260, 280], SCRIPT1.web)();
-    await check();
-  };
-  check = villaMenu("garden", [[UI.toSideWindow, sideWindow, () => seen.has("web")]], spots);
+  check = villaMenu("garden", [], spots);
   await wait(500);
   await say(SCRIPT1.gardenIntro);
 }

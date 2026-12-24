@@ -130,57 +130,9 @@ def shoe(toe_left):
     return im.filter(ImageFilter.GaussianBlur(2))
 
 
-def dry_mud(rng):
-    """The strip under the eaves the rain did not reach: the water goes, the painted grit stays."""
-    mask = Image.new('L', STAGE, 0)
-    ImageDraw.Draw(mask).polygon([(262, 904), (340, 892), (420, 940), (515, 1000), (556, 1055), (505, 1080),
-                                  (400, 1080), (300, 1025), (240, 980), (238, 932)], fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(9))
-    bg = np.asarray(Image.open(os.path.join(WEB, 'bg_v_garden.jpg')).convert('RGB')).astype(np.float32)
-    near = bg[880:960, 160:300].reshape(-1, 3)  # bare wet earth beside the pot
-    mud = np.median(near[near[:, 0] >= near[:, 1]], axis=0)
-    soft = cv2.GaussianBlur(bg, (0, 0), 9)
-    detail = bg - soft
-    detail = np.where(detail > 0, detail * 0.18, detail * 0.8)  # dull the glints, keep the ink strokes
-    grain = cv2.GaussianBlur(rng.normal(0, 1, (STAGE[1], STAGE[0])).astype(np.float32), (0, 0), 1.6)
-    blot = cv2.GaussianBlur(rng.normal(0, 1, (STAGE[1], STAGE[0])).astype(np.float32), (0, 0), 7)
-    shade = (soft - soft[mask.size[1] - 120, 420]).mean(axis=2) * 0.08
-    earth = mud + detail + (grain * 11 + blot * 62 + shade)[..., None]
-    patch = Image.fromarray(earth.clip(0, 255).astype(np.uint8), 'RGB').convert('RGBA')
-    patch.putalpha(mask)
-    return patch
-
-
 def garden():
-    rng = np.random.default_rng(7)
-    layer = blank()
-    layer.alpha_composite(dry_mud(rng))
-    start, end = (312, 914), (474, 1050)  # from the kitchen step out into the garden
-    heading = math.atan2(end[1] - start[1], end[0] - start[0])
-    turn = -90 - math.degrees(heading)  # PIL turns anticlockwise; the print's toe starts pointing up
-    across = (-math.sin(heading), math.cos(heading))
-    mud = ImageDraw.Draw(layer)
-    for i in range(6):
-        f = i / 5
-        side = 1 if i % 2 else -1
-        x = start[0] + (end[0] - start[0]) * f + across[0] * 16 * side
-        y = start[1] + (end[1] - start[1]) * f + across[1] * 16 * side
-        size = 0.92 + 0.2 * f  # nearer is larger
-        p = shoe(side < 0).rotate(turn + rng.uniform(-6, 6), expand=True, resample=Image.BICUBIC)
-        p = p.resize((round(p.width * size / 4), round(p.height * size * 0.82 / 4)), Image.LANCZOS)
-        rim = Image.new('RGBA', p.size, (168, 140, 108, 0))
-        rim.putalpha(p.getchannel('A').point(lambda v: int(v * 0.45)))
-        at = (round(x - p.width / 2), round(y - p.height / 2))
-        layer.alpha_composite(rim, (at[0] + 1, at[1] + 2))  # the wet lower edge catches the light
-        layer.alpha_composite(p, at)
-        for _ in range(7):  # mud thrown out behind the heel
-            back = rng.uniform(33, 50) * size
-            wide = rng.uniform(-12, 12)
-            sx = x - math.cos(heading) * back + across[0] * wide
-            sy = y - math.sin(heading) * back + across[1] * wide
-            r = rng.uniform(0.8, 2.3)
-            mud.ellipse([sx - r, sy - r * 0.65, sx + r, sy + r * 0.65], fill=(30, 20, 12, 200))
-    return {'prints': layer}
+    """The footprints, drawn by build_ch1_v2.py (run it first): here they only join the layer list."""
+    return {'prints': Image.open(os.path.join(WEB, 'prop_garden_prints.png')).convert('RGBA')}
 
 
 def main():
