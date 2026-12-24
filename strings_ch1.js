@@ -238,22 +238,30 @@ const SCRIPT1 = {
     { who: "khiem", vi: "Dạ, thưa ông.", en: "Yes, sir." },
     { who: "father", face: "stern", vi: "Đông. Chuyện làm ăn…—", en: "Đông. About the business…—" },
   ],
-  dinnerChoices: [
-    { vi: "“Có phải chuyện ‘thoả thuận’ với Lemaire không?”", en: "“Is this about Lemaire's ‘arrangement’?”" },
-    { vi: "“Cha lại tính rầy con chuyện làm thám tử nữa sao?”", en: "“Are you going to lecture me about being a detective again?”" },
+  // What Đông brings up first. Not a decision: each opening leads round to the other subject, and he
+  // walks out before Father can finish either way (nothing is remembered).
+  dinnerOpenings: [
+    { vi: "Chuyện ông Lemaire nhắn sáng nay…", en: "About what Lemaire said this morning…" },
+    { vi: "Chuyện con làm thám tử…", en: "About my being a detective…" },
   ],
-  dinnerA: [
-    { who: "dong", face: "angry", vi: "Có phải chuyện “thoả thuận” với Lemaire không?", en: "Is this about Lemaire's “arrangement”?" },
-    { who: "father", face: "stern", vi: "Ai nói cho mày hay?", en: "Who told you that?" },
-    { who: "dong", face: "angry", vi: "Cha làm việc cho Sở Mật thám từ hồi nào vậy?", en: "Since when do you work for the Sûreté?" },
+  dinnerLemaire: [
+    { who: "dong", face: "angry", vi: "Sáng nay ông Lemaire nhờ con nhắn cha: thoả thuận của hai người vẫn như cũ. Thoả thuận gì vậy cha?", en: "Lemaire gave me a message for you this morning. Your arrangement still stands. What arrangement, Father?" },
+    { who: "father", face: "stern", vi: "…Mày gặp Lemaire? Ở đâu?", en: "…You met Lemaire? Where?" },
+    { who: "dong", face: "angry", vi: "Con đang làm việc. Còn cha, cha làm việc cho Sở Mật thám từ hồi nào vậy?", en: "I was working. And you? Since when do you work for the Sûreté?" },
+    { who: "father", face: "stern", vi: "Làm việc? Cái nghề đó dắt mày tới trước mặt hạng người như hắn. Bỏ đi. Về nhà lo việc hãng thay tao.", en: "Working? That work of yours put you in front of a man like him. Give it up. Come home and take over the family firm." },
+    { who: "dong", face: "angry", vi: "Con hỏi chuyện của cha, cha lại lôi chuyện của con ra. Nghề của con, với cha, chỉ là trò chơi của cậu ấm. Cha chưa bao giờ hỏi con muốn gì.", en: "I ask about you, and you turn it round on me. My work's a rich boy's hobby to you. You've never once asked what I want." },
     { who: "father", vi: "Mày không hiểu đâu. Để tao nói hết đã—", en: "You don't understand. Let me finish—" },
     { who: "dong", face: "angry", vi: "Con không muốn nghe.", en: "I don't want to hear it." },
   ],
-  dinnerB: [
+  dinnerDetective: [
     { who: "dong", face: "angry", vi: "Cha lại tính rầy con chuyện làm thám tử nữa sao?", en: "Are you going to lecture me about being a detective again?" },
-    { who: "father", face: "stern", vi: "Bỏ cái nghề thám tử đó đi. Về nhà lo việc hãng thay tao. Tao già rồi—", en: "Give up this detective business. Come home and take over the family firm. I'm getting old—" },
-    { who: "dong", face: "angry", vi: "Lần nào cũng vậy. Cha chưa bao giờ hỏi con muốn gì.", en: "Every time. You've never once asked what I want." },
-    { who: "father", vi: "Để tao nói hết đã—", en: "Let me finish—" },
+    { who: "father", face: "stern", vi: "Bỏ cái nghề đó đi. Về nhà lo việc hãng thay tao. Tao già rồi—", en: "Give it up. Come home and take over the family firm. I'm getting old—" },
+    { who: "dong", face: "angry", vi: "Lần nào cũng vậy. Với cha, đó chỉ là trò chơi của cậu ấm. Cha chưa bao giờ hỏi con muốn gì.", en: "Every time. It's a rich boy's hobby to you. You've never once asked what I want." },
+    { who: "father", face: "stern", vi: "Cái nghề đó chỉ tổ rước hoạ vô nhà.", en: "That work of yours will only bring trouble to this house." },
+    { who: "dong", face: "angry", vi: "Hoạ ở trong nhà này sẵn rồi. Sáng nay ông Lemaire nhờ con nhắn cha: thoả thuận của hai người vẫn như cũ. Cha kêu con về lo việc hãng, là lo luôn cái thoả thuận đó phải không?", en: "It's already here. Lemaire gave me a message for you this morning: your arrangement still stands. Take over the firm, you say. Does the arrangement come with it?" },
+    { who: "father", face: "stern", vi: "…Mày gặp Lemaire?", en: "…You met Lemaire?" },
+    { who: "dong", face: "angry", vi: "Cha làm việc cho Sở Mật thám từ hồi nào vậy?", en: "Since when do you work for the Sûreté?" },
+    { who: "father", vi: "Mày không hiểu đâu. Để tao nói hết đã—", en: "You don't understand. Let me finish—" },
     { who: "dong", face: "angry", vi: "Con không muốn nghe.", en: "I don't want to hear it." },
   ],
   dinnerEnd: [
@@ -383,6 +391,7 @@ const SCRIPT1 = {
   boardEnd: [{ who: "vasseur", face: "stern", vi: "Bảy giờ lẻ năm. Tạm gác bà bếp với ông quản gia qua một bên. Còn cậu với Lài. Cô ta đâu có cãi nhau om sòm với cha cậu. Mà tôi đã thấy mấy dấu giày đó rồi.", en: "Five past seven. I'll leave the cook and the butler out of it for now. That leaves you and Lài. She didn't have a shouting match with him. And I've seen those prints." }],
   crossGuide: [
     { who: "narr", vi: "(Bấm “Đưa vật chứng”, rồi bấm vào món muốn đưa ra để đánh dấu ✓. Có câu một món là đủ, có câu phải đưa ra nhiều món cùng lúc, và phải đúng cả bộ.)", en: "(Press Present evidence, then click what you want to show to tick it. Some claims fall to one piece; others need several shown together, and the whole set has to be right.)" },
+    { who: "narr", vi: "(Bí thì bấm “Gợi ý”, nhưng cả buổi chỉ được hai lần. Sai bốn lần là hết cơ hội.)", en: "(Stuck? Click Hint, but you only get two for the whole cross-examination. Four wrong answers and it is over.)" },
   ],
   // 1.9 — four checkpoints, in order
   checkpoints: [
@@ -466,10 +475,26 @@ const SCRIPT1 = {
       ],
     },
   ],
+  // four misses: arrested, then the bad ending in the interrogation room
   fail: [
     { who: "vasseur", face: "irritated", vi: "Đủ rồi. Cậu đang đoán mò.", en: "Enough. You're guessing." },
-    { who: "dong", face: "thinking", vi: "(Bình tĩnh. Nghe lại câu đó.)", en: "(Calm down. Hear it again.)" },
+    { who: "vasseur", face: "stern", vi: "Tôi đã cho cậu bốn lần. Rốt cuộc tôi vẫn chỉ có một nghi phạm.", en: "I gave you four chances. I'm still left with one suspect." },
+    { who: "lai", face: "crying", vi: "Cậu Đông!", en: "Master Đông!" },
+    { who: "vasseur", face: "stern", vi: "Còng cậu ta lại.", en: "Cuff him." },
   ],
+  badEnd: [
+    { who: "narr", vi: "Bót Catinat. Đêm thứ ba.", en: "Bót Catinat. The third night." },
+    { who: "narr", vi: "Cây đèn không bao giờ tắt. Không ai cho Đông ngủ.", en: "The lamp is never put out. Nobody lets Đông sleep." },
+    { who: "vasseur", face: "stern", vi: "Ký đi. Ký rồi cậu được ngủ.", en: "Sign it. Then you can sleep." },
+    { who: "dong", face: "sad", vi: "Tôi… không giết cha tôi.", en: "I… didn't kill my father." },
+    { who: "vasseur", face: "skeptical", vi: "Đêm đầu cậu nói câu đó mười một lần. Đêm nay mới được hai.", en: "You said that eleven times the first night. Tonight, twice." },
+    { who: "vasseur", face: "stern", vi: "Nửa đêm tôi hết ca. Người vào thay tôi không hỏi bằng miệng đâu.", en: "I go off at midnight. The man after me doesn't ask with words." },
+    { who: "dong", face: "sad", vi: "(Mình đã thấy hết rồi. Mình có đủ mọi thứ trong tay… mà không nói được cho ra lẽ.)", en: "(I saw it all. I had everything in my hands… and I couldn't make it make sense.)" },
+    { who: "sfx", fx: "black", vi: "Cạch. — Cửa mở. Tiếng giày lạ bước vào.", en: "Clack. — The door opens. Someone else's boots." },
+    { who: "narr", vi: "Sáng ra, dưới bản khai đã có chữ ký của Đông. Nét chữ run tới mức không ai nhận ra.", en: "By morning the confession had his signature on it. The hand shook so badly that nobody would have known it for his." },
+  ],
+  badTitle: { vi: "Bản khai có chữ ký", en: "A Signed Confession" },
+  badLine: { vi: "Khám Lớn, chờ ngày xử. Còn kẻ để rơi chiếc chìa trên mảnh gỗ ấy vẫn ngồi ăn cơm tối như mọi ngày.", en: "Khám Lớn prison, awaiting trial. Whoever let that key fall on the splinter sat down to dinner as usual." },
   // 1.10 — ending
   ending: [
     { who: "vasseur", to: "dong", vi: "Cậu không còn là người tôi nghi nhất nữa. Đừng đi khỏi thành phố.", en: "You're no longer my first choice. Stay in town." },

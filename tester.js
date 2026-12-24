@@ -36,6 +36,7 @@
       ["flat", "Duval's flat", FLAT_IN, none],
       ["balcony", "Balcony", FLAT_IN, () => ({ flatLooked: new Set(["door"]), flatSeen: true })],
       ["testimony", "Cross-examination", FLAT_OUT, none],
+      ["badEndPrologue", "Bad ending", FLAT_OUT, none],
       ["resolution", "Lemaire returns the cat", FLAT_OUT, none],
       ["evening", "That evening", [...FLAT_OUT, "words"], none],
       ["epilogue", "Epilogue", [...FLAT_OUT, "words", "paper", "note"], none],
@@ -54,6 +55,7 @@
       ["ch1Garden", "Back garden", STUDY, studyDone],
       ["ch1Board", "Reconstruction board", VILLA, villaDone],
       ["ch1Cross", "Cross-examination", VILLA, villaDone],
+      ["ch1BadEnd", "Bad ending", VILLA, villaDone],
       ["ch1Ending", "Ending", VILLA, villaDone],
     ],
   };

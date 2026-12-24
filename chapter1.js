@@ -78,6 +78,34 @@ function choose(options) {
   });
 }
 
+// What Đông says first: quiet lines inside his own dialogue box. It must not look like choose(), whose
+// buttons mean a decision with consequences.
+function opening(options) {
+  return new Promise((resolve) => {
+    state.inDialog = true;
+    showLine({ who: "dong", face: "thinking", vi: "", en: "" }, true);
+    $("#next").classList.add("hide");
+    const list = el("div", "openings", $("#dialog"));
+    const lines = options.map((o, i) => {
+      const b = el("button", "", list);
+      b.onclick = (e) => {
+        e.stopPropagation();
+        list.remove();
+        state.rerender = prev;
+        resolve(i);
+      };
+      return b;
+    });
+    const prev = state.rerender;
+    state.rerender = () => {
+      if (prev) prev();
+      $("#next").classList.add("hide");
+      lines.forEach((b, i) => (b.textContent = t(options[i])));
+    };
+    state.rerender();
+  });
+}
+
 // A closer view laid over the room. `spots` are [key, x, y, w, h, onUse]; `buttons` are
 // [label, onUse, shownWhen]; `layers` are [file, class] drawn over the picture. Resolves when the
 // player steps back.
@@ -248,7 +276,7 @@ function pressThrough(statements, title) {
   });
 }
 
-// 1.3 — flashback, 18:00: the dinner. Sepia, the one choice, and Đông walks out either way.
+// 1.3 — flashback, 18:00: the dinner. Sepia. The player picks what Đông brings up first; the talk covers both and he walks out.
 async function ch1Dinner() {
   setBg(CH1_ART.dining);
   $("#bg").style.filter = "sepia(.45) brightness(.92)";
@@ -270,9 +298,7 @@ async function ch1Dinner() {
   [father, table].forEach((p) => (p.style.filter = $("#bg").style.filter)); // lit exactly like the room
   await wait(600);
   await say(SCRIPT1.dinner);
-  const pick = await choose(SCRIPT1.dinnerChoices);
-  await say(pick === 0 ? SCRIPT1.dinnerA : SCRIPT1.dinnerB);
-  state.flags.dinnerChoice = pick;
+  await say((await opening(SCRIPT1.dinnerOpenings)) === 0 ? SCRIPT1.dinnerLemaire : SCRIPT1.dinnerDetective);
   // Đông stands up: the argument as a full picture, the cane on the veranda behind them (script 1.3).
   cast.forEach((a) => (a.style.display = "none"));
   $("#stage").classList.replace("dialog-top", "dialog-cg");
@@ -935,8 +961,7 @@ function runBoard() {
 /* ---------------- 1.9: cross-examination ---------------- */
 
 // Four checkpoints in order (the third has a second half). Each wants one exact set of evidence.
-// Every miss raises the gauge and draws a further hint; four misses empty the gauge and start the
-// checkpoint again.
+// Every miss raises the gauge; four misses end it (ch1BadEnd). Hints come only from the Hint button.
 async function ch1Cross() {
   setBg(CH1_ART.parlour);
   // The two witnesses on the left (clear of the portrait), Đông questioning them, Vasseur behind
@@ -959,6 +984,14 @@ async function ch1Cross() {
   const bar = el("div", "tm-bar");
   const presentBtn = el("button", "paper-btn", bar);
   bar.hidden = true;
+  let told = 0; // hints already given on this checkpoint
+  const writeHint = hintButton(bar, async () => {
+    bar.hidden = true;
+    const [ask1, look, proof] = current.hints;
+    await say(told ? proof : [...ask1, ...look]);
+    told += 1;
+    show();
+  });
 
   let current = null, number = 0, ask = null, views = null;
   const show = () => {
@@ -974,6 +1007,7 @@ async function ch1Cross() {
     head.textContent = `${t(UI.testimonyCh1)}  ·  ${number}/4`;
     gLabel.textContent = t(UI.pressure);
     presentBtn.textContent = t(UI.present);
+    writeHint();
     if (!bar.hidden) show();
   };
   // a line may bring pictures with it (the two keyhole views)
@@ -995,7 +1029,7 @@ async function ch1Cross() {
     current = point;
     if (!point.follow) number += 1;
     state.rerender();
-    let misses = 0;
+    told = 0;
     await new Promise((done) => {
       ask = async () => {
         if (bar.hidden) return;
@@ -1010,15 +1044,11 @@ async function ch1Cross() {
           return done();
         }
         await say(point.wrong);
-        await say(point.hints[Math.min(misses, point.hints.length - 1)]);
-        misses += 1;
         state.pressure += 1;
         setGauge();
         if (state.pressure >= 4) {
           await say(SCRIPT1.fail);
-          state.pressure = 0;
-          setGauge();
-          misses = 0;
+          return fadeTo(ch1BadEnd);
         }
         show();
       };
@@ -1026,6 +1056,21 @@ async function ch1Cross() {
     });
   }
   fadeTo(ch1Ending);
+}
+
+// Bad ending of Chapter 1: back in the interrogation room, the third night without sleep.
+async function ch1BadEnd() {
+  $("#btn-case").hidden = true;
+  ch1RoomCast();
+  const black = el("div", "blackout", $("#world"));
+  black.style.zIndex = 5000; // over the actors, whose depth is their stage y
+  state.lineHook = (line) => line.fx === "black" && black.classList.add("on");
+  await wait(700);
+  await say(SCRIPT1.badEnd);
+  fadeTo(ch1BadCard);
+}
+function ch1BadCard() {
+  badEndCard({ bg: CH1_ART.room, cls: "bars", title: SCRIPT1.badTitle, line: SCRIPT1.badLine, retry: ch1Cross });
 }
 
 /* ---------------- 1.10 ---------------- */

@@ -11,6 +11,11 @@ const UI = {
   close: { vi: "Đóng", en: "Close" },
   present: { vi: "Đưa vật chứng", en: "Present" },
   press: { vi: "Hỏi thêm", en: "Press" },
+  hint: { vi: "Gợi ý", en: "Hint" },
+  badKicker: { vi: "Kết cục xấu", en: "Bad ending" },
+  badRetry: { vi: "Đối chất lại từ đầu", en: "Replay the cross-examination" },
+  badTitle: { vi: "Không ai gõ cửa nữa", en: "Nobody Knocks Any More" },
+  badLine: { vi: "Chưa hết tháng Chín, Đông đã phải gỡ tấm biển trước cửa xuống.", en: "Before September was out, Đông took down the sign on his door." },
   examine: { vi: "Xem xét", en: "Examine" },
   talk: { vi: "Nói chuyện", en: "Talk" },
   investigated: { vi: "✓ Đã xem xét rồi", en: "✓ Already investigated" },
@@ -312,7 +317,7 @@ const SCRIPT = {
 
   /* ---------- P6 · cross-examination ---------- */
   testimonyIntro: [
-    { who: "narr", vi: "Bà Duval kể lại. Có ba câu mâu thuẫn với vật chứng của bạn: chọn câu đó rồi bấm « Đưa vật chứng ». Bấm « Hỏi thêm » để khai thác. Sai quá bốn lần thì phải nghe lại từ đầu.", en: "Madame Duval gives her account. Three of her statements contradict your evidence: select one and click “Present”. Use “Press” to dig deeper. Too many wrong answers and you'll have to hear it all again." },
+    { who: "narr", vi: "Bà Duval kể lại. Có ba câu mâu thuẫn với vật chứng của bạn: chọn câu đó rồi bấm « Đưa vật chứng ». Bấm « Hỏi thêm » để khai thác. Bí thì bấm « Gợi ý », nhưng chỉ được hai lần. Sai bốn lần là hỏng việc.", en: "Madame Duval gives her account. Three of her statements contradict your evidence: select one and click “Present”. Use “Press” to dig deeper. Stuck? Click “Hint”, but you only get two. Four wrong answers and the case is lost." },
   ],
   // solve: lines per evidence id that exposes the statement (no solve: a red herring)
   statements: [
@@ -330,6 +335,10 @@ const SCRIPT = {
         ],
       },
       wrong: { sang: "wrongSang" },
+      hints: [
+        { who: "dong", face: "thinking", vi: "(Anh Sang có ở nhà suốt buổi sáng không? Có người thấy anh đi, và thấy cả con mèo.)", en: "(Was Sang really home all morning? Someone saw him leave, and saw the cat too.)" },
+        { who: "dong", face: "thinking", vi: "(Cu Bi thấy cả hai cùng một lúc. Bà ấy đổ cho Sang thì mình đưa lời Cu Bi kể ra.)", en: "(Cu Bi saw them both at the same moment. When she blames Sang, show her what Cu Bi told me.)" },
+      ],
     },
     {
       vi: "Tôi khoá cửa chính kỹ lắm. Ngoài Sang không ai có chìa khoá.",
@@ -358,6 +367,10 @@ const SCRIPT = {
           { who: "duval", face: "puzzled", vi: "Con Bijou… tự trèo ra ngoài sao?", en: "Bijou… climbed out all by herself?" },
         ],
       },
+      hints: [
+        { who: "dong", face: "thinking", vi: "(Bà ấy tin Bijou không bao giờ ra ngoài. Nhưng ngoài kia có thứ gì đó của nó mắc lại…)", en: "(She believes Bijou never goes out. But something of hers got caught out there…)" },
+        { who: "dong", face: "thinking", vi: "(Lông của nó mắc trên đinh tán ống máng, ngay sát ban công. Đưa nó ra.)", en: "(Her fur is caught on the drainpipe rivets, right beside the balcony. Show that.)" },
+      ],
     },
     {
       vi: "Ngoài tôi ra chẳng ai cho Bijou ăn. Nó chỉ uống kem tươi của tôi thôi!",
@@ -374,6 +387,10 @@ const SCRIPT = {
           { who: "dong", face: "thinking", vi: "Chẳng ai trộm con mèo cả. Nó đi ăn sáng ở nhà hàng xóm.", en: "Nobody stole your cat. She went upstairs for breakfast." },
         ],
       },
+      hints: [
+        { who: "dong", face: "thinking", vi: "(Chỉ uống kem tươi thôi sao? Vậy thứ nằm ngoài ban công là bữa sáng của ai?)", en: "(Nothing but cream? Then whose breakfast was lying out on the balcony?)" },
+        { who: "dong", face: "thinking", vi: "(Mảnh đĩa với cái đầu cá nằm dưới chân ống máng. Bà ấy nói không ai khác cho Bijou ăn thì mình đưa nó ra.)", en: "(The piece of plate and the fish head lay at the foot of the pipe. When she says nobody else feeds Bijou, show her that.)" },
+      ],
     },
   ],
   wrong: [
@@ -384,9 +401,22 @@ const SCRIPT = {
     { who: "duval", face: "indignant", vi: "Lời của thằng bồi? Cậu định bắt tôi tin lời một thằng bồi à?", en: "The word of a houseboy? You expect me to take a servant's word?" },
     { who: "dong", face: "sad", vi: "…Phải có nhân chứng khác.", en: "…I need a different witness." },
   ],
+  // four wrong answers: she throws him out …
   fail: [
-    { who: "duval", face: "indignant", vi: "Đủ rồi! Tôi thuê cậu để tìm mèo, không phải để vặn vẹo tôi!", en: "Enough! I hired you to find my cat, not to interrogate me!" },
-    { who: "narr", vi: "Bà Duval nổi cáu. Nghe lại lời khai từ đầu (những câu đã vạch ra vẫn được giữ).", en: "Madame Duval loses her patience. Hear her testimony again from the start (statements you've already exposed stay exposed)." },
+    { who: "duval", face: "indignant", vi: "Đủ rồi! Bốn lần cậu đưa ra bốn thứ chẳng đâu vào đâu! Tôi thuê cậu tìm mèo, không phải để vặn vẹo tôi!", en: "Enough! Four times now, and four times nonsense! I hired you to find my cat, not to interrogate me!" },
+    { who: "dong", face: "sad", vi: "Thưa bà, khoan đã…", en: "Madame, wait…" },
+    { who: "duval", face: "indignant", vi: "Ra khỏi nhà tôi. Một xu tôi cũng không trả. Rồi cả phố Catinat này sẽ biết cậu giỏi giang cỡ nào!", en: "Out of my house. You won't get a cent. And all of rue Catinat is going to hear what sort of detective you are!" },
+  ],
+  // … and the bad ending plays in his office
+  badEnd: [
+    { who: "narr", vi: "Chiều tối hôm đó. Văn phòng thám tử.", en: "That evening. The detective's office." },
+    { who: "dong", face: "sad", vi: "(Từ trưa tới giờ điện thoại reo ba lần. Cả ba lần đều là để huỷ hẹn.)", en: "(The telephone has rung three times since noon. Three clients, all cancelling.)" },
+    { who: "sfx", vi: "Cốc, cốc.", en: "Knock, knock." },
+    { who: "cubi", face: "scared", enter: true, vi: "Anh ơi… ngoài phố người ta kể anh tìm con mèo không ra, còn dám nói bà đầm khai láo.", en: "Mister… they're saying in the street that you couldn't find one cat, so you called the lady a liar." },
+    { who: "dong", face: "sad", vi: "…Còn con mèo thì sao?", en: "…And the cat?" },
+    { who: "cubi", vi: "Nó về rồi. Sạch bong, thơm phức, cổ đeo cái nơ mới tinh. Bà đầm mừng quá, chẳng hỏi ai đã tắm cho nó.", en: "She's home. Clean as a whistle, smelling of soap, brand-new ribbon round her neck. The lady's so happy she never asked who washed her." },
+    { who: "dong", face: "thinking", vi: "(Ai tắm cho nó? Ai kêu lên lúc ba giờ sáng? …Giờ mình có hỏi, cũng chẳng ai mở cửa.)", en: "(Who washed her? Who cried out at three in the morning? …I could ask. Nobody would open the door to me now.)" },
+    { who: "cubi", face: "whisper", vi: "Hôm nay em đánh giày cho anh, không lấy tiền đâu.", en: "I'll do your shoes today, mister. No charge." },
   ],
   allSolved: [
     { who: "duval", vi: "Tầng trên…? Nhưng tầng trên là nhà ông Lemaire — Chánh Mật thám!", en: "Upstairs…? But upstairs is Monsieur Lemaire — the head of the Sûreté!" },
@@ -429,10 +459,12 @@ const SCRIPT = {
     { who: "lemaire", face: "smirk", vi: "Cảm ơn cậu. Cậu thật thà lắm.", en: "Thank you. You're an honest young man." },
     { who: "lemaire", to: "duval", face: "polite", vi: "Vậy là xong, bà Duval. Không ai trong nhà bà phải ra Bót khai gì cả. Tôi bảo đảm.", en: "Then that's the end of it, madame. No one in your household will need to make any statement. You have my word." },
   ],
+  // `when`: only if the ball was "kept" or "given". Handed the ball, Lemaire has nothing to threaten Đông over.
   lemaireAfter: [
     { who: "lemaire", to: "duval", face: "smirk", vi: "Chúc bà một ngày tốt lành, bà Duval. Còn cậu Đông — nhắn ông Đức giúp tôi: thoả thuận của chúng tôi vẫn như cũ.", en: "Good day, Madame Duval. And Đông — give your father a message from me: our arrangement still stands." },
-    { who: "lemaire", face: "smirk", exit: true, vi: "Riêng cậu, tò mò là đức tính tốt của thám tử, cậu Đông. Nhưng ở Sài Gòn, tò mò quá thì không tốt cho sức khoẻ. Của cậu… và của cha cậu.", en: "As for you: curiosity is a fine quality in a detective, young man. But in Saigon, it gets men killed. So before your next question, ask yourself one thing: do you feel lucky? And does your father?" },
-    { who: "dong", face: "thinking", vi: "(Lời đe doạ? Thoả thuận? Cha thì dính dáng gì tới Chánh Mật thám… và tới chuyện xảy ra trên đó đêm qua?)", en: "(A threat? An arrangement? What does Father have to do with the head of the Sûreté… or with whatever happened up there last night?)" },
+    { who: "lemaire", when: "kept", face: "smirk", vi: "Riêng cậu, tò mò là đức tính tốt của thám tử, cậu Đông. Nhưng ở Sài Gòn, tò mò quá thì không tốt cho sức khoẻ. Của cậu… và của cha cậu.", en: "As for you: curiosity is a fine quality in a detective, young man. But in Saigon, it gets men killed. So before your next question, ask yourself one thing: do you feel lucky? And does your father?" },
+    { who: "dong", when: "given", face: "thinking", exit: true, vi: "(Thoả thuận? Cha thì dính dáng gì tới Chánh Mật thám… và tới chuyện xảy ra trên đó đêm qua?)", en: "(An arrangement? What does Father have to do with the head of the Sûreté… or with whatever happened up there last night?)" },
+    { who: "dong", when: "kept", face: "thinking", exit: true, vi: "(Lời đe doạ? Thoả thuận? Cha thì dính dáng gì tới Chánh Mật thám… và tới chuyện xảy ra trên đó đêm qua?)", en: "(A threat? An arrangement? What does Father have to do with the head of the Sûreté… or with whatever happened up there last night?)" },
     { who: "duval", to: "sang", face: "indignant", vi: "Sang! Đứng đực ra đó làm gì? Đi hâm sữa cho con Bijou. Lần sau đi chợ thì phải báo tôi một tiếng!", en: "Sang! Don't just stand there gawping. Go and warm some milk for Bijou. And next time you go to market, you tell me first!" },
     { who: "sang", vi: "Dạ… thưa bà.", en: "Yes… Madame." },
     { who: "duval", to: "dong", face: "joy", vi: "Còn ông Đông… trời ơi, con trai ông Đức! Sao ông không nói sớm? Đây, năm đồng — à không, mười đồng. Cho tôi gửi lời thăm ông nhà nhé!", en: "And Monsieur Đông… mon Dieu, Monsieur Đức's son! Why didn't you say so? Here, five piastres — no, ten. And do give my regards to your father!" },

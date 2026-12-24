@@ -48,6 +48,19 @@ html, body {
 #scene-ui { pointer-events: none; }
 #scene-ui > * { pointer-events: auto; }
 #scene-ui.catch-all { pointer-events: auto; }
+.paper-btn:disabled { opacity: .5; pointer-events: none; }
+/* the last card of a bad ending: the place it ended in, gone dark */
+.bad-shade { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(12, 8, 6, .72), rgba(6, 4, 3, .94)); }
+.bad-shade.bars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 150px, #0b0908 150px 156px, #3a332e 160px 164px, #14110f 170px 182px);
+}
+.card-text.bad { color: var(--paper); text-shadow: 0 3px 12px #000; }
+.card-text.bad .kicker { color: #e0634f; }
+.card-text.bad .hint { margin: 46px auto 0; max-width: 1200px; font-size: 38px; opacity: 1; }
+.title-menu.bad { bottom: 130px; }
 
 /* ---------- sprites & hotspots ---------- */
 .sprite {
@@ -313,10 +326,12 @@ html, body {
   bottom: 340px;
   transform: translateX(-50%);
   display: flex;
-  gap: 24px;
+  gap: 14px;
   z-index: 25;
 }
-.tm-arrow { min-width: 120px; }
+/* five buttons have to fit between the portrait and the counter */
+.tm-bar .paper-btn { min-width: 0; padding: 8px 22px; }
+.tm-bar .tm-arrow { padding: 8px 14px; }
 .tm-count {
   position: absolute;
   right: 200px;
@@ -452,7 +467,7 @@ html, body {
 .choice-bar { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); z-index: 40; display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
 .choice-bar .paper-btn { font-size: 40px; padding: 18px 54px; }
 
-/* a dialogue choice (Chapter 1 dinner): options stacked in the middle of the screen */
+/* a decision: options stacked in the middle of the screen */
 .choice-menu {
   position: absolute;
   left: 50%;
@@ -465,6 +480,15 @@ html, body {
   z-index: 30;
 }
 .choice-menu .paper-btn { white-space: normal; max-width: 1300px; font-size: 36px; }
+
+/* what Đông says first (Chapter 1 dinner): lines in his dialogue box, not decision buttons */
+.openings { position: absolute; inset: 14px 40px 10px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.openings button {
+  font: inherit; font-size: 42px; line-height: 1.3; text-align: left; color: inherit;
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+}
+.openings button::before { content: "– "; }
+.openings button:hover, .openings button:focus-visible { color: #8c2b1c; text-decoration: underline; text-underline-offset: 8px; }
 
 /* NPCs */
 .actor.enter { animation: enter .5s ease-out; }

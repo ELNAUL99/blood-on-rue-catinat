@@ -1231,6 +1231,68 @@ async function balcony() {
   state.inDialog = false; // no opening line out here, so free the clicks (see clearScene)
 }
 
+// The Hint button of a cross-examination: two hints for the whole scene, whatever they are spent on.
+// `tell` gives one hint. Returns the function that (re)writes the label.
+const HINTS = 2;
+function hintButton(bar, tell) {
+  const b = el("button", "paper-btn", bar);
+  let left = HINTS;
+  const write = () => {
+    b.textContent = `${t(UI.hint)} (${left})`;
+    b.disabled = !left;
+  };
+  b.onclick = () => {
+    if (!left || bar.hidden) return;
+    left -= 1;
+    write();
+    tell();
+  };
+  write();
+  return write;
+}
+
+// The last card of a bad ending: play that cross-examination again from its start, or give up.
+// `cls` dresses the picture behind it.
+function badEndCard({ bg, cls = "", title, line, retry }) {
+  $("#bg").src = A(bg);
+  $("#btn-case").hidden = true;
+  el("div", `bad-shade ${cls}`, $("#world"));
+  const box = el("div", "card-text bad");
+  const kick = el("div", "kicker", box);
+  const h2 = el("h2", "", box);
+  const p = el("div", "hint", box);
+  const menu = el("div", "title-menu bad");
+  const again = el("button", "paper-btn", menu);
+  const back = el("button", "paper-btn", menu);
+  state.rerender = () => {
+    kick.textContent = t(UI.badKicker);
+    h2.textContent = t(title);
+    p.textContent = t(line);
+    again.textContent = t(UI.badRetry);
+    back.textContent = t(UI.backToTitle);
+  };
+  state.rerender();
+  again.onclick = () => {
+    $("#btn-case").hidden = false;
+    fadeTo(retry);
+  };
+  back.onclick = () => fadeTo(titleScreen);
+}
+
+// Bad ending of the Prologue: thrown out by Madame Duval, and the whole street has heard by evening.
+async function badEndPrologue() {
+  $("#btn-case").hidden = true;
+  officeSet(true);
+  const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true, pose: "paper" }); // on his paper round
+  state.lineHook = (line) => line.enter && line.who === "cubi" && enterThroughDoor(cubi);
+  await wait(600);
+  await say(SCRIPT.badEnd);
+  fadeTo(badCardPrologue);
+}
+function badCardPrologue() {
+  badEndCard({ bg: "bg_office_evening.jpg", title: UI.badTitle, line: UI.badLine, retry: testimony });
+}
+
 // Cross-examination: three statements contradict the evidence; one is a red herring.
 async function testimony() {
   $("#bg").src = A("bg_duval.jpg");
@@ -1256,6 +1318,16 @@ async function testimony() {
   const prev = el("button", "paper-btn tm-arrow", bar, "◀");
   const pressBtn = el("button", "paper-btn", bar);
   const presentBtn = el("button", "paper-btn", bar);
+  // A hint is about the first claim still standing, and turns to it. The second one names the proof.
+  const told = new Map();
+  const writeHint = hintButton(bar, () => run(async () => {
+    idx = SCRIPT.statements.findIndex((s, i) => s.solve && !solved.has(i));
+    const { hints } = SCRIPT.statements[idx];
+    const n = told.get(idx) || 0;
+    told.set(idx, n + 1);
+    await say([hints[Math.min(n, hints.length - 1)]]);
+    showStatement();
+  }));
   const next = el("button", "paper-btn tm-arrow", bar, "▶");
   const count = el("div", "tm-count");
   bar.hidden = true;
@@ -1275,6 +1347,7 @@ async function testimony() {
     gLabel.textContent = t(UI.pressure);
     pressBtn.textContent = t(UI.press);
     presentBtn.textContent = t(UI.present);
+    writeHint();
     if (!bar.hidden) showStatement();
   };
   state.rerender();
@@ -1319,9 +1392,8 @@ async function testimony() {
     await say(SCRIPT[(s.wrong && s.wrong[id]) || "wrong"]);
     if (state.pressure >= 4) {
       await say(SCRIPT.fail);
-      state.pressure = 0;
-      setGauge();
-      idx = 0;
+      fadeTo(badEndPrologue);
+      return;
     }
     showStatement();
   });
@@ -1397,7 +1469,8 @@ async function resolution() {
   const pick = await choosePrologue([UI.choiceKeep, UI.choiceGive]);
   if (pick === 1) state.flags.gaveBallBack = true; // gave_ball_back: the ball leaves the bag
   await say(pick === 1 ? SCRIPT.giveBall : SCRIPT.keepBall);
-  await say(SCRIPT.lemaireAfter);
+  const ball = pick === 1 ? "given" : "kept";
+  await say(SCRIPT.lemaireAfter.filter((l) => !l.when || l.when === ball));
   fadeTo(evening);
 }
 
