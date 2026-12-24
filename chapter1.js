@@ -550,7 +550,7 @@ function villaMenu(here, own, spots) {
     const items = [...own, ...places.filter((p) => p[0] !== here).map((p) => [p[1], () => fadeTo(p[2])])];
     if (boardReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Board)]);
     menu = sceneMenu(items);
-    if (here === "garden") menu.classList.add("low"); // the well is where the buttons usually hang
+    if (here === "garden") menu.classList.add("low"); // the kitchen door is where the buttons usually hang
   };
   build();
   state.rerender = () => {
@@ -580,10 +580,10 @@ const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
 async function ch1Corridor() {
   setBg(CH1_ART.corridor);
   $("#stage").classList.add("dialog-top");
-  const khiem = ch1Actor("khiem", 800, { baseY: 1045, pose: "butler" });
-  const lai = ch1Actor("lai", 1090, { baseY: 880, pose: "nervous" });
-  const nam = ch1Actor("thimnam", 1190, { baseY: 715, pose: "cloth" });
-  ch1Actor("dong", 490, { baseY: 1050, pose: "pockets" });
+  const khiem = ch1Actor("khiem", 985, { baseY: 1045, pose: "butler" });
+  const lai = ch1Actor("lai", 785, { baseY: 880, pose: "nervous" });
+  const nam = ch1Actor("thimnam", 700, { baseY: 715, pose: "cloth" });
+  ch1Actor("dong", 1235, { baseY: 1050, pose: "pockets" });
   await Promise.all([khiem, lai, nam].map((a) => a.rig.ready));
   const talked = talkedTo();
   const spots = [];
@@ -620,7 +620,7 @@ async function ch1Corridor() {
     talked.add("thimnam");
   });
   const seen = (state.flags.seen ||= new Set());
-  spots.push(spotThen(() => check(), 1420, 640, 300, 360, async () => { // the tray table
+  spots.push(spotThen(() => check(), 200, 640, 300, 360, async () => { // the tray table
     await say(SCRIPT1.table);
     seen.add("table");
   }, () => seen.has("table")));
@@ -666,9 +666,9 @@ async function ch1Garden() {
   addProp("prop_garden_web.png", 600); // unbroken across the study window
   addProp("prop_garden_prints.png", 830); // from under the study window out to the brick path
   $("#stage").classList.add("dialog-top");
-  // Đông on the left, Vasseur on the right, as at the Bót, between the prints and the well: nothing to find is hidden.
-  ch1Actor("dong", 1065, { baseY: 1050, pose: "pockets" });
-  const vasseur = ch1Actor("vasseur", 1290, { baseY: 1040, pose: "behind" });
+  // Đông on the left, Vasseur on the right, as at the Bót, before the bare wall between the window and the kitchen: nothing to find is hidden.
+  ch1Actor("dong", 1325, { baseY: 1050, pose: "pockets", man: 650 });
+  const vasseur = ch1Actor("vasseur", 1590, { baseY: 1040, pose: "behind", man: 650 });
   await vasseur.rig.ready;
   let check = async () => {};
   const after = () => check();
@@ -682,13 +682,13 @@ async function ch1Garden() {
     });
   const seen = (state.flags.seen ||= new Set());
   const spots = [
-    spotThen(after, 186, 235, 170, 515, async () => {
+    spotThen(after, 1778, 290, 142, 470, async () => {
       await say(SCRIPT1.kitchenDoor);
       state.flags.kitchenDoorSeen = true;
     }, () => !!state.flags.kitchenDoorSeen),
-    spotThen(after, 525, 270, 215, 360, look("cu_sidewindow.jpg", "web", [540, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
-    spotThen(after, 590, 750, 380, 100, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
-    spotThen(after, 1390, 410, 260, 430, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
+    spotThen(after, 868, 255, 222, 380, look("cu_sidewindow.jpg", "web", [1120, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
+    spotThen(after, 880, 785, 190, 95, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
+    spotThen(after, 270, 410, 350, 430, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
     talkSpot(vasseur, async () => {
       seen.add("vasseurGarden");
       await say(SCRIPT1.vasseurGarden);
@@ -732,7 +732,11 @@ function showKeyRing() {
       <circle cx="668" cy="207" r="8" fill="none" stroke="${INK}" stroke-width="4"/>
       <text class="tag" x="750" y="219" text-anchor="middle" font-size="34" font-family="EB Garamond, serif" font-weight="700" fill="${INK}"></text></g>
     </svg>`;
-    return () => (box.querySelector(".tag").textContent = state.lang === "vi" ? "KHO" : "GODOWN");
+    return () => {
+      const tag = box.querySelector(".tag");
+      tag.textContent = state.lang === "vi" ? "KHO" : "GODOWN";
+      tag.setAttribute("font-size", state.lang === "vi" ? 34 : 27); // the longer word has to stay on the tag
+    };
   });
 }
 

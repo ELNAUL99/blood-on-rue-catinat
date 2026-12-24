@@ -15,7 +15,7 @@ import sys
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
@@ -276,11 +276,14 @@ def warp(layer, m):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+# The web, the prints and the smears are drawn with the kitchen on the left, then turned over: in the garden
+# the kitchen is on the right (see fix_garden_side.py).
+
 def side_window():
     base = stage('backgrounds/cu_v_sidewindow.jpg').convert('RGBA')
-    base.alpha_composite(web_and_petal())
+    base.alpha_composite(ImageOps.mirror(web_and_petal()))
     save_jpg(base, 'cu_sidewindow.jpg')
-    square(base, (500, 250, 830, 580), 'ev_web.jpg')
+    square(base, (W - 830, 250, W - 500, 580), 'ev_web.jpg')
 
 
 # ---------------- footprints ----------------
@@ -318,7 +321,7 @@ def fleck(d, x, y, r, rng):
 
 
 # Straight down on the mud below the study window (cu_v_mud): brick ledge along the top, brick path along
-# the bottom, the kitchen off to the left. In walked order: backwards from the path up to the ledge.
+# the bottom, the kitchen off to the left (turned over when it is laid on the picture). In walked order: backwards from the path up to the ledge.
 PRINTS = [(1000, 868), (915, 773), (1002, 678), (913, 583), (1000, 488), (915, 393)]
 SOLE = 160
 
@@ -370,31 +373,33 @@ def ledge_smears(base, k):
 
 def garden_web():
     """The same web on the same window, seen from the garden. Bolder lines, or it is lost at this size."""
-    close = np.float32([(332, 195), (683, 262), (312, 740), (721, 705), (508, 135)])
-    garden = np.float32([(530, 303), (714, 338), (519, 600), (737, 585), (622, 271)])
-    m, _ = cv2.findHomography(close, garden)
-    layer = warp(web_and_petal(1.9), m)
+    # the shutter's two upright joints, top and bottom, in cu_v_sidewindow and in v_garden (master pixels)
+    close = np.float32([(928, 365), (928, 980), (512, 295), (512, 1020)]) / 1.4
+    garden = np.float32([(1455, 452), (1455, 835), (1190, 452), (1190, 835)]) / 1.4
+    layer = ImageOps.mirror(warp(web_and_petal(1.7), cv2.getPerspectiveTransform(close, garden)))
     save_png(layer, 'prop_garden_web.png')
     print('  garden web box', layer.getbbox())
 
 
 def footprints():
     k = 1.4  # the master's own size, so the case-file cut stays sharp
+    marks = blank((round(W * k), round(H * k)))
+    ledge_smears(marks, k)
+    marks.alpha_composite(trail(k))
     base = Image.open(os.path.join(V3, 'backgrounds/cu_v_mud.jpg')).convert('RGBA')
-    ledge_smears(base, k)
-    base.alpha_composite(trail(k))
+    base.alpha_composite(ImageOps.mirror(marks))
     save_jpg(base.convert('RGB').resize((W, H), Image.LANCZOS), 'cu_prints.jpg')
-    square(base, tuple(round(v * k) for v in (640, 176, 1220, 756)), 'ev_footprints.jpg')
+    square(base, tuple(round(v * k) for v in (W - 1220, 176, W - 640, 756)), 'ev_footprints.jpg')
 
 
 def garden_prints():
     """The very same trail laid on the garden's ground: four points of the mud strip, seen from above and
-    in v_garden (master pixels)."""
+    on the stage in v_garden."""
     k = 2
     above = np.float32([(800, 296), (1100, 296), (1100, 957), (800, 957)]) * k
-    garden = np.float32([(753, 1146), (1057, 1064), (1376, 1102), (1180, 1212)]) / 1.4
+    garden = np.float32([(861, 794), (1025, 794), (1037, 873), (849, 873)])
     m = cv2.getPerspectiveTransform(above, garden)
-    layer = warp(trail(k), m)
+    layer = ImageOps.mirror(warp(trail(k), m))
     save_png(layer, 'prop_garden_prints.png')
     print('  garden prints box', layer.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
 
