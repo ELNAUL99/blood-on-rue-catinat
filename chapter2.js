@@ -632,12 +632,10 @@ async function ch2Catch() {
 /* ---------------- 2.5: the kitchen book; 2.6: the rickshaw puller ---------------- */
 
 async function ch2Kitchen() {
-  const NIGHT = "brightness(.68) saturate(.85)";
-  setBg("bg_v_corridor.jpg");
-  sideSeal(); // chapter1.js: the study is still under seal
-  $("#bg").style.filter = NIGHT;
-  const nam = actor("thimnam", 700, { baseY: 745, pose: "cloth", flip: true, dim: NIGHT });
-  const dong = actor("dong", 930, { baseY: 890, pose: "pockets", dim: NIGHT });
+  const NIGHT = "brightness(.86) sepia(.12)"; // lamplight
+  setBg("bg_v_kitchen_night.jpg");
+  const nam = actor("thimnam", 760, { baseY: 985, pose: "cloth", flip: true, dim: NIGHT, man: 730 });
+  const dong = actor("dong", 1795, { baseY: 1050, pose: "pockets", dim: NIGHT, man: 730 });
   await Promise.all([nam.rig.ready, dong.rig.ready]);
   const PAGES = ["page21", "page28", "page30", "hand", "checkleaf"];
   const { seen } = { seen: seenSet() };
@@ -659,7 +657,7 @@ async function ch2Kitchen() {
   });
   const place = explore({ keys: ["nam", ...PAGES], done: SCRIPT2.kitchenDone, exits: [[UI.toCorner, () => fadeTo(ch2Corner)]] });
   let bookSpot = null;
-  const layBook = () => (bookSpot ||= place.spot(PAGES, 200, 640, 300, 360, book, UI.kitchenBook)); // on the hall table
+  const layBook = () => (bookSpot ||= place.spot(PAGES, 1455, 662, 150, 72, book, UI.kitchenBook)); // on the kitchen table
   place.talk(nam, "nam", async (again) => {
     if (again) return say(SCRIPT.heard);
     await say(SCRIPT2.kitchenNam);

@@ -654,19 +654,32 @@ function boardForm4() {
   });
 }
 
-// The ground floor at the back of the villa, and the four ways into the study and the kitchen.
-const WAYS4 = { main: [612, 470, 0], side: [806, 250, 90], window: [470, 96, 0], kitchen: [1010, 96, 0] };
+// The ground floor of the villa, and the four ways into the study and the kitchen, measured from the room pictures.
+// The garden is at the top, so left and right are the other way round from bg_v_garden.jpg.
+// The study's main door is half a door from the corner of the kitchen corridor (bg_v_corridor.jpg, bg_v_study.jpg), its
+// side door near the kitchen end. The parlour's arch looks slantwise across the hall at that main door (bg_v_parlour.jpg)
+// and the dining room's at the maids' plank door (bg_v_dining.jpg). The corridor's left wall has no door and runs on a
+// little way into the hall. The front door and the stairs are in the entrance hall (bg_v_gate.jpg).
+const WAYS4 = { main: [664, 405, 0], side: [610, 277, 90], window: [765, 235, 0], kitchen: [517, 90, 0] };
 function wayPlan(L, on) {
-  const room = (x, y, w, h, name) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6eeda" stroke="#4a3622" stroke-width="10"/>${ink("print", x + w / 2, y + h / 2 + 70, 30, name, MID)}`;
-  const door = ([x, y, r], key) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-52" y="-11" width="104" height="22" fill="${on.has(key) ? "#2b5fa8" : "#d9b98a"}" stroke="#4a3622" stroke-width="4"/></g>`;
+  const room = (x, y, w, h, name, size = 26, ty = y + h / 2 + size / 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6eeda" stroke="#4a3622" stroke-width="9"/>${ink("print", x + w / 2, ty, size, name, MID)}`;
+  const door = ([x, y, r], key) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-29" y="-11" width="58" height="22" fill="${on.has(key) ? "#2b5fa8" : "#d9b98a"}" stroke="#4a3622" stroke-width="4"/></g>`;
+  const gap = (x, y, w, fill = "#e3d2a8") => `<rect x="${x}" y="${y - 8}" width="${w}" height="16" fill="${fill}"/>`;
+  const steps = Array.from({ length: 9 }, (_, i) => `M${852 + i * 16} 548 V617`).join(" ");
   return `<rect width="1400" height="720" fill="#ecdfc0"/><rect x="14" y="14" width="1372" height="692" fill="none" stroke="#6d5534" stroke-width="5"/>
-    ${ink("print", 700, 60, 26, L("VƯỜN SAU", "BACK GARDEN"), MID)}
-    ${room(300, 96, 506, 374, L("PHÒNG LÀM VIỆC", "STUDY"))}${room(900, 96, 330, 374, L("BẾP", "KITCHEN"))}
-    <rect x="806" y="96" width="94" height="374" fill="#e3d2a8" stroke="#4a3622" stroke-width="6"/><g transform="translate(862 380) rotate(-90)">${ink("body", 0, 0, 24, L("hành lang bếp", "kitchen corridor"), MID)}</g>
-    <rect x="300" y="470" width="930" height="120" fill="#e3d2a8" stroke="#4a3622" stroke-width="6"/>${ink("print", 900, 540, 28, L("SẢNH", "HALL"), MID)}
-    <path d="M1010 84 V20" stroke="#b4694a" stroke-width="44" opacity=".55"/>${ink("body", 1046, 44, 22, L("lối lát gạch", "brick path"))}
+    ${ink("print", 235, 130, 26, L("VƯỜN SAU", "BACK GARDEN"), MID)}
+    <path d="M517 80 V50 H1382" fill="none" stroke="#b4694a" stroke-width="34" opacity=".55"/>${ink("body", 1000, 98, 22, L("lối lát gạch", "brick path"))}
+    <rect x="490" y="235" width="120" height="170" fill="#e3d2a8" stroke="#4a3622" stroke-width="6"/><rect x="230" y="405" width="770" height="80" fill="#e3d2a8" stroke="#4a3622" stroke-width="6"/>
+    ${room(230, 235, 260, 85, L("PHÒNG ĐỂ ĐỒ ĂN", "PANTRY"), 22)}${room(230, 320, 260, 85, L("PHÒNG NGƯỜI LÀM", "MAIDS' ROOM"), 22)}
+    ${room(610, 235, 390, 170, L("PHÒNG LÀM VIỆC", "STUDY"), 28, 352)}${room(440, 90, 275, 145, L("BẾP", "KITCHEN"), 28, 190)}
+    ${room(230, 485, 215, 140, L("PHÒNG ĂN", "DINING ROOM"), 22)}${room(445, 485, 212, 140, L("PHÒNG KHÁCH", "PARLOUR"), 22)}${room(657, 485, 343, 140, L("CẦU THANG", "STAIRS"), 26, 530)}
+    <path d="M846 548 H995 M846 548 V620 ${steps}" fill="none" stroke="#4a3622" stroke-width="4"/>
+    <rect x="230" y="625" width="770" height="50" fill="#d8c79d" stroke="#4a3622" stroke-width="5"/>${ink("body", 615, 658, 22, L("hiên", "veranda"), MID)}
+    ${gap(497, 405, 106)}${gap(534, 235, 66)}${gap(446, 235, 38, "#f6eeda")}${gap(428, 405, 50)}${gap(362, 485, 62)}${gap(574, 485, 62)}${gap(700, 485, 70)}${gap(280, 625, 70, "#d8c79d")}${gap(495, 625, 70, "#d8c79d")}${gap(700, 625, 70, "#d8c79d")}
+    <path d="M490 400 V442" stroke="#4a3622" stroke-width="9"/>
+    <g transform="translate(558 322) rotate(-90)">${ink("body", 0, 0, 21, L("hành lang bếp", "kitchen corridor"), MID)}</g>${ink("print", 850, 454, 26, L("SẢNH", "HALL"), MID)}
     ${Object.entries(WAYS4).map(([k, w]) => door(w, k)).join("")}
-    ${ink("body", 612, 512, 22, L("cửa chính", "main door"), MID)}${ink("body", 700, 256, 22, L("cửa ngách", "side door"), MID)}${ink("body", 470, 136, 22, L("cửa sổ", "window"), MID)}${ink("body", 1010, 136, 22, L("cửa bếp", "kitchen door"), MID)}`;
+    ${ink("body", 664, 446, 22, L("cửa chính", "main door"), MID)}${ink("body", 630, 285, 22, L("cửa ngách", "side door"))}${ink("body", 765, 274, 22, L("cửa sổ", "window"), MID)}${ink("body", 517, 128, 22, L("cửa bếp", "kitchen door"), MID)}`;
 }
 function wayForm() {
   const on = new Set();

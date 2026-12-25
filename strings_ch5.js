@@ -334,7 +334,7 @@ const POINTS5_LAI = [
       { who: "dong", to: "lai", vi: "Dưới móng tay cha tôi có một góc bìa. Có một phút chỉ mình Lài ở đó với cha tôi. Tới sáng hôm sau, cần cả hai tay ôm đồ vải mà Lài vẫn để một tay ở đây. Lài lấy cái gì?", en: "A corner under his nail. You had him to yourself for a minute. Even the next morning, when you needed both hands for the linen, you kept one here. What did you take?" },
       { who: "lai", to: "dong", vi: "Con sợ cậu chôn luôn theo ông chủ.", en: "I was afraid you'd put him in the ground with it." },
       { who: "narr", swap: "book", vi: "Cô mở một cuốn kinh nhỏ.", en: "She opens a little prayer book." },
-      { who: "lai", to: "dong", vi: "Cậu đi rồi con mới lấy trong túi tạp dề ra.", en: "I took it out of my apron when you went away." },
+      { who: "lai", to: "dong", vi: "Cậu đi rồi con mới lấy trong túi áo ra.", en: "I took it out of my pocket when you went away." },
     ],
     wrong: WRONG5.took,
     hints: [

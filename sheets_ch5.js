@@ -49,7 +49,7 @@ const LAI5 = [
   ["left", ["LỜI KHAI CHUNG", "JOINT ACCOUNT"], ["“Ông Khiêm đi gọi dây nói. Thím Năm đi lấy nước.”", "“Mr Khiêm went to telephone. Thím Năm fetched water.”"]],
   ["alone", ["LÀI", "LÀI"], ["“Con ở một mình với ông chừng một phút.”", "“I had a minute alone with him.”"]],
   ["key5", ["LÀI · 15/9", "LÀI · 15 SEPT"], ["“Vô phòng là ông cứ để chìa cắm trong ổ phía trong.”", "“He'd leave the key in the lock inside.”"]],
-  ["apron", ["GHI TẠI BIỆT THỰ · 15/9", "NOTED AT THE VILLA · 15 SEPT"], ["Ôm chồng đồ vải bên hông. Một tay vẫn che túi tạp dề.", "A pile of linen on her hip. One hand stays over her apron pocket."]],
+  ["apron", ["GHI TẠI BIỆT THỰ · 15/9", "NOTED AT THE VILLA · 15 SEPT"], ["Ngồi nhặt rau trong bếp. Một tay cứ che túi áo.", "Picking over greens in the kitchen. One hand over the pocket of her blouse."]],
 ];
 const KITCHEN5 = [
   ["market5", ["THÍM NĂM · 16/9", "THÍM NĂM · 16 SEPT"], ["“Tiền chợ thím ghi.”", "“I put down the market money.”"]],
@@ -88,20 +88,20 @@ Object.assign(SHEET.c4seo, {
 
 /* ---------- the garden plan ---------- */
 
-const DIG5 = { stove: [1010, 150, 130, 110], well: [236, 470, 150, 150], soil: [590, 640, 330, 100], river: [420, 826, 560, 74] };
+const DIG5 = { stove: [776, 300, 124, 128], well: [195, 366, 148, 148], soil: [590, 640, 330, 100], river: [420, 826, 560, 74] };
 function gardenPlan5(L, on = "") {
   const wall = (x, y, w, h, fill = "#f6eeda") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#4a3622" stroke-width="9"/>`;
   const ring = ([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="none" stroke="#b2331f" stroke-width="7"/>`;
   return `<rect width="1500" height="920" fill="#ecdfc0"/><rect x="12" y="12" width="1476" height="896" fill="none" stroke="#6d5534" stroke-width="5"/>
-    ${wall(140, 50, 520, 270)}${wall(660, 50, 130, 270, "#e3d2a8")}${wall(790, 50, 390, 270)}
-    ${ink("print", 400, 180, 30, L("PHÒNG LÀM VIỆC", "STUDY"), MID)}${ink("print", 880, 120, 28, L("BẾP", "KITCHEN"), MID)}<g transform="translate(735 190) rotate(-90)">${ink("body", 0, 0, 23, L("hành lang bếp", "kitchen corridor"), MID)}</g>
-    <g transform="translate(1075 205)"><rect x="-46" y="-32" width="92" height="64" fill="#a7795a" stroke="#4a3622" stroke-width="5"/><circle cx="-20" r="13" fill="#4a3622"/><circle cx="20" r="13" fill="#4a3622"/></g>${ink("body", 1075, 268, 23, L("lò bếp", "stove"), MID)}
-    <rect x="140" y="322" width="780" height="26" fill="#c98a68" stroke="#4a3622" stroke-width="4"/><path d="M420 335 H880" stroke="#5b3b22" stroke-width="7" stroke-dasharray="26 16" opacity=".55"/>${ink("body", 790, 382, 22, L("gờ gạch, vệt bùn", "brick ledge, smears"), MID)}
-    <rect x="370" y="306" width="110" height="24" fill="#9fc0be" stroke="#4a3622" stroke-width="4"/>${ink("body", 425, 296, 22, L("cửa sổ", "window"), MID)}
-    <rect x="930" y="312" width="100" height="46" fill="#b98f63" stroke="#4a3622" stroke-width="5"/>${ink("body", 1046, 350, 22, L("bậc thềm bếp", "kitchen step"))}
-    <path d="M980 360 V440 H310 V470" fill="none" stroke="#b4694a" stroke-width="42" opacity=".6"/>${ink("body", 680, 448, 23, L("lối lát gạch", "brick path"), MID)}
-    ${[352, 368, 384, 400].map((y, i) => `<ellipse cx="${i % 2 ? 414 : 434}" cy="${y + 4}" rx="6" ry="9" fill="#5b3b22"/>`).join("")}
-    <circle cx="310" cy="535" r="58" fill="#b4694a" stroke="#4a3622" stroke-width="6"/><circle cx="310" cy="535" r="38" fill="#2f3b3a"/><path d="M282 500 L356 520 L340 572 L268 552 Z" fill="#b98f63" stroke="#4a3622" stroke-width="5" opacity=".9"/>${ink("body", 310, 628, 24, L("giếng · xem hình kèm", "well · see the view"), MID)}
+    ${wall(165, 50, 515, 200)}${wall(680, 50, 156, 200, "#e3d2a8")}${wall(836, 50, 344, 100)}${wall(836, 150, 344, 100)}${wall(545, 250, 355, 220)}<rect x="692" y="242" width="86" height="16" fill="#e3d2a8"/><rect x="844" y="242" width="48" height="16" fill="#f6eeda"/>
+    ${ink("print", 412, 150, 30, L("PHÒNG LÀM VIỆC", "STUDY"), MID)}${ink("print", 1008, 110, 25, L("PHÒNG NGƯỜI LÀM", "MAIDS' ROOM"), MID)}${ink("print", 1008, 209, 25, L("PHÒNG ĐỂ ĐỒ ĂN", "PANTRY"), MID)}${ink("print", 655, 375, 28, L("BẾP", "KITCHEN"), MID)}<g transform="translate(766 150) rotate(-90)">${ink("body", 0, 0, 23, L("hành lang bếp", "kitchen corridor"), MID)}</g>
+    <g transform="translate(838 348)"><rect x="-46" y="-32" width="92" height="64" fill="#a7795a" stroke="#4a3622" stroke-width="5"/><circle cx="-20" r="13" fill="#4a3622"/><circle cx="20" r="13" fill="#4a3622"/></g>${ink("body", 838, 410, 23, L("lò bếp", "stove"), MID)}
+    <path d="M165 252 H543 V474 H745 V498 H519 V276 H165 Z" fill="#c98a68" stroke="#4a3622" stroke-width="4"/><path d="M470 264 H531 V486 H735" fill="none" stroke="#5b3b22" stroke-width="7" stroke-dasharray="26 16" opacity=".55"/>${ink("body", 632, 527, 22, L("gờ gạch, vệt bùn", "brick ledge, smears"), MID)}
+    <rect x="415" y="236" width="96" height="24" fill="#9fc0be" stroke="#4a3622" stroke-width="4"/>${ink("body", 463, 226, 22, L("cửa sổ", "window"), MID)}
+    <rect x="743" y="462" width="94" height="46" fill="#b98f63" stroke="#4a3622" stroke-width="5"/>${ink("body", 852, 505, 22, L("bậc thềm bếp", "kitchen step"))}
+    <path d="M790 508 V560 M930 560 H18" fill="none" stroke="#b4694a" stroke-width="42" opacity=".6"/>${ink("body", 560, 568, 23, L("lối lát gạch", "brick path"), MID)}${ink("body", 34, 610, 22, L("← ra cổng vườn", "← to the garden gate"))}
+    ${[300, 345, 390, 435, 480, 525].map((y, i) => `<ellipse cx="${i % 2 ? 450 : 470}" cy="${y}" rx="6" ry="9" fill="#5b3b22"/>`).join("")}
+    <circle cx="269" cy="440" r="58" fill="#b4694a" stroke="#4a3622" stroke-width="6"/><circle cx="269" cy="440" r="38" fill="#2f3b3a"/><path d="M241 405 L315 425 L299 477 L227 457 Z" fill="#b98f63" stroke="#4a3622" stroke-width="5" opacity=".9"/>${ink("body", 269, 352, 22, L("giếng · xem hình kèm", "well · see the view"), MID)}
     <g>${[0, 1, 2].map((i) => `<rect x="${606 + i * 104}" y="654" width="90" height="72" rx="14" fill="#a9b27c" stroke="#4a3622" stroke-width="4"/><path d="M${622 + i * 104} 674 h58 M${622 + i * 104} 692 h58 M${622 + i * 104} 710 h58" stroke="#6d7a45" stroke-width="5"/>`).join("")}</g>${ink("body", 755, 766, 24, L("luống cây", "garden beds"), MID)}
     <path d="M20 838 C400 812 1000 860 1480 826 V900 H20 Z" fill="#9fc0be"/>${ink("print", 700, 880, 26, L("SÔNG", "RIVER"), MID)}
     ${leafPaper(1080, 420, 380, 350, PAPER_CREAM)}${ink("print", 1270, 466, 25, L("KHÁM VƯỜN · 14–15/9", "GARDEN SURVEY · 14–15 SEPT"), `${MID} textLength="336" lengthAdjust="spacingAndGlyphs"`)}${lineBox(1104, 486, 336, 276, 26, "clerk", L("Trong lò bếp không có tro vải.<br>Luống cây không có chỗ nào mới đào.<br>Không có dấu chân đi về phía sông.", "No cloth ash in the stove.<br>No fresh digging in the beds.<br>No trail towards the river."))}

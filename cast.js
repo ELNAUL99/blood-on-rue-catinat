@@ -9,7 +9,7 @@ Object.assign(CH1_HEIGHT, {
   nguyen: 0.98, hanh: 0.89, thai: 0.93, van: 0.92, seo: 0.97, bertrand: 1, girard: 1.04,
 });
 // Pictures that are not of someone standing: their height against the same person on their feet.
-const POSE_TALL = { hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29, nguyen_hurt: 0.8, ut_court: 0.82, dong2_cell: 0.78, dong2_table: 0.96 };
+const POSE_TALL = { lai2_greens: 0.74, hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29, nguyen_hurt: 0.8, ut_court: 0.82, dong2_cell: 0.78, dong2_table: 0.96 };
 for (const who of ["ba", "lyvan", "hoa", "ut", "constable", "bayghe", "map", "fabre", "bachin", "merchant", "nurse", "nguyen", "hanh", "thai", "van", "seo", "bertrand", "girard"]) RIG_FACES[who] = { neutral: "" };
 
 function pictureActor(cid, x, { baseY = 1040, flip = false, hidden = false, pose, man = MAN, dim = "", tall = 0 } = {}) {

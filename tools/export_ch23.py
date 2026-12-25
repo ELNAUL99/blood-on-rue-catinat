@@ -56,13 +56,14 @@ POSES = {
     "merchant": {"worried": "merchant/merchant.pose.worried"},
     "nurse": {"towel": "nurse/nurse.pose.towel"},
     "khiem2": {"camen": "khiem/khiem.pose.camen", "rail": "khiem/khiem.pose.rail", "confess": "khiem/khiem.pose.confess"},
-    "tu2": {"coffee": "tu/tu.pose.coffee", "carrier": "tu/tu.pose.carrier"},
-    "lai2": {"book": "lai/lai.pose.book"},
+    "tu2": {"stand": "tu/tu.pose.stand", "coffee": "tu/tu.pose.coffee", "carrier": "tu/tu.pose.carrier"},
+    "lai2": {"book": "lai/lai.pose.book", "greens": "lai/lai.pose.greens"},
+    "thimnam2": {"ladle": "thimnam/thimnam.pose.ladle"},
     "lemaire2": {"cane": "lemaire/lemaire.pose.cane"},
     "vasseur2": {"bundle": "vasseur/vasseur.pose.bundle"},
     "seo": {"smug": "seo/seo.pose.smug", "shaken": "seo/seo.pose.shaken"},
     "bertrand": {"listen": "bertrand/bertrand.pose.listen", "rule": "bertrand/bertrand.pose.rule"},
-    "girard": {"paper": "girard/girard.pose.paper", "point": "girard/girard.pose.point"},
+    "girard": {"paper": "girard/girard.pose.paper", "point": "girard/girard.pose.point", "taken": "girard/girard.pose.taken"},
     "nguyen": {"notes": "nguyen/nguyen.pose.notes", "hurt": "nguyen/nguyen.pose.hurt", "plate": "nguyen/nguyen.pose.plate"},
     "hanh": {"proofs": "hanh/hanh.pose.proofs", "headset": "hanh/hanh.pose.headset", "firm": "hanh/hanh.pose.firm"},
     "thai": {"desk": "thai/thai.pose.desk", "glasses": "thai/thai.pose.glasses", "receiver": "thai/thai.pose.receiver"},
@@ -278,13 +279,13 @@ def clear_hair(fig):
 
 
 # Drawn facing right; the game expects every figure to face left.
-FACING_RIGHT = {"nguyen_hurt", "van_court"}
+FACING_RIGHT = {"thimnam2_ladle", "lai2_greens", "nguyen_hurt", "van_court"}
 
 
 def pose_group(cid):
     info = {}
     for i, (pose, src) in enumerate(POSES[cid].items()):
-        fig = cut(V3 / "characters" / (src + ".jpg"), 3 if cid == "dong2" else 24)
+        fig = cut(V3 / "characters" / (src + ".jpg"), 3 if cid == "dong2" else 6 if pose == "greens" else 24)
         if i == 0 and not cid.endswith("2"):
             portrait(cid, fig)
         if cid == "dong2":

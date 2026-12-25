@@ -8,7 +8,8 @@ Object.assign(UI, {
   toCorridor: { vi: "Hành lang bếp", en: "Kitchen corridor" },
   toParlour: { vi: "Phòng khách", en: "Parlour" },
   toGarden: { vi: "Vườn sau", en: "Back garden" },
-  toLedger: { vi: "Bàn bếp", en: "Kitchen table" },
+  toKitchen: { vi: "Nhà bếp", en: "Kitchen" },
+  toLedger: { vi: "Xem cuốn sổ", en: "Look at the book" },
   lookDesk: { vi: "Xem mặt bàn", en: "Look over the desk" },
   lookFloor: { vi: "Xem sàn gần cửa", en: "Look at the floor by the door" },
   lookDoor: { vi: "Xem cánh cửa", en: "Examine the door itself" },
@@ -270,7 +271,7 @@ const SCRIPT1 = {
   ],
   // the cutscene that follows the dinner (bg per line)
   afterDinner: [
-    { who: "narr", bg: "bg_v_corridor.jpg", vi: "Dưới bếp, Thím Năm ngừng tay, lắng nghe tiếng la lối vọng xuống.", en: "In the kitchen, Thím Năm stops working and listens to the shouting." },
+    { who: "narr", bg: "bg_v_corridor_before.jpg", vi: "Dưới bếp, Thím Năm ngừng tay, lắng nghe tiếng la lối vọng xuống.", en: "In the kitchen, Thím Năm stops working and listens to the shouting." },
     { who: "narr", bg: "bg_v_gate.jpg", fx: "rain", vi: "Đông bước ra cổng trước, đóng sầm cổng. Lài nhìn theo qua cửa sổ bếp.", en: "Đông walks out of the front gate and slams it. From the kitchen window, Lài watches him go." },
     { who: "narr", vi: "Đông một mình bên bờ sông.", en: "Đông, alone by the river." },
     { who: "narr", vi: "19 giờ 20. Đông quay về để xin lỗi cha. Vừa tới cổng đã nghe tiếng Lài khóc vọng ra từ phòng làm việc của cha.", en: "7:20 p.m. Đông comes back to apologise to his father. At the gate he hears Lài crying from his father's study." },
@@ -328,23 +329,24 @@ const SCRIPT1 = {
   },
   // 1.6 — corridor and kitchen
   corridorIntro: [{ who: "dong", face: "thinking", vi: "(Hành lang bếp. Cái bàn để khay trà, cửa ngách phòng cha, và cửa bếp.)", en: "(The kitchen corridor. The table for the tea tray, the side door to Father's study, the kitchen door.)" }],
+  kitchenIntro: [{ who: "dong", face: "thinking", vi: "(Nhà bếp. Thím Năm đang nấu cháo, con Lài phụ nhặt rau. Cuốn sổ chi tiêu nằm trên bàn.)", en: "(The kitchen. Thím Năm has porridge on, and Lài is helping with the greens. The household account book is on the table.)" }],
   parlourIntro: [{ who: "dong", face: "thinking", vi: "(Phòng khách. Chú Tư tới, đang đợi mình.)", en: "(The parlour. Uncle Tư has come over and is waiting for me.)" }],
   khiem: [
     { who: "khiem", face: "sorrow", vi: "Cậu Đông. Tôi rất tiếc.", en: "Master Đông. I'm so sorry." },
     { who: "khiem", vi: "Bảy giờ kém mười lăm tôi bưng trà. Rồi vô phòng để đồ ăn. Tôi tỉa bấc đèn rồi cất kéo. Lúc tôi ngồi xuống là bảy giờ lẻ năm.", en: "Tea at a quarter to seven. Then the pantry. I trimmed the wicks and put the shears away. Five past when I sat down." },
-    { who: "khiem", vi: "Sáng giờ cậu chưa ăn gì hết phải hôn? Cậu ngồi đi.", en: "You haven't had breakfast, have you? Sit down." },
+    { who: "khiem", vi: "Sáng giờ cậu chưa ăn gì hết phải hôn? Cậu vô bếp ngồi đi.", en: "You haven't had breakfast, have you? Go and sit down in the kitchen." },
   ],
   khiemRing: [
-    { who: "narr", vi: "Lúc ông với tay lấy chén, cả chùm chìa khoá ở thắt lưng phơi ra.", en: "As he reaches for a bowl, the whole ring at his belt comes into view." },
+    { who: "narr", vi: "Lúc ông đưa tay chỉ về phía bếp, vạt áo hở ra, cả chùm chìa khoá ở thắt lưng phơi ra.", en: "As he holds out an arm towards the kitchen, his jacket falls open and the whole ring at his belt comes into view." },
     { who: "narr", vi: "Năm chìa, năm thẻ xương: kho, cổng, sân, cân, xe. Toàn cửa ngoài hãng. Không chiếc nào là chìa phòng làm việc.", en: "Five keys, five bone tags: godown, gate, yard, scales, carts. All doors down at the company. None of them fits the study lock." },
   ],
-  khiemAgain: [{ who: "khiem", face: "tense", vi: "Cậu ngồi đi. Để tôi lấy chén.", en: "Sit down. Let me get you a bowl." }],
+  khiemAgain: [{ who: "khiem", face: "tense", vi: "Cậu vô bếp ngồi đi. Thím Năm nấu cháo sắp xong rồi.", en: "Go and sit down in the kitchen. Thím Năm has porridge nearly ready." }],
   lai: [
     { who: "lai", face: "crying", vi: "Cậu Đông…", en: "Master Đông…" },
     { who: "lai", vi: "Từ hồi ông chủ cho thay ổ khoá, có một chìa hà. Vô phòng là ông cứ để chìa cắm trong ổ phía trong.", en: "Only one key since he had the lock changed. He'd leave it in the lock inside." },
     { who: "lai", face: "frightened", vi: "Bảy giờ con đang châm đèn ngoài sảnh. Con nghe tiếng ho đó. Con đâu có thấy ông.", en: "At seven I was lighting the hall lamps. I heard that cough. I didn't see him." },
     { who: "lai", vi: "Lúc người ta đi kêu cứu, con cứ đứng đó. Con không đụng tới cái gì hết.", en: "When they went for help I just stood there. I touched nothing." },
-    { who: "narr", vi: "Lài xốc chồng đồ vải tựa bên hông. Một tay vẫn che túi tạp dề. Mấy chìa tủ đồ vải nhỏ bằng đồng thau treo trên một sợi dây.", en: "She shifts a pile of linen against her hip. One hand stays over her apron pocket. The little brass linen keys hang from a cord." },
+    { who: "narr", vi: "Lài buông cọng rau xuống rổ. Một tay đưa lên che túi áo. Mấy chìa tủ đồ vải nhỏ bằng đồng thau treo trên một sợi dây.", en: "She lets a stem of greens drop into the basket. One hand goes up to cover the pocket of her blouse. The little brass linen keys hang from a cord." },
   ],
   laiLamp: [{ who: "lai", vi: "Hồi bảy giờ khói lên dữ lắm. Có ai tỉa bấc đâu. Đầu bấc cây nào cũng còn nguyên cục than đen đóng từ hồi trước.", en: "Smoked something awful at seven. Nobody had trimmed those wicks. The old black crust was still on every one." }],
   laiAgain: [{ who: "lai", face: "crying", vi: "Con khai hết rồi, cậu…", en: "I've told you all I know, sir…" }],
@@ -354,12 +356,12 @@ const SCRIPT1 = {
     { who: "thimnam", face: "worried", vi: "Thím với nó về tới thì ông Khiêm ngồi đó rồi. Thím với ổng đang đập nước đá thì con Lài kêu.", en: "When we got back Mr Khiêm was sitting there. We were chipping the ice when Lài called." },
     { who: "narr", vi: "Thím chỉ có một chiếc chìa, chìa phòng để đồ ăn, buộc ở dải lưng.", en: "Her single key, to the pantry, is tied to her sash." },
   ],
-  thimnamAgain: [{ who: "thimnam", face: "smile", vi: "Lát thím nấu cháo cho cậu. Đừng có bỏ bữa.", en: "I'll make you some rice porridge later. Don't skip meals." }],
+  thimnamAgain: [{ who: "thimnam", face: "smile", vi: "Cháo gần chín rồi. Cậu đừng có bỏ bữa.", en: "The porridge is nearly done. Don't skip meals." }],
   table: [{ who: "dong", face: "thinking", vi: "Cái bàn cuối hành lang. Sáu giờ ba mươi lăm khay trà nằm ở đây. Bảy giờ lẻ năm thì không còn.", en: "The table in the corridor. At 6:35 the tray was here. By 7:05 it was gone." }],
   ledger: [
     { who: "thimnam", vi: "Tiền chợ thím ghi. Đồ vải con Lài lo. Đồ trong kho ông Khiêm lo. Ngày chót mỗi tháng đem nguyên cuốn lên văn phòng hãng. Trên đó coi xong mới gởi trả.", en: "I put down the market money. Lài does the linen. Mr Khiêm does the stores. Last day of the month the whole book goes to the company office. They send it back when they've checked it." },
     { who: "dong", face: "thinking", vi: "(Cả mục đồ vải lẫn mục kho đều bị cha đánh dấu hỏi bằng bút chì.)", en: "(Father has queried both the linen and the stores, in pencil.)" },
-    { who: "dong", face: "thinking", vi: "(Có tờ bị cắt mất rồi. Vết cắt thẳng băng, ngang qua dãy số. Ai lấy tờ biên nhận này làm gì?)", en: "(One leaf is gone. A clean, straight cut, right through a line of figures. Who would want an old receipt?)" },
+    { who: "dong", face: "thinking", vi: "(Mặt trước tờ nào cũng là biên nhận cha ký. Có một tờ bị cắt mất, dao cắt thẳng băng, ngang qua dãy số. Ai lấy tờ biên nhận cũ có chữ ký của cha làm gì?)", en: "(Every leaf has a receipt on its face, signed by Father. One has been cut out with a knife, straight through a line of figures. Who would want an old receipt with Father's signature on it?)" },
   ],
   tu: [
     { who: "tu", face: "concerned", vi: "Mấy tuần nay cha mày lo lắm. Cứ nhắc “sổ sách”. Có lần còn chửi “lũ chó Mật thám”.", en: "My brother had been worried for weeks. Kept saying “the books”. Once he cursed “those Sûreté dogs”." },
@@ -373,12 +375,12 @@ const SCRIPT1 = {
   web: [
     { who: "dong", face: "thinking", vi: "Tơ nhện giăng liền từ mép cánh cửa chớp bên không có bản lề sang khung cố định. Giữa mạng có một cánh hoa giấy khô.", en: "Unbroken threads cross from the free edge of the shutter to the fixed frame. A dry bougainvillea petal hangs in the middle." },
     { who: "lai", vi: "Cậu thấy cái cánh hoa đó hôn? Hồi chưa dọn cơm, con tính quơ chổi quét đi. Thấy nó giăng khéo quá, con lại thôi.", en: "See that petal? I went to brush it off before supper. Then I saw what a pretty thing she'd spun and left it." },
-    { who: "narr", give: "web", vi: "Từ lối đi, nghe tiếng đồng hồ ngoài sảnh vọng qua các lá chớp.", en: "From the passage you can hear the hall clock through the slats." },
+    { who: "narr", give: "web", vi: "Đứng ngoài cửa sổ vẫn nghe tiếng đồng hồ ngoài sảnh vọng qua các lá chớp.", en: "Standing outside the window, you can hear the hall clock through the slats." },
   ],
   prints: [
     { who: "dong", face: "thinking", vi: "Ngay dưới cửa sổ phòng cha. Mái hiên che nên dấu còn nguyên, khớp với bản vẽ của cảnh sát. Chỉ có một dãy, từ chân tường ra lối gạch.", en: "Right below Father's window. The eaves kept the rain off, so they match the police sketch. Just the one line, from the wall to the brick path." },
     { who: "dong", face: "thinking", give: "footprints", vi: "Mũi giày hướng ra lối gạch. Bước rất ngắn, gót lún sâu, mũi lún cạn. Bùn bắn ra sau từng gót. Đế cao su trơn.", en: "Toes towards the path. Very short strides, deep heels, shallow toes. Mud kicked back behind each heel. Smooth rubber soles." },
-    { who: "dong", face: "thinking", vi: "Từ bếp ra giếng rồi ra lối hông đều có gạch, đâu ai cần đạp bùn. Chỉ người trèo ra từ cửa sổ này mới phải đi qua đây.", en: "From the kitchen to the well to the side passage, it's brick all the way. Nobody needs to step in the mud. Only someone climbing out of this window would have to cross it." },
+    { who: "dong", face: "thinking", vi: "Từ bếp ra giếng rồi ra tới cổng vườn đều có gạch, đâu ai cần đạp bùn. Chỉ người trèo ra từ cửa sổ này mới phải đi qua đây.", en: "From the kitchen to the well and on to the garden gate, it's brick all the way. Nobody needs to step in the mud. Only someone climbing out of this window would have to cross it." },
     { who: "dong", face: "thinking", vi: "Trên gờ gạch ở chân tường cũng có vài vệt bùn. Càng về phía bếp càng mờ.", en: "There are smears of mud on the brick ledge too, along the foot of the wall. They get fainter towards the kitchen." },
   ],
   well: [

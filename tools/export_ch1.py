@@ -14,6 +14,9 @@ OUT = ROOT / "web-demo" / "assets"
 BACKGROUNDS = {
     "backgrounds/v_study.day.jpg": "bg_v_study.jpg",
     "backgrounds/v_corridor.jpg": "bg_v_corridor.jpg",
+    "backgrounds/v_corridor.before.jpg": "bg_v_corridor_before.jpg",
+    "backgrounds/v_kitchen.jpg": "bg_v_kitchen.jpg",
+    "backgrounds/v_kitchen.night.jpg": "bg_v_kitchen_night.jpg",
     "backgrounds/v_garden.jpg": "bg_v_garden.jpg",
     "backgrounds/v_dining.jpg": "bg_v_dining.jpg",
     "backgrounds/v_parlour.jpg": "bg_v_parlour.jpg",

@@ -8,17 +8,17 @@
 const CH1_ART = {
   study: "bg_v_study.jpg",
   corridor: "bg_v_corridor.jpg",
+  kitchen: "bg_v_kitchen.jpg",
   garden: "bg_v_garden.jpg",
   dining: "bg_v_dining.jpg",
   parlour: "bg_v_parlour.jpg",
   gate: "bg_v_gate.jpg",
   room: "bg_bot_room.jpg",
   desk: "bg_bot_desk.jpg",
-  sealed: "bg_v_hall_sealed.jpg",
   arrival: "cg_1_arrival.jpg",
   argument: "cg_1_argument.jpg",
 };
-const CH1_VIEWS = ["closeup_desk.jpg", "cu_floor.jpg", "cu_floor_splinter.png", "cu_floor_keyshadow.png", "cu_floor_key.png", "cu_hinge.jpg", "cu_latch.jpg", "cu_latch_shadow.png", "cu_latch_lever.png", "cu_latch_front.png", "cu_latch_lift.png", "cu_latch_palm.png", "prop_side_seal.png", "cu_ledger.jpg", "cu_sidewindow.jpg", "cu_prints.jpg", "cu_well.jpg", "kh_empty.jpg", "kh_key.jpg"];
+const CH1_VIEWS = ["closeup_desk.jpg", "cu_floor.jpg", "cu_floor_splinter.png", "cu_floor_keyshadow.png", "cu_floor_key.png", "cu_hinge.jpg", "cu_latch.jpg", "cu_latch_shadow.png", "cu_latch_lever.png", "cu_latch_front.png", "cu_latch_lift.png", "cu_latch_palm.png", "prop_kitchen_pot.png", "prop_hall_lai.png", "cu_ledger.jpg", "cu_sidewindow.jpg", "cu_prints.jpg", "cu_well.jpg", "kh_empty.jpg", "kh_key.jpg"];
 
 function setBg(file) {
   $("#bg").src = A(file);
@@ -378,7 +378,7 @@ async function ch1Desk() {
   deskNotices();
   $("#btn-case").hidden = false;
   // Đông is here too: both men are talking to him.
-  const tu = ch1Actor("tu", 640, { baseY: 1040 });
+  const tu = pictureActor("tu2", 640, { baseY: 1040, pose: "stand" });
   const dong = ch1Actor("dong", 1010, { baseY: 1045, pose: "folded", face: "sad" });
   const vasseur = ch1Actor("vasseur", 1450, { baseY: 1030, pose: "behind" });
   // "At the door, Uncle Tư slips Đông the file": the two have left the captain at the counter.
@@ -579,23 +579,23 @@ async function jarCatch(view) {
   view.classList.remove("acting");
 }
 
-// The police seals. The bands are painted blank and lettered here in the player's language; the matrices for
-// the side door come from tools/build_seals.py.
+// The police seals. The bands are painted blank and lettered here in the player's language. One picture shows both
+// of the study's doors: the broken main door on the hall, facing us, and the side door at the corridor's kitchen end.
 const SEAL_INK = "#3a2a20";
 const sealText = (words, at, size) => `<text transform="${at}" y="${size * 0.35}" font-size="${words.startsWith("M") ? size * 0.88 : size}" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" letter-spacing="1" style="fill:${SEAL_INK}">${words}</text>`;
 const sealWords = (L) => L("MẬT THÁM — NIÊM PHONG", "SÛRETÉ — POLICE SEAL");
-function sideSeal() {
-  addProp("prop_side_seal.png", 1);
-  return letters($("#world"), (L) => sealText(sealWords(L), "matrix(.555 -.06 .028 .876 1385.3 485.8)", 19)
-    + sealText(sealWords(L), "matrix(.556 .193 -.042 .867 1386.9 728.1)", 19), 2);
+function hallSeals() {
+  return letters($("#world"), (L) => sealText(sealWords(L), "matrix(.996 -.091 0 1 1400 485)", 17)
+    + sealText(sealWords(L), "matrix(.997 .077 0 1 1399 751)", 17)
+    + L("MẬT THÁM|NIÊM PHONG", "SÛRETÉ|POLICE SEAL").split("|").map((w, i) => sealText(w, `matrix(.56 -.237 0 1 861 ${506 + i * 10})`, 9)).join(""));
 }
 function parlourBg() {
   setBg(CH1_ART.parlour); // across the hall: the study's broken door, sealed
   letters($("#world"), (L) => sealText(sealWords(L), "matrix(.126 -.017 0 .38 193 561)", 19) + sealText(sealWords(L), "matrix(.126 -.009 0 .386 192 677)", 19));
 }
 async function ch1Sealed() {
-  setBg(CH1_ART.sealed);
-  letters($("#world"), (L) => sealText(sealWords(L), "matrix(.47 -.175 0 1 1368 463)", 19) + sealText(sealWords(L), "matrix(.46 .216 0 1 1364 779)", 19));
+  setBg(CH1_ART.corridor);
+  hallSeals();
   await wait(900);
   await say(SCRIPT1.studySeal);
   fadeTo(ch1Corridor);
@@ -625,17 +625,18 @@ const boardReady = () =>
   ["khiem", "lai", "thimnam", "tu"].every((k) => talkedTo().has(k)) &&
   ["tuLetter", "ledgerSeen", "wellSeen", "kitchenDoorSeen"].every((f) => state.flags[f]);
 
-// The travel buttons of one of the three places, plus its own. Returns a check to run after each
+// The travel buttons of one of the four places, plus its own. Returns a check to run after each
 // thing done there: once everything has been seen the reconstruction is offered.
 function villaMenu(here, own, spots) {
   let menu = null;
   const build = () => {
     menu?.remove();
-    const places = [["corridor", UI.toCorridor, ch1Corridor], ["parlour", UI.toParlour, ch1Parlour], ["garden", UI.toGarden, ch1Garden]];
+    const places = [["corridor", UI.toCorridor, ch1Corridor], ["kitchen", UI.toKitchen, ch1Kitchen], ["parlour", UI.toParlour, ch1Parlour], ["garden", UI.toGarden, ch1Garden]];
     const items = [...own, ...places.filter((p) => p[0] !== here).map((p) => [p[1], () => fadeTo(p[2])])];
     if (boardReady()) items.unshift([UI.reconstruct, () => fadeTo(ch1Board)]);
     menu = sceneMenu(items);
     if (here === "garden") menu.classList.add("low"); // the kitchen door is where the buttons usually hang
+    if (here === "kitchen") menu.classList.add("high"); // and here the table with the account book, and Đông
   };
   build();
   const signs = state.rerender; // the seals' lettering
@@ -663,31 +664,18 @@ const spotThen = (check, x, y, w, h, onUse, done, label = UI.examine) =>
     await check();
   } });
 
-// 1.6 — the kitchen corridor: Khiêm at the front, Lài halfway, Thím Năm by the kitchen door; Đông by
-// the study's side door.
+// 1.6 — the kitchen corridor, the same view: Khiêm by the tray table, and Đông by the study's sealed main door. The two women are in the kitchen.
 async function ch1Corridor() {
   setBg(CH1_ART.corridor);
-  sideSeal();
-  const khiem = ch1Actor("khiem", 985, { baseY: 1045, pose: "butler" });
-  const lai = ch1Actor("lai", 785, { baseY: 880, pose: "nervous" });
-  const nam = ch1Actor("thimnam", 672, { baseY: 715, pose: "cloth" });
-  ch1Actor("dong", 1235, { baseY: 1050, pose: "pockets" });
-  await Promise.all([khiem, lai, nam].map((a) => a.rig.ready));
+  hallSeals();
+  addProp("prop_hall_lai.png", 690); // Lài at work, seen through the kitchen doorway
+  const khiem = ch1Actor("khiem", 537, { baseY: 1025, pose: "butler", flip: true });
+  ch1Actor("dong", 1195, { baseY: 1052, pose: "pockets" });
+  await khiem.rig.ready;
   const talked = talkedTo();
-  const spots = [];
+  const seen = (state.flags.seen ||= new Set());
   let check = async () => {};
-  const talk = (a, who, fn) => {
-    const s = talkSpot(a, async () => {
-      await fn();
-      await check();
-    }, undefined, () => talked.has(who));
-    s.style.zIndex = 5001 + Math.round(a.style.zIndex / 20); // whoever stands nearer is the one clicked
-    // Thím Năm and Lài stand close together: each click area keeps to the body, so both can be reached.
-    const body = { thimnam: [600, 128], lai: [730, 115] }[who];
-    if (body) Object.assign(s.style, { left: body[0] + "px", width: body[1] + "px" });
-    spots.push(s);
-  };
-  talk(khiem, "khiem", async () => {
+  const spots = [talkSpot(khiem, async () => {
     if (!talked.has("khiem")) {
       await say(SCRIPT1.khiem);
       await say([SCRIPT1.khiemRing[0]]);
@@ -698,7 +686,33 @@ async function ch1Corridor() {
       await say(SCRIPT1.khiemAgain);
       await showKeyRing();
     }
-  });
+    await check();
+  }, undefined, () => talked.has("khiem"))];
+  spots.push(spotThen(() => check(), 225, 645, 270, 350, async () => { // the tray table
+    await say(SCRIPT1.table);
+    seen.add("table");
+  }, () => seen.has("table")));
+  check = villaMenu("corridor", [], spots);
+  await wait(500);
+  await say(SCRIPT1.corridorIntro);
+}
+
+// 1.6 — the kitchen: Thím Năm at the stove, Lài picking over the greens, the household account book on the table.
+async function ch1Kitchen() {
+  setBg(CH1_ART.kitchen);
+  const man = 730; // a smaller room than the hall: everybody is nearer
+  const nam = pictureActor("thimnam2", 386, { baseY: 935, pose: "ladle", man, flip: true });
+  addProp("prop_kitchen_pot.png", 940); // the front of the pot, over her ladle
+  const lai = pictureActor("lai2", 735, { baseY: 1030, pose: "greens", man, flip: true });
+  const dong = ch1Actor("dong", 1795, { baseY: 1050, pose: "pockets", man });
+  await dong.rig.ready;
+  const talked = talkedTo();
+  let check = async () => {};
+  const spots = [];
+  const talk = (a, who, fn) => spots.push(talkSpot(a, async () => {
+    await fn();
+    await check();
+  }, undefined, () => talked.has(who)));
   talk(lai, "lai", async () => {
     await say(talked.has("lai") ? SCRIPT1.laiAgain : SCRIPT1.lai);
     talked.add("lai");
@@ -711,25 +725,17 @@ async function ch1Corridor() {
     await say(talked.has("thimnam") ? SCRIPT1.thimnamAgain : SCRIPT1.thimnam);
     talked.add("thimnam");
   });
-  const seen = (state.flags.seen ||= new Set());
-  spots.push(spotThen(() => check(), 200, 640, 300, 360, async () => { // the tray table
-    await say(SCRIPT1.table);
-    seen.add("table");
-  }, () => seen.has("table")));
-  const ledger = async () => {
-    await showLedger();
-    await check();
-  };
-  check = villaMenu("corridor", [[UI.toLedger, ledger, () => !!state.flags.ledgerSeen]], spots);
+  spots.push(spotThen(() => check(), 1455, 662, 150, 72, showLedger, () => !!state.flags.ledgerSeen, UI.toLedger));
+  check = villaMenu("kitchen", [], spots);
   await wait(500);
-  await say(SCRIPT1.corridorIntro);
+  await say(SCRIPT1.kitchenIntro);
 }
 
 // 1.6 — Uncle Tư has come by and waits in the parlour.
 async function ch1Parlour() {
   parlourBg();
   const talked = talkedTo();
-  const tu = ch1Actor("tu", 1250, { baseY: 1070 }); // in front of the dining table, clear of the open French doors
+  const tu = pictureActor("tu2", 1250, { baseY: 1070, pose: "stand" }); // in front of the dining table, clear of the open French doors
   ch1Actor("dong", 740, { baseY: 1060, pose: "pockets" });
   await tu.rig.ready;
   let check = async () => {};
@@ -753,9 +759,7 @@ async function ch1Parlour() {
 
 // 1.7 — the back garden: the kitchen door, the study window with the footprints below it, the well.
 async function ch1Garden() {
-  setBg(CH1_ART.garden);
-  addProp("prop_garden_web.png", 600); // unbroken across the study window
-  addProp("prop_garden_prints.png", 830); // from under the study window out to the brick path
+  setBg(CH1_ART.garden); // the unbroken web and the footprints are painted in the picture
   // Đông on the left, Vasseur on the right, as at the Bót, before the bare wall between the window and the kitchen: nothing to find is hidden.
   ch1Actor("dong", 1200, { baseY: 1055, pose: "pockets", man: 545 });
   const vasseur = ch1Actor("vasseur", 1420, { baseY: 1048, pose: "behind", man: 545 });
@@ -772,13 +776,13 @@ async function ch1Garden() {
     });
   const seen = (state.flags.seen ||= new Set());
   const spots = [
-    spotThen(after, 1562, 420, 190, 355, async () => {
+    spotThen(after, 1626, 449, 190, 412, async () => {
       await say(SCRIPT1.kitchenDoor);
       state.flags.kitchenDoorSeen = true;
     }, () => !!state.flags.kitchenDoorSeen),
-    spotThen(after, 818, 400, 190, 315, look("cu_sidewindow.jpg", "web", [1120, 270, 260, 280], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
+    spotThen(after, 818, 400, 190, 315, look("cu_sidewindow.jpg", "web", [918, 234, 380, 494], SCRIPT1.web), () => seen.has("web"), UI.lookWindow),
     spotThen(after, 830, 836, 156, 84, look("cu_prints.jpg", "prints", [760, 200, 400, 760], SCRIPT1.prints), () => seen.has("prints"), UI.lookPrints),
-    spotThen(after, 330, 530, 290, 355, look("cu_well.jpg", "well", [420, 520, 700, 320], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
+    spotThen(after, 330, 530, 290, 355, look("cu_well.jpg", "well", [600, 625, 440, 150], SCRIPT1.well, "wellSeen"), () => seen.has("well"), UI.lookWell),
     talkSpot(vasseur, async () => {
       await say(seen.has("vasseurGarden") ? SCRIPT.heard : SCRIPT1.vasseurGarden);
       seen.add("vasseurGarden");
@@ -818,10 +822,10 @@ async function showLedger() {
     if (!turned) {
       s += tx(525, 2, L("Sổ chi tiêu trong nhà", "Household accounts"), "clerk", 30) + tx(525, 4, L("Tháng 9 – 1930", "September 1930"), "clerk", 26);
       s += tx(1180, 3, L("BIÊN NHẬN", "RECEIPT"), "print", 30) +
-        tx(1095, 6, L("Đã nhận đủ số tiền 3$00", "Received in full 3$00")) +
-        tx(1095, 7, L("tiền giặt ủi tuần này.", "for this week's laundry.")) +
+        tx(1095, 6, L("Đã nhận tiền mặt 3$00,", "Received in cash 3$00,")) +
+        tx(1095, 7, L("tiền chợ tuần này còn dư.", "left over from the week's market.")) +
         tx(1300, 10, L("Người nhận,", "Received by,")) +
-        `<path d="M1300 ${line(13)} c30 -48 44 24 62 -6 s18 -34 34 -2 s34 6 66 -20" fill="none" stroke="#23303f" stroke-width="3"/>`;
+        sign("father_receipt_28aug", 1230, line(10) + 12, 250, 120); // his own hand, as on the leaf that was cut out
     } else {
       s += tx(525, 1, L("Tiền chợ — 15/9", "Market — 15/9"), "clerk", 28);
       [["Rau muống", "Water greens", "0$15"], ["Cá lóc", "Snakehead fish", "0$80"], ["Thịt ba rọi", "Pork belly", "0$65"], ["Nước đá", "Ice", "0$10"], ["Nước mắm", "Fish sauce", "0$30"]]

@@ -77,6 +77,7 @@
       ["ch1Study", "Study", DESK, none],
       ["ch1Sealed", "The study is sealed", STUDY, studyDone],
       ["ch1Corridor", "Kitchen corridor", STUDY, studyDone],
+      ["ch1Kitchen", "Kitchen", STUDY, studyDone],
       ["ch1Parlour", "Parlour", STUDY, studyDone],
       ["ch1Garden", "Back garden", STUDY, studyDone],
       ["ch1Board", "Reconstruction board", VILLA, villaDone],

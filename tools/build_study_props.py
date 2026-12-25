@@ -5,7 +5,7 @@ the room is what turns up in the case file. The footprints are drawn here to the
 strides, deep heels, shallow toes, mud kicked out behind the heel, rubber soles, toes pointing out
 to the garden. Small things are drawn a little larger than life so they can be seen.
 
-Output  web-demo/assets/prop_study_<name>.png, prop_garden_prints.png   (full 1920x1080 stage layers)
+Output  web-demo/assets/prop_study_<name>.png   (full 1920x1080 stage layers)
         assets/v3/layers/bg.<bg>.prop.<name>.png                        (masters, offset in layers.json)
 Prints each item's stage box; the hotspots in chapter1.js are drawn around these.
 
@@ -130,19 +130,13 @@ def shoe(toe_left):
     return im.filter(ImageFilter.GaussianBlur(2))
 
 
-def garden():
-    """The footprints, drawn by build_ch1_v2.py (run it first): here they only join the layer list."""
-    return {'prints': Image.open(os.path.join(WEB, 'prop_garden_prints.png')).convert('RGBA')}
-
-
 def main():
     manifest = os.path.join(V3, 'layers', 'layers.json')
     with open(manifest, encoding='utf-8') as fh:
         text = fh.read()
     added = {}
     for bg, source, items, web in (
-            ('v_study', 'backgrounds/v_study.morning_after.jpg', study(), 'prop_study_{}.png'),
-            ('v_garden', 'backgrounds/v_garden.jpg', garden(), 'prop_garden_{}.png')):
+            ('v_study', 'backgrounds/v_study.morning_after.jpg', study(), 'prop_study_{}.png'),):
         for name, layer in items.items():
             layer.save(os.path.join(WEB, web.format(name)))
             box = layer.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()

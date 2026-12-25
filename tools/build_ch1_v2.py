@@ -221,9 +221,11 @@ def study_props():
 
 # ---------------- the side window: the web and the petal ----------------
 
-def web_and_petal(bold=1.0):
-    """The web over the shutter's free edge with the petal in it, placed for cu_v_sidewindow."""
-    web = blank((W * 2, H * 2))
+def web_and_petal(bold=1.0, up=1):
+    """The web over the shutter's free edge with the petal in it, in the measures of the first close view.
+    up: draw it that many times larger, for a view that enlarges it (or the threads turn jagged)."""
+    k = 2 * up
+    web = blank((W * k, H * k))
     d = ImageDraw.Draw(web)
     hub = (662, 408)
     # anchors: on the free edge of the shutter (left of the joint) and on the fixed frame / wall
@@ -237,15 +239,15 @@ def web_and_petal(bold=1.0):
         mid = ((a[0] + b[0]) / 2 + (hub[0] - (a[0] + b[0]) / 2) * sag,
                (a[1] + b[1]) / 2 + (hub[1] - (a[1] + b[1]) / 2) * sag)
         pts = smooth([a, mid, b], 14)
-        d.line([(x * 2 + 2, y * 2 + 3) for x, y in pts], fill=(40, 26, 16, 90), width=round(width * bold), joint='curve')
-        d.line([(x * 2, y * 2) for x, y in pts], fill=(250, 248, 240, alpha), width=round(width * bold), joint='curve')
+        d.line([(x * k + 2 * up, y * k + 3 * up) for x, y in pts], fill=(40, 26, 16, 90), width=round(width * bold * up), joint='curve')
+        d.line([(x * k, y * k) for x, y in pts], fill=(250, 248, 240, alpha), width=round(width * bold * up), joint='curve')
 
     for e in ends:
         seg(hub, e, width=3)
     for f in (0.2, 0.33, 0.46, 0.6, 0.75, 0.9):
         for i, e in enumerate(ends):
             seg(toward(e, f), toward(ends[(i + 1) % len(ends)], f), sag=0.14, alpha=190, width=2)
-    layer = web.resize((W, H), Image.LANCZOS)
+    layer = web.resize((W * up, H * up), Image.LANCZOS)
 
     # a dry bougainvillea bract caught in the middle
     petal = blank((160, 160))
@@ -259,9 +261,10 @@ def web_and_petal(bold=1.0):
         ld.line([(80, 76), (80, 30)], fill=(108, 68, 56, 255), width=3)
         petal.alpha_composite(leaf.rotate(angle, center=(80, 80), resample=Image.BICUBIC))
     p.ellipse([72, 72, 88, 88], fill=(148, 110, 62, 255), outline=INK + (255,))
-    petal = petal.resize((66, 66), Image.LANCZOS)
-    layer.alpha_composite(shadow_of(petal, (3, 5), 3, 0.5), (hub[0] - 33, hub[1] - 33))
-    layer.alpha_composite(petal, (hub[0] - 33, hub[1] - 33))
+    petal = petal.resize((66 * up, 66 * up), Image.LANCZOS)
+    at = ((hub[0] - 33) * up, (hub[1] - 33) * up)
+    layer.alpha_composite(shadow_of(petal, (3 * up, 5 * up), 3 * up, 0.5), at)
+    layer.alpha_composite(petal, at)
     return layer
 
 
@@ -270,7 +273,7 @@ def warp(layer, m):
     a = np.asarray(layer).astype(np.float32)
     a[..., :3] *= a[..., 3:] / 255
     big = np.diag([2.0, 2.0, 1.0]) @ m
-    a = cv2.warpPerspective(a, big, (W * 2, H * 2), flags=cv2.INTER_AREA)
+    a = cv2.warpPerspective(a, big, (W * 2, H * 2), flags=cv2.INTER_LINEAR)
     a = cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
     a[..., :3] = a[..., :3] / np.maximum(a[..., 3:], 1) * 255
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
@@ -279,11 +282,22 @@ def warp(layer, m):
 # The web, the prints and the smears are drawn with the kitchen on the left, then turned over: in the garden
 # the kitchen is on the right (see fix_garden_side.py).
 
+CLOSER = (474, 384, 624, 351)  # the close view of the window is this part of the garden picture (stage: x, y, w, h)
+
+
 def side_window():
+    """The close view: the garden picture's own framing, three times larger, so well, trellis, window and wing keep
+    their distances. The web goes where the garden has it."""
+    x, y, w, h = CLOSER
+    web = warp(web_and_petal(1.3, up=2), np.diag([W / w, H / h, 1.]) @ np.float64([[1, 0, -x], [0, 1, -y], [0, 0, 1]])
+               @ np.float64([[-1, 0, W], [0, 1, 0], [0, 0, 1]]) @ web_to_garden() @ np.diag([.5, .5, 1.]))
+    print('  close web box', web.getbbox())
+    master('_parts/side_window_no_web.jpg', 'backgrounds/cu_v_sidewindow.jpg', web)
     base = stage('backgrounds/cu_v_sidewindow.jpg').convert('RGBA')
-    base.alpha_composite(ImageOps.mirror(web_and_petal()))
     save_jpg(base, 'cu_sidewindow.jpg')
-    square(base, (W - 830, 250, W - 500, 580), 'ev_web.jpg')
+    a, b, c, d = web.getbbox()
+    mx, my, half = (a + c) // 2, (b + d) // 2, max(c - a, d - b) // 2 + 20
+    square(base, (mx - half, my - half, mx + half, my + half), 'ev_web.jpg')
 
 
 # ---------------- footprints ----------------
@@ -377,14 +391,18 @@ def back(points):
     return np.float32([(W - (110 + .82 * (W - x)), H - .82 * (H - y)) for x, y in points])
 
 
-def garden_web():
-    """The same web on the same window, seen from the garden. Bolder lines, or it is lost at this size."""
-    # the shutter's two upright joints, top and bottom, in cu_v_sidewindow and in v_garden (master pixels)
+def web_to_garden():
+    # the shutter's two upright joints, top and bottom, as web_and_petal() draws for them and in v_garden (master pixels)
     close = np.float32([(928, 365), (928, 980), (512, 295), (512, 1020)]) / 1.4
     garden = back(np.float32([(1455, 452), (1455, 835), (1190, 452), (1190, 835)]) / 1.4)
-    layer = ImageOps.mirror(warp(web_and_petal(1.7), cv2.getPerspectiveTransform(close, garden)))
-    save_png(layer, 'prop_garden_web.png')
+    return cv2.getPerspectiveTransform(close, garden)
+
+
+def garden_web():
+    """The same web on the same window, seen from the garden. Bolder lines, or it is lost at this size."""
+    layer = ImageOps.mirror(warp(web_and_petal(2.3), web_to_garden()))
     print('  garden web box', layer.getbbox())
+    return layer
 
 
 def footprints():
@@ -406,8 +424,20 @@ def garden_prints():
     garden = back([(861, 794), (1025, 794), (1037, 873), (849, 873)])
     m = cv2.getPerspectiveTransform(above, garden)
     layer = ImageOps.mirror(warp(trail(k), m))
-    save_png(layer, 'prop_garden_prints.png')
     print('  garden prints box', layer.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
+    return layer
+
+
+def master(bare, whole, *layers):
+    """Paint the layers into the picture file itself, so that the window is never seen without its web."""
+    im = Image.open(os.path.join(V3, bare)).convert('RGBA')
+    for layer in layers:
+        im.alpha_composite(layer.resize(im.size, Image.LANCZOS))
+    im.convert('RGB').save(os.path.join(V3, whole), quality=95, subsampling=0)
+
+
+def garden():
+    master('_parts/garden_no_web.jpg', 'backgrounds/v_garden.jpg', garden_web(), garden_prints())
 
 
 # ---------------- through the keyhole ----------------
@@ -445,13 +475,14 @@ def keyhole():
 
 
 def main():
+    garden()
     save_jpg(stage('backgrounds/v_study.day.jpg'), 'bg_v_study.jpg', 84)
     save_jpg(stage('backgrounds/v_corridor.jpg'), 'bg_v_corridor.jpg', 84)
     save_jpg(stage('backgrounds/v_garden.jpg'), 'bg_v_garden.jpg', 84)
     save_jpg(stage('cg/cg_1_arrival.jpg'), 'cg_1_arrival.jpg', 84)
     for name in ('hinge', 'ledger', 'well'):  # the window catch: build_latch_scene.py
         save_jpg(stage(f'backgrounds/cu_v_{name}.jpg'), f'cu_{name}.jpg')
-    square(stage('backgrounds/cu_v_well.jpg'), (240, 140, 1140, 1040), 'ev_well.jpg')
+    square(stage('backgrounds/cu_v_well.jpg'), (470, 270, 1150, 950), 'ev_well.jpg')
     hinge = stage('backgrounds/cu_v_hinge.jpg')
     square(hinge, (0, 62, 955, 1017), 'ev_hinge.jpg')
     square(hinge, (965, 125, 1920, 1080), 'ev_corner.jpg')
@@ -461,8 +492,6 @@ def main():
     study_props()
     side_window()
     footprints()
-    garden_web()
-    garden_prints()
     keyhole()
 
 
