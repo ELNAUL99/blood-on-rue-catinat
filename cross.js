@@ -1,4 +1,4 @@
-// Cross-examination for Chapters 2 and 3 (Chapter 1 has its own, simpler one). At each checkpoint the
+// Cross-examination from Chapter 2 on (Chapter 1 has its own, simpler one). At each checkpoint the
 // witnesses make a few statements, one of them false. The player finds it, shows the exact evidence and
 // then, at some checkpoints, answers on paper. Every miss fills the ink bottle; the fourth ends it.
 //
@@ -8,8 +8,9 @@
 //   then: [{ ask, answer } | { ask, form }]   further steps; form() resolves true, null (put away) or
 //                             the lines that say why that answer is wrong
 //   solve, wrong, hints       as in Chapter 1
+//   laterHints, laterFrom     other hints from that step on
 // }
-async function crossExam({ title, guide, points, fail, badEnd, done }) {
+async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
   state.pressure = 0;
   const head = el("div", "testimony-head");
   const gauge = el("div", "");
@@ -25,22 +26,26 @@ async function crossExam({ title, guide, points, fail, badEnd, done }) {
   const button = (cls = "") => el("button", "paper-btn " + cls, bar);
   const prev = button("tm-arrow");
   const presentBtn = button();
-  let point = null, number = 0, at = 0, step = 0, told = 0, resolvePoint = null, views = null;
+  let point = null, number = 0, at = 0, step = 0, told = 0, toldAt = 0, resolvePoint = null, views = null;
   const steps = () => [{ answer: point.answer }, ...(point.then || [])];
   // Once the lie is broken the witness has nothing more to say: the later steps hold on Đông's question.
   const current = () => (step ? steps()[step].ask : point.lines[at]);
   const show = () => {
     lastSpeaker = null;
+    onLine?.(current());
     turnForLine(current());
     showLine(current(), true);
     $("#next").classList.add("hide");
     prev.hidden = next.hidden = !!step || point.lines.length < 2;
-    presentBtn.textContent = t(steps()[step].form ? UI.answerPaper : UI.present);
+    presentBtn.textContent = t(steps()[step].label || (steps()[step].form ? UI.answerPaper : UI.present));
     bar.hidden = false;
   };
   const writeHint = hintButton(bar, async () => {
     bar.hidden = true;
-    const [first, second, third] = point.hints;
+    const later = step >= (point.laterFrom || Infinity);
+    if (later && toldAt < point.laterFrom) told = 0;
+    toldAt = step;
+    const [first, second, third] = later ? point.laterHints : point.hints;
     await say(told ? third : [...first, ...second]);
     told += 1;
     show();
@@ -64,6 +69,7 @@ async function crossExam({ title, guide, points, fail, badEnd, done }) {
     if (!bar.hidden) show();
   };
   state.lineHook = (line) => { // a line may bring pictures with it
+    onLine?.(line);
     views?.remove();
     views = null;
     if (line.show) {
@@ -109,14 +115,17 @@ async function crossExam({ title, guide, points, fail, badEnd, done }) {
     if (!step && !point.lines[at].lie) return miss(point.trueLine || UI.trueLine);
     // Everything that bears on the rest of this lie. All of it may be laid down at once; some of it is a
     // sound start and costs nothing.
-    const later = steps().slice(step + 1).filter((o) => o.answer);
+    // A `fresh` step answers something the witness has not said yet, so its evidence is not due before it.
+    const rest = steps().slice(step + 1), cut = rest.findIndex((o) => o.fresh);
+    const later = rest.slice(0, cut < 0 ? rest.length : cut).filter((o) => o.answer);
     const bears = [s, ...later].flatMap((o) => o.answer);
     if (!ids.every((id) => bears.includes(id))) return miss(s.wrong || point.wrong);
     if (!s.answer.every((id) => ids.includes(id))) {
       await say(UI.partLine);
       return show();
     }
-    if (bears.every((id) => ids.includes(id))) step += later.length;
+    // what was laid down early is not asked for again
+    for (let o; (o = steps()[step + 1])?.answer && !o.fresh && o.answer.every((id) => ids.includes(id)); ) step += 1;
     return passed();
   };
 
@@ -126,7 +135,7 @@ async function crossExam({ title, guide, points, fail, badEnd, done }) {
   head.hidden = false;
   for (point of points) {
     number += 1;
-    at = step = told = 0;
+    at = step = told = toldAt = 0;
     state.rerender();
     if (point.before) await say(point.before);
     await new Promise((r) => {

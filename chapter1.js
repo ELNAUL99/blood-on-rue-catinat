@@ -140,7 +140,8 @@ function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.fla
       b.onclick = async () => {
         if (!free()) return;
         stage.classList.add("busy");
-        try { await onUse(view); } finally { stage.classList.remove("busy"); }
+        state.repeat = { lines: SCRIPT.investigated };
+        try { await onUse(view); } finally { state.repeat = null; stage.classList.remove("busy"); }
         refresh();
       };
       return { b, label, when };
@@ -497,14 +498,14 @@ async function ch1Study() {
   const ROOM = [
     [60, 300, 475, 620, UI.lookDoor, door, () => all("hinge", "corner") && !!state.flags.lockTested],
     [1115, 385, 230, 330, UI.examine, async () => { await say(SCRIPT1.things.sideDoor); seen.add("sideDoor"); state.flags.boltSeen = true; }, () => all("sideDoor")],
-    [1610, 125, 290, 335, UI.lookWindow, latch, () => all("latch", "latchTest")], // top edge below the HUD, which hid its ✓
+    [1612, 42, 284, 746, UI.lookWindow, latch, () => all("latch", "latchTest"), true], // the whole window; its name and ✓ go to the foot, clear of the HUD
     [90, 935, 470, 145, UI.lookFloor, floor, () => all("scratch", "splinter", "key")],
     [1045, 730, 585, 320, UI.lookDesk, desk, () => all("tea", "watch", "letter", "ash", "drawer")],
   ];
   let menu = null;
   const done = () => ROOM.every((r) => r[6]());
-  const spots = ROOM.map(([x, y, w, h, label, open, examined]) =>
-    addHotspot({ x, y, w, h, stage: true, label, done: examined, notice: label === UI.examine, onUse: async () => { // the others open a closer view
+  const spots = ROOM.map(([x, y, w, h, label, open, examined, low]) =>
+    addHotspot({ x, y, w, h, stage: true, low, label, done: examined, notice: label === UI.examine, onUse: async () => { // the others open a closer view
       await open();
       await check();
     } })
@@ -581,7 +582,7 @@ async function jarCatch(view) {
 // The police seals. The bands are painted blank and lettered here in the player's language; the matrices for
 // the side door come from tools/build_seals.py.
 const SEAL_INK = "#3a2a20";
-const sealText = (words, at, size) => `<text transform="${at}" y="${size * 0.35}" font-size="${size}" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" letter-spacing="1" style="fill:${SEAL_INK}">${words}</text>`;
+const sealText = (words, at, size) => `<text transform="${at}" y="${size * 0.35}" font-size="${words.startsWith("M") ? size * 0.88 : size}" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" letter-spacing="1" style="fill:${SEAL_INK}">${words}</text>`;
 const sealWords = (L) => L("MẬT THÁM — NIÊM PHONG", "SÛRETÉ — POLICE SEAL");
 function sideSeal() {
   addProp("prop_side_seal.png", 1);
@@ -590,11 +591,11 @@ function sideSeal() {
 }
 function parlourBg() {
   setBg(CH1_ART.parlour); // across the hall: the study's broken door, sealed
-  letters($("#world"), (L) => [506, 698].map((y) => sealText(L("NIÊM", "SEAL"), `translate(186 ${y}) rotate(${y < 600 ? -3 : 3})`, 9)).join(""));
+  letters($("#world"), (L) => sealText(sealWords(L), "matrix(.126 -.017 0 .38 193 561)", 19) + sealText(sealWords(L), "matrix(.126 -.009 0 .386 192 677)", 19));
 }
 async function ch1Sealed() {
   setBg(CH1_ART.sealed);
-  letters($("#world"), (L) => sealText(sealWords(L), "translate(903.4 494.9) rotate(-2.9)", 19) + sealText(sealWords(L), "translate(906.3 770.7) rotate(4.35)", 19));
+  letters($("#world"), (L) => sealText(sealWords(L), "matrix(.47 -.175 0 1 1368 463)", 19) + sealText(sealWords(L), "matrix(.46 .216 0 1 1364 779)", 19));
   await wait(900);
   await say(SCRIPT1.studySeal);
   fadeTo(ch1Corridor);
@@ -637,7 +638,9 @@ function villaMenu(here, own, spots) {
     if (here === "garden") menu.classList.add("low"); // the kitchen door is where the buttons usually hang
   };
   build();
+  const signs = state.rerender; // the seals' lettering
   state.rerender = () => {
+    signs?.();
     spots.forEach((s) => s.refresh());
     menu.refresh();
   };

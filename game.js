@@ -205,6 +205,15 @@ function showLine(line, instant) {
 // shown with no dialogue for that long, then the next line follows by itself).
 function say(lines) {
   if (state.quiet) return Promise.resolve(); // a spot looked at again: see addHotspot()
+  // No line is played twice: a person or a button gone back to says something new, or Đông says that he
+  // has been over it (once a click). A `hint` line, which tells the player what is missing, may repeat.
+  const told = (state.flags.told ||= new Set());
+  if (state.repeat && lines.every((l) => told.has(l) && !l.hint)) {
+    if (state.repeat.said) return Promise.resolve();
+    state.repeat.said = true;
+    lines = state.repeat.lines;
+  }
+  lines.forEach((l) => told.add(l));
   return new Promise((resolve) => {
     state.inDialog = true;
     lastSpeaker = null; // a new conversation
@@ -307,6 +316,10 @@ function artLettering(spot, text, cls) {
 
 function evidenceArt(id, parent, big) {
   const wrap = el("div", "ev-art" + (big ? " big" : ""), parent);
+  if (EVIDENCE[id].sheet) { // a paper drawn in sheets*.js, not painted
+    sheetArt(EVIDENCE[id].sheet, wrap);
+    return wrap;
+  }
   const img = el("img", "", wrap);
   img.src = A(EVIDENCE[id].img);
   img.alt = "";
@@ -330,7 +343,8 @@ function evidenceArt(id, parent, big) {
 // closes it.
 function zoomEvidence(id, parent, picture) {
   const z = el("div", "ev-zoom", parent);
-  if (picture) viewArt(picture, z).classList.add("ev-view-large");
+  const sheet = !picture && EVIDENCE[id].sheet;
+  if (picture || sheet) viewArt(picture || { sheet }, z).classList.add("ev-view-large");
   else evidenceArt(id, z, true).classList.add("huge");
   el("div", "hint", z, "").textContent = t(UI.clickToClose);
   z.onclick = (e) => {
@@ -391,8 +405,8 @@ function openCaseFile(pickMode, { multi = false } = {}) {
       detail.innerHTML = "";
       state.evidence.forEach((id) => {
         const card = el("div", "ev" + (id === selected ? " sel" : "") + (picked.has(id) ? " picked" : ""), grid);
-        const pic = el("img", "ev-thumb", card);
-        pic.src = A(EVIDENCE[id].img);
+        if (EVIDENCE[id].sheet) sheetArt(EVIDENCE[id].sheet, el("div", "ev-thumb", card));
+        else el("img", "ev-thumb", card).src = A(EVIDENCE[id].img);
         el("div", "name", card, "").textContent = t(EVIDENCE[id].name);
         card.onclick = () => {
           // multi: a click ticks a piece, the next click on it unticks it
@@ -455,8 +469,8 @@ let walker = null;
 // he has been over it: the action runs again without its lines, so papers can still be reopened.
 // `notice` is off for people (they have their own second answer) and for spots that open another view
 // (the things in that view answer for themselves).
-function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = false, done, notice = true }) {
-  const hs = el("div", "hotspot", $("#world"));
+function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = false, low = false, done, notice = true }) {
+  const hs = el("div", low ? "hotspot low" : "hotspot", $("#world"));
   const map = stage ? { x: (v) => v, y: (v) => v, k: 1 } : { x: artX, y: artY, k: BG_K };
   const left = Math.max(0, map.x(x));
   const right = Math.min(1920, map.x(x + w));
@@ -479,9 +493,11 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
     $("#stage").classList.add("busy");
     try {
       if (walker && walkTo != null) await walker.goTo(walkTo);
-      const again = notice && isDone();
+      const been = isDone();
+      const again = notice && been;
       if (again) await say(SCRIPT.investigated);
       state.quiet = again;
+      state.repeat = been ? { lines: label === UI.talk ? SCRIPT.heard : SCRIPT.investigated } : null;
       used = true;
       const action = onUse();
       tick(); // what the action marks before its first line shows at once
@@ -489,6 +505,7 @@ function addHotspot({ x, y, w, h, onUse, walkTo, label = UI.examine, stage = fal
       tick();
     } finally {
       state.quiet = false;
+      state.repeat = null;
       $("#stage").classList.remove("busy");
     }
   };
@@ -1084,12 +1101,12 @@ async function street() {
     await checkReady();
   };
   const spots = [
-    addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: examine("pipe", "magnify") }), // No. 14's drainpipe
-    addHotspot({ x: 40, y: 400, w: 300, h: 420, walkTo: 330, onUse: examine("cafe") }), // awning, stacked chairs, rolled mat
-    addHotspot({ x: 355, y: 780, w: 230, h: 165, walkTo: 560, onUse: examine("rickshaw") }),
-    addHotspot({ x: 590, y: 855, w: 230, h: 160, walkTo: 700, onUse: examine("bicycle") }),
-    addHotspot({ x: 870, y: 835, w: 290, h: 95, walkTo: 1010, onUse: examine("pigeons", "crouch") }), // pigeons at the gutter
-    addHotspot({ x: 1290, y: 925, w: 175, h: 85, walkTo: 1225, onUse: examine("plate", "crouch") }), // the smashed fish plate, under the balconies
+    addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: examine("pipe", "magnify"), done: () => seen.has("pipe") }), // No. 14's drainpipe
+    addHotspot({ x: 4, y: 650, w: 328, h: 416, walkTo: 330, onUse: examine("cafe"), done: () => seen.has("cafe") }), // the rolled mat, the table and its chairs
+    addHotspot({ x: 355, y: 780, w: 236, h: 180, walkTo: 560, onUse: examine("rickshaw"), done: () => seen.has("rickshaw") }),
+    addHotspot({ x: 584, y: 852, w: 240, h: 184, walkTo: 700, onUse: examine("bicycle"), done: () => seen.has("bicycle") }),
+    addHotspot({ x: 870, y: 835, w: 290, h: 95, walkTo: 1010, onUse: examine("pigeons", "crouch"), done: () => seen.has("pigeons") }), // pigeons at the gutter
+    addHotspot({ x: 1290, y: 925, w: 175, h: 85, walkTo: 1225, onUse: examine("plate", "crouch"), done: () => seen.has("plate") }), // the smashed fish plate, under the balconies
   ];
   await Promise.all([whenPlaced(cubi), whenPlaced(sang)]);
   spots.push(
@@ -1098,12 +1115,12 @@ async function street() {
       seen.add("cubi");
       await say(has("cubi") ? SCRIPT.cubiAgain : SCRIPT.cubiFirst);
       await checkReady();
-    }, 380),
+    }, 380, () => seen.has("cubi")),
     talkSpot(sang, async () => {
       seen.add("sang");
       await say(has("sang") ? SCRIPT.sangAgain : SCRIPT.sangFirst);
       await checkReady();
-    }, 1620)
+    }, 1620, () => seen.has("sang"))
   );
   state.rerender = () => {
     spots.forEach((s) => s.refresh());

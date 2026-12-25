@@ -192,7 +192,7 @@ async function ch2Dawn() {
     menu = sceneMenu([[UI.toOffice, () => fadeTo(ch2Office)]]);
   };
   menu = sceneMenu([[UI.openDrawer, drawer]]);
-  state.rerender = () => menu.refresh();
+  onLang(() => menu.refresh(), $("#world"));
 }
 
 // 2.1 — Cu Bi with the evening paper of the 15th.
@@ -205,7 +205,7 @@ async function ch2Office() {
   await showPaper(PAPER2);
   await say(SCRIPT2.officeAfter);
   const menu = sceneMenu([[UI.openMap, () => openMap([["cafe", ch2Cafe]])]]);
-  state.rerender = () => menu.refresh();
+  onLang(() => menu.refresh(), $("#world"));
 }
 
 /* ---------------- 2.2: Auntie Ba's café ---------------- */

@@ -29,6 +29,14 @@
   const ch3 = (more = {}, ...seen) => () => ({ ch2: true, ch3: true, seen: new Set(seen), ...more });
   const ch3Read = ["duty", "leave", "crane", "fabre", "customsIn", "Lman", "Lstamp", "Ldock", "Lcarbon", "Lledger", "Llog", "Lcheck", "Lland"];
 
+  const CH4_NEWS = ["paper", "scrap", "c4archive", "c4notebook"];
+  const CH4_WRECK = [...CH4_NEWS, "c4galley", "c4proof"];
+  const CH4_SWITCH = [...CH4_WRECK, "c4hanh", "c4log"];
+  const CH4_PRINT = [...CH4_SWITCH, "c4print"];
+  const CH4_CROSS = [...CH4_PRINT, "watch", "statements", "autopsy"];
+  const print = { print: { flip: false, zoom: 1, x: 0, y: 0 } };
+  const ch4 = (more = {}, ...seen) => () => ({ ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(seen), ...more });
+
   const none = () => ({});
   const studyDone = () => ({
     seen: new Set(["tea", "watch", "letter", "ash", "drawer", "scratch", "splinter", "key", "hinge", "corner", "sideDoor", "latch", "latchTest"]),
@@ -102,6 +110,20 @@
       ["ch3Cross", "Cross-examination", CH3_CROSS, ch3({ castOff: true, tailWon: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
       ["ch3BadEnd", "Bad ending", CH3_CROSS, ch3({ castOff: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
       ["ch3End", "Ending", CH3_CROSS, ch3({ castOff: true, cipherSolved: true, counted: true }, ...ch3Read, "belt")],
+    ],
+    "Chapter 4": [
+      ["ch4Card", "Chapter card", [], none],
+      ["ch4News", "Newsroom", ["paper", "scrap"], ch4()],
+      ["ch4Phone", "Two calls", CH4_NEWS, ch4()],
+      ["ch4Intruder", "Break-in", CH4_NEWS, ch4()],
+      ["ch4Wrecked", "After the break-in", CH4_NEWS, ch4()],
+      ["ch4Switchboard", "Switchboard room", CH4_WRECK, ch4()],
+      ["ch4Darkroom", "Darkroom", CH4_SWITCH, ch4()],
+      ["ch4Desk", "Vasseur brings the watch", CH4_PRINT, ch4(print)],
+      ["ch4Cross", "Cross-examination", CH4_CROSS, ch4(print)],
+      ["ch4BadEnd", "Bad ending", CH4_CROSS, ch4(print)],
+      ["ch4Order", "The order", CH4_CROSS, ch4(print)],
+      ["ch4Van", "Ending", [...CH4_CROSS, "c4seo"], ch4(print)],
     ],
   };
   const all = Object.values(SCENES).flat();

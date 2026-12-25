@@ -42,7 +42,7 @@ async function ch3Office() {
   await wait(700);
   await say(SCRIPT3.officeBa);
   const menu = sceneMenu([[UI.openMap, () => openMap([["harbour", ch3Quay]])]]);
-  state.rerender = () => menu.refresh();
+  onLang(() => menu.refresh(), $("#world"));
 }
 
 /* ---------------- 3.2: the quay at ten ---------------- */
@@ -658,7 +658,7 @@ async function ch3BadNight() {
   $("#bg").style.filter = "brightness(.62)"; // the ground by the stall loses its light too
   await wait(1700);
   await say(SCRIPT3.badCreak);
-  const black = el("div", "blackout", $("#world"));
+  const black = el("div", "blackout cut", $("#world"));
   black.style.zIndex = 7000;
   await wait(700);
   await say(SCRIPT3.badSplash);
@@ -687,5 +687,5 @@ async function ch3End() {
   fadeTo(ch3EndCard);
 }
 function ch3EndCard() {
-  endCard({ kicker: UI.endCh3Kicker, line: UI.nextChapter4, next: null });
+  endCard({ kicker: UI.endCh3Kicker, line: UI.nextChapter4, on: UI.continueCh4, next: typeof ch4Card === "function" ? ch4Card : null });
 }

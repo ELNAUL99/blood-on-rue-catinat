@@ -102,6 +102,9 @@ html, body {
   color: var(--paper);
   text-shadow: 0 1px 3px #000;
 }
+/* a spot that reaches up behind the HUD carries its name and tick at the foot */
+.hotspot.low .label { bottom: auto; top: 100%; transform: translate(-50%, 6px); }
+.hotspot.low.seen::after { top: auto; bottom: 4px; }
 
 .ground { position: absolute; left: 0; right: 0; bottom: 0; cursor: crosshair; touch-action: none; }
 /* double-tap and long press are for running (game.js), not zooming or saving pictures */
@@ -441,6 +444,10 @@ html, body {
 :is(.doc-writing, .doc-sheet) .hand-chalk { font-family: "Pangolin", cursive; fill: #f1ecdc; }
 :is(.doc-writing, .doc-sheet) .hand-news { font-family: "Playfair Display", serif; font-weight: 800; paint-order: stroke; stroke: #e8dcc0; stroke-width: 10px; }
 :is(.doc-writing, .doc-sheet) .hand-stamp { font-family: "EB Garamond", serif; font-weight: 700; fill: #6a4a8c; }
+:is(.doc-writing, .doc-sheet) .hand-nguyen { font-family: "Sriracha", cursive; fill: #24324f; }
+:is(.doc-writing, .doc-sheet) .hand-thai { font-family: "Mynerve", cursive; fill: #4f4c49; }
+:is(.doc-writing, .doc-sheet) .hand-body { font-family: "EB Garamond", serif; font-weight: 600; }
+:is(.doc-writing, .doc-sheet) .hand-typed { font-family: "Courier New", Cousine, monospace; }
 :is(.doc-writing, .doc-sheet) .hand-mark { font-family: "Playfair Display", serif; font-weight: 600; fill: #3d4a55; opacity: .8; }
 .ev-art.zoomable { cursor: zoom-in; }
 .ev-art.zoomable::after {
@@ -796,7 +803,7 @@ html, body {
 .chase-pad .paper-btn { padding: 8px 30px; min-width: 0; }
 .chase-lost { position: absolute; inset: 0; z-index: 14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: rgba(10, 8, 6, .72); }
 .chase-lost p { margin: 0 0 14px; font: 700 48px "Playfair Display", serif; color: var(--paper); }
-#stage:has(.work) .testimony-head { display: none; }
+#stage:has(.work) .testimony-head, #stage:has(.board) :is(.testimony-head, #gauge, #btn-case) { display: none; }
 
 /* Chapter 3 */
 .letters { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
@@ -821,7 +828,7 @@ html, body {
 .lamp-out { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 0; animation: cg .5s ease-out both; }
 .lamp-out.near { -webkit-mask-image: linear-gradient(90deg, transparent 610px, #000 740px); mask-image: linear-gradient(90deg, transparent 610px, #000 740px); }
 .lamp-out.far { -webkit-mask-image: linear-gradient(90deg, transparent 1000px, #000 1180px); mask-image: linear-gradient(90deg, transparent 1000px, #000 1180px); }
-.blackout { position: absolute; inset: 0; background: #000; animation: cg .3s ease-out; }
+.blackout.cut { opacity: 1; animation: cg .3s ease-out; }
 .bad-shade.water { background: linear-gradient(rgba(5, 12, 20, .72), rgba(4, 16, 26, .92)); }
 .rack-title { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font: italic 34px "EB Garamond", serif; color: #f6d27a; z-index: 2; }
 .rack-card { position: absolute; width: 395px; height: 350px; pointer-events: none; z-index: 2; }
@@ -844,3 +851,59 @@ html, body {
 .count-pic { width: 1200px; height: 646px; }
 .form-pic.berth { width: 850px; height: 480px; }
 #stage:has(.work) .scene-btn, #stage:has(#dialog:not([hidden])) .scene-btn { visibility: hidden; }
+
+/* ---------- Chapter 4 ---------- */
+.ev-art > .sheet-art, .ev-thumb > .sheet-art { width: 100%; height: 100%; }
+.ev-art > .sheet-art { border: 4px solid var(--wood); background: #4b3626; box-sizing: border-box; }
+.ev-thumb { overflow: hidden; }
+div.ev-thumb { background: #4b3626; }
+/* the editor's desk with its lamp, again, in front of the man behind it */
+.desk4-front { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 950; clip-path: polygon(1310px 684px, 1390px 668px, 1428px 664px, 1428px 622px, 1402px 616px, 1414px 584px, 1480px 584px, 1494px 612px, 1452px 622px, 1452px 652px, 1545px 652px, 1592px 668px, 1650px 688px, 1774px 746px, 1774px 1040px, 1412px 1040px, 1310px 920px); }
+.pages4 { position: relative; display: flex; gap: 30px; width: 1840px; height: 660px; justify-content: center; }
+.page4 { width: 905px; }
+.page4 .sheet-art { height: 582px; }
+.page4-name { height: 44px; text-align: center; font: 600 28px "EB Garamond", serif; color: var(--paper); }
+.pages4.over .page4 { position: absolute; left: 50%; margin-left: -500px; width: 1000px; }
+.pages4.over .page4 .sheet-art { height: 643px; }
+.pages4.over .page4-name { visibility: hidden; height: 6px; }
+.fader4 { width: 320px; accent-color: #f6d27a; }
+.num .fader4 { height: 30px; padding: 0; border: 0; background: none; }
+.dark4 { background: rgba(30, 4, 4, .95); }
+.dark4 .work-guide { height: 40px; font-size: 34px; }
+.print4 { width: 960px; height: 640px; background: #f3ecdc; box-shadow: 0 0 0 14px #f3ecdc, 0 14px 40px #000; overflow: hidden; touch-action: none; }
+.print4 svg { filter: none; }
+.print4:not(.lit):not(.negative) { filter: sepia(1) hue-rotate(-38deg) saturate(3.2) brightness(.62); }
+.print4.negative { box-shadow: 0 0 0 8px #1d1512, 0 14px 40px #000; cursor: grab; }
+.print4.negative svg { filter: grayscale(1) invert(.92) brightness(.82) sepia(.35); }
+.print4.blank svg { opacity: 0; }
+.print4.pale svg { opacity: .16; }
+.print4.black svg { filter: brightness(.13); opacity: 1 !important; }
+.print4.fog svg { filter: sepia(1) contrast(.5) brightness(1.02) blur(2px); }
+.print4.fade svg { filter: grayscale(1) contrast(.35) brightness(.7); }
+.dark4-card { position: absolute; white-space: pre-line; right: 40px; top: 200px; width: 330px; padding: 16px 20px; background: #e8dcc0; border: 3px solid var(--wood); color: #2f2117; font: 600 26px/1.5 "Sriracha", cursive; text-align: center; rotate: 2deg; }
+.closeup .watch4 { clip-path: circle(27.6% at 49.3% 57%); filter: none; }
+.tap4 { gap: 26px; }
+.tap4-sheet { position: relative; flex: none; }
+.zone4 { position: absolute; border-radius: 40% / 50%; cursor: pointer; box-sizing: border-box; }
+.zone4:hover { background: rgba(43, 95, 168, .1); }
+.zone4.on { border: 5px solid #b2331f; }
+.watch-form { cursor: crosshair; width: 580px; height: 580px; }
+.watch-form[hidden] { display: none; }
+#stage:has(.work) .board { visibility: hidden; }
+.board4-bar { display: flex; justify-content: center; align-items: flex-start; gap: 24px; }
+.board-card.pin4 { background: #cfe0ee; font-size: 16px; }
+.board-card.who4 { font-size: 27px; }
+.way4 { position: relative; width: 1400px; height: 720px; }
+.leg4 { position: absolute; cursor: pointer; border-radius: 12px; }
+.leg4:hover { background: rgba(43, 95, 168, .16); }
+.route4 { gap: 30px; }
+.route4-plan { position: relative; width: 1080px; height: 663px; flex: none; }
+.route4-pace { width: 420px; height: 280px; }
+.route4-ask { width: 440px; font: 600 30px/1.2 "EB Garamond", serif; color: var(--paper); text-align: center; }
+.print-last > .sheet-art { flex: none; width: 1000px; height: 550px; }
+.on-desk4 { position: absolute; z-index: 960; background-size: 1920px 1080px; transform-origin: 0 0; pointer-events: none; }
+.on-desk4.box { width: 454px; height: 480px; background-position: -233px -62px; scale: .21; clip-path: polygon(0 22%, 65% 0, 74% 4%, 75% 38%, 100% 55%, 100% 66%, 31% 100%, 17% 89%); }
+.on-desk4.file { width: 718px; height: 490px; background-position: -474px -417px; scale: .2 .1; clip-path: polygon(0 17%, 88% 0, 100% 79%, 5% 100%); }
+.on-desk4 .watch4 { clip-path: circle(27.6% at 49.3% 57%); filter: none; }
+.on-desk4 .laid { position: absolute; }
+.on-desk4 .laid img { width: 100%; height: 100%; }

@@ -1,4 +1,4 @@
-// The cast of Chapters 2 and 3. People who appear for a scene or two are whole-figure pictures, one per
+// The cast from Chapter 2 on. People who appear for a scene or two are whole-figure pictures, one per
 // pose (assets/pose/<cid>_<pose>.png, tools/export_ch23.py), not cut-out rigs. They answer to the same
 // calls as a rig, so dialogue, facing and the talk spots treat everybody alike.
 
@@ -6,10 +6,11 @@
 Object.assign(CH1_HEIGHT, {
   cubi: 0.72, lemaire: 1.02,
   ba: 0.88, lyvan: 0.97, hoa: 0.95, ut: 0.89, constable: 1.03, bayghe: 1, map: 0.96, fabre: 1.03, bachin: 0.87, merchant: 0.95, nurse: 0.9,
+  nguyen: 0.98, hanh: 0.89, thai: 0.93, van: 0.92,
 });
 // Pictures that are not of someone standing: their height against the same person on their feet.
-const POSE_TALL = { hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29 };
-for (const who of ["ba", "lyvan", "hoa", "ut", "constable", "bayghe", "map", "fabre", "bachin", "merchant", "nurse"]) RIG_FACES[who] = { neutral: "" };
+const POSE_TALL = { hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29, nguyen_hurt: 0.8 };
+for (const who of ["ba", "lyvan", "hoa", "ut", "constable", "bayghe", "map", "fabre", "bachin", "merchant", "nurse", "nguyen", "hanh", "thai", "van"]) RIG_FACES[who] = { neutral: "" };
 
 function pictureActor(cid, x, { baseY = 1040, flip = false, hidden = false, pose, man = MAN, dim = "", tall = 0 } = {}) {
   const root = el("div", "rig actor sprite", $("#world"));

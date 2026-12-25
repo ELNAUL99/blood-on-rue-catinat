@@ -1,9 +1,10 @@
-"""Export the approved Chapter 2 and 3 art (assets/v3, REVIEW-LOG.md) into web-demo/assets.
+"""Export the approved Chapter 2, 3 and 4 art (assets/v3, REVIEW-LOG.md) into web-demo/assets.
 
 Backgrounds, scenes and close views become 1920x1080 jpg; evidence 720 px square. The whole-figure
 poses are cut off their plain background into assets/pose/<cid>_<pose>.png; assets/pose/poses.js gives
 each one's size and how tall it stands against the character's standing height. Busts become portraits.
-Usage: python tools/export_ch23.py [places] [evidence] [papers] [chase] [poses]   (no argument: all)
+Usage: python tools/export_ch23.py [places] [evidence] [papers] [chase] [poses] [ch4]   (no argument: all)
+"poses=nguyen,thai" cuts only those people again and keeps the rest of poses.js.
 """
 import json
 import sys
@@ -56,6 +57,10 @@ POSES = {
     "nurse": {"towel": "nurse/nurse.pose.towel"},
     "khiem2": {"camen": "khiem/khiem.pose.camen"},
     "tu2": {"coffee": "tu/tu.pose.coffee"},
+    "nguyen": {"notes": "nguyen/nguyen.pose.notes", "hurt": "nguyen/nguyen.pose.hurt", "plate": "nguyen/nguyen.pose.plate"},
+    "hanh": {"proofs": "hanh/hanh.pose.proofs", "headset": "hanh/hanh.pose.headset", "firm": "hanh/hanh.pose.firm"},
+    "thai": {"desk": "thai/thai.pose.desk", "glasses": "thai/thai.pose.glasses", "receiver": "thai/thai.pose.receiver"},
+    "van": {"greet": "van/van.pose.greet"},
     "dong2": {"bundle": "dong/dong2.pose.bundle", "crouch": "dong/dong2.pose.crouch", "ledger": "dong/dong2.pose.ledger", "asleep": "dong/dong2.pose.asleep"},
 }
 LONG = 900  # px of the longer side of an exported pose
@@ -265,6 +270,10 @@ def clear_hair(fig):
     return Image.fromarray(out)
 
 
+# Drawn facing right; the game expects every figure to face left.
+FACING_RIGHT = {"nguyen_hurt"}
+
+
 def pose_group(cid):
     info = {}
     for i, (pose, src) in enumerate(POSES[cid].items()):
@@ -273,6 +282,8 @@ def pose_group(cid):
             portrait(cid, fig)
         if cid == "dong2":
             fig = clear_hair(fig)
+        if f"{cid}_{pose}" in FACING_RIGHT:
+            fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = LONG / max(fig.size)
         out = fig.resize((round(fig.width * k), round(fig.height * k)), Image.LANCZOS)
         out.save(OUT / "pose" / f"{cid}_{pose}.png", optimize=True)
@@ -280,11 +291,57 @@ def pose_group(cid):
     return info
 
 
-def poses():
+CH4 = {**{f"backgrounds/{n}.jpg": f"bg_{n}.jpg" for n in ("c4_newsroom", "c4_newsroom_wrecked", "c4_switchboard", "c4_darkroom")},
+       **{f"backgrounds/{n}.jpg": f"{n}.jpg" for n in ("cu_c4_ledge", "cu_c4_editordesk")},
+       **{f"cg/{n}.jpg": f"{n}.jpg" for n in ("cg_4_intruder", "cg_4_telephone")}}
+
+
+def ch4():
+    """The newspaper office. The two photographs keep their own shape: 1200 x 800, a grey print."""
+    for src, dst in CH4.items():
+        if not (V3 / src).exists():
+            print("  not drawn yet:", src)
+            continue
+        im = Image.open(V3 / src).convert("RGB")
+        if "darkroom" in src:  # the clock was drawn with hands at twelve: the game sets the hour
+            im = no_hands(im)
+        im.resize((1920, 1080), Image.LANCZOS).save(OUT / dst, "JPEG", quality=84, optimize=True, progressive=True)
+    for name in ("bennghe", "parade"):
+        src = V3 / f"evidence/photo_{name}.jpg"
+        if not src.exists():
+            print("  not drawn yet:", src.name)
+            continue
+        im = Image.open(src).convert("RGB")
+        if name == "bennghe":  # the top edge just catches a chin
+            im = im.crop((0, round(im.height * 0.03), im.width, im.height))
+        w = min(im.width, round(im.height * 1.5))
+        h = round(w / 1.5)
+        left = (im.width - w) // 2
+        im = im.crop((left, im.height - h, left + w, im.height)).resize((1200, 800), Image.LANCZOS)
+        im.save(OUT / f"photo_c4{name}.jpg", "JPEG", quality=88, optimize=True, progressive=True)
+
+
+def no_hands(im):
+    """Fill the hands of the darkroom clock with the dial around them."""
+    import cv2
+    k = im.width / 1280
+    a = np.asarray(im).copy()
+    x0, y0, x1, y1 = (round(v * k) for v in (1000, 118, 1036, 184))
+    dial = a[y0:y1, x0:x1]
+    dark = (dial.max(2) < 120).astype(np.uint8)
+    yy, xx = np.mgrid[y0:y1, x0:x1] / k
+    inside = ((xx - 1015.5) / 8) ** 2 + ((yy - 151) / 25) ** 2 < 1
+    m = cv2.dilate(dark * inside.astype(np.uint8), np.ones((7, 7), np.uint8))
+    a[y0:y1, x0:x1] = cv2.inpaint(dial.copy(), m, 9, cv2.INPAINT_TELEA)
+    return Image.fromarray(a)
+
+
+def poses(only=None):
     (OUT / "pose").mkdir(exist_ok=True)
-    info = {}
+    js = OUT / "pose" / "poses.js"
+    info = json.loads(js.read_text(encoding="utf-8").split("POSE_SIZE = ")[1].rstrip().rstrip(";")) if only else {}
     with ProcessPoolExecutor(4) as pool:
-        for part in pool.map(pose_group, POSES):
+        for part in pool.map(pose_group, only or POSES):
             info.update(part)
     (OUT / "pose" / "poses.js").write_text("// Written by tools/export_ch23.py: [width, height] of each whole-figure pose.\nconst POSE_SIZE = " + json.dumps(info) + ";\n", encoding="utf-8")
     print("poses:", len(info))
@@ -307,7 +364,8 @@ def portrait(cid, fig):
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["places", "evidence", "papers", "chase", "poses"]
+    want = sys.argv[1:] or ["places", "evidence", "papers", "chase", "poses", "ch4"]
     for name in want:
-        globals()[name]()
+        name, _, only = name.partition("=")
+        globals()[name](only.split(",")) if only else globals()[name]()
     bump_asset_version()
