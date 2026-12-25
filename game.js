@@ -67,7 +67,7 @@ async function fadeTo(fn) {
 function clearScene() {
   $("#world").innerHTML = "";
   $("#scene-ui").innerHTML = "";
-  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "portrait-right", "busy");
+  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "portrait-right", "court", "busy");
   $("#cg").hidden = true;
   $("#bg").style.filter = "";
   state.rerender = null;
@@ -360,6 +360,7 @@ function readFile(parent) {
   const pages = el("div", "file-pages", sheet);
   for (const part of STATEMENT_FILE) {
     if (part.who && !state.flags.talked?.has(part.who)) continue;
+    if (part.flag && !state.flags[part.flag]) continue;
     const sec = el("section", "", pages);
     if (part.who) el("img", "", sec).src = A(`portrait_${part.who}.jpg`);
     el("h4", "", sec).textContent = t(part.h);

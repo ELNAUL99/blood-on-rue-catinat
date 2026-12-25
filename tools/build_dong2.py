@@ -73,11 +73,11 @@ def main(rigs=None, scale=0.5, poses=('fists', 'folded', 'pockets', 'seated', 's
         B.OUT, OUT = rigs, os.path.join(rigs, 'dong')
     PX, PY = 200 * K, 200 * K   # room around the canvas while working
     # step 1 is slow and its masters are final, so its result is kept
-    cache = os.path.join(tempfile.gettempdir(), 'dong_old_layers' + ('' if K == 1 else f'_{K}x'))
+    cache = os.path.join(tempfile.gettempdir(), 'dong_old_layers' + ('' if K == 1 else f'_{K}x_' + '_'.join(poses)))
     if not os.path.exists(os.path.join(cache, 'rig.json')):
         B.main('dong', S, only=poses)
-        if not rigs:
-            build_dong_envelope.main()
+        if not rigs or 'envelope' in poses:
+            build_dong_envelope.main(OUT, K)
         shutil.copytree(OUT, cache, dirs_exist_ok=True)
     shutil.copytree(cache, OUT, dirs_exist_ok=True)
     p = os.path.join(OUT, 'rig.json')

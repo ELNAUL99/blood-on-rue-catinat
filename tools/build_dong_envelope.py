@@ -34,20 +34,24 @@ def outline(size, points, grow=0):
     return mask.filter(ImageFilter.MaxFilter(grow)) if grow else mask
 
 
-def main():
-    hand = np.array(Image.open(RIG / 'pose_smoke.png').convert('RGBA'))
+def main(rig=RIG, k=1):
+    """k: 1 for the web demo's half-size layers, 2 for full size (Unity); the numbers above are half-size pixels."""
+    rig = Path(rig)
+    cigarette, gap = [(x * k, y * k) for x, y in CIGARETTE], [(x * k, y * k) for x, y in GAP]
+    finger = FINGER * k
+    hand = np.array(Image.open(rig / 'pose_smoke.png').convert('RGBA'))
     size = (hand.shape[1], hand.shape[0])
-    for points, colour in ((CIGARETTE, (196, 140, 106)), (GAP, (92, 52, 38))):  # finger skin, shadow between fingers
-        patch = np.array(outline(size, points).filter(ImageFilter.GaussianBlur(0.7))).astype(np.float32) / 255
-        patch[:, :FINGER] = 0
+    for points, colour in ((cigarette, (196, 140, 106)), (gap, (92, 52, 38))):  # finger skin, shadow between fingers
+        patch = np.array(outline(size, points).filter(ImageFilter.GaussianBlur(0.7 * k))).astype(np.float32) / 255
+        patch[:, :finger] = 0
         patch *= hand[..., 3] > 0
         hand[..., :3] = (hand[..., :3] * (1 - patch[..., None]) + np.array(colour) * patch[..., None]).astype(np.uint8)
-    air = np.array(outline(size, CIGARETTE, grow=3)) > 0
-    air[:, FINGER:] = False
+    air = np.array(outline(size, cigarette, grow=2 * k + 1)) > 0
+    air[:, finger:] = False
     hand[air, 3] = 0
     # ink along the side of the finger the cigarette used to hide
     big = Image.new('L', (size[0] * 4, size[1] * 4), 0)
-    ImageDraw.Draw(big).line([(x * 4, y * 4) for x, y in [(33, 199.5), (31, 202), (31, 209), (30, 214)]], fill=255, width=9, joint='curve')
+    ImageDraw.Draw(big).line([(x * 4 * k, y * 4 * k) for x, y in [(33, 199.5), (31, 202), (31, 209), (30, 214)]], fill=255, width=9 * k, joint='curve')
     line = np.array(big.resize(size, Image.LANCZOS)).astype(np.float32) / 255
     hand[..., :3] = (hand[..., :3] * (1 - line[..., None]) + np.array((20, 12, 10)) * line[..., None]).astype(np.uint8)
     hand[..., 3] = np.maximum(hand[..., 3], (line * 255).astype(np.uint8))
@@ -61,18 +65,18 @@ def main():
     ink = Image.new('RGBA', edged.size, (20, 12, 10, 0))
     ink.putalpha(edged.getchannel('A').filter(ImageFilter.MaxFilter(17)))
     ink.alpha_composite(edged)
-    k = WIDTH / art.width
-    env = ink.resize((round(ink.width * k), round(ink.height * k)), Image.LANCZOS)
+    fit = WIDTH * k / art.width
+    env = ink.resize((round(ink.width * fit), round(ink.height * fit)), Image.LANCZOS)
     env = env.rotate(TILT, resample=Image.BICUBIC, expand=True)
 
     out = Image.new('RGBA', size, (0, 0, 0, 0))
-    out.alpha_composite(env, (CENTRE[0] - env.width // 2, CENTRE[1] - env.height // 2))
+    out.alpha_composite(env, (CENTRE[0] * k - env.width // 2, CENTRE[1] * k - env.height // 2))
     out.alpha_composite(Image.fromarray(hand, 'RGBA'))
-    out.save(RIG / 'pose_envelope.png', optimize=True)
+    out.save(rig / 'pose_envelope.png', optimize=True)
 
-    info = json.loads((RIG / 'rig.json').read_text(encoding='utf-8'))
+    info = json.loads((rig / 'rig.json').read_text(encoding='utf-8'))
     info['layers']['pose_envelope'] = dict(info['layers']['pose_smoke'])
-    (RIG / 'rig.json').write_text(json.dumps(info, indent=1) + '\n', encoding='utf-8', newline='\n')
+    (rig / 'rig.json').write_text(json.dumps(info, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

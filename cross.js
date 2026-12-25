@@ -9,6 +9,8 @@
 //                             the lines that say why that answer is wrong
 //   solve, wrong, hints       as in Chapter 1
 //   laterHints, laterFrom     other hints from that step on
+//   before, after             lines or a function: what comes before it, and once it is solved
+//   recall                    a function behind an extra button: somebody answers again, free of charge
 // }
 async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
   state.pressure = 0;
@@ -37,6 +39,8 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     showLine(current(), true);
     $("#next").classList.add("hide");
     prev.hidden = next.hidden = !!step || point.lines.length < 2;
+    recall.hidden = !point.recall;
+    recall.textContent = t(UI.recall);
     presentBtn.textContent = t(steps()[step].label || (steps()[step].form ? UI.answerPaper : UI.present));
     bar.hidden = false;
   };
@@ -51,6 +55,7 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     show();
   });
   const next = button("tm-arrow");
+  const recall = button();
   prev.textContent = "◀";
   next.textContent = "▶";
   const move = (by) => {
@@ -58,6 +63,13 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     show();
   };
   prev.onclick = () => move(-1);
+  recall.onclick = async () => {
+    bar.hidden = true;
+    $("#dialog").hidden = $("#portrait").hidden = true;
+    await point.recall();
+    state.inDialog = true;
+    show();
+  };
   next.onclick = () => move(1);
 
   const outer = state.rerender;
@@ -95,6 +107,7 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     if (point.reveal) await point.reveal();
     await say(point.solve);
     views?.remove();
+    if (point.after) await point.after();
     resolvePoint();
   };
   presentBtn.onclick = async () => {
@@ -137,7 +150,8 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     number += 1;
     at = step = told = toldAt = 0;
     state.rerender();
-    if (point.before) await say(point.before);
+    if (typeof point.before === "function") await point.before();
+    else if (point.before) await say(point.before);
     await new Promise((r) => {
       resolvePoint = r;
       show();

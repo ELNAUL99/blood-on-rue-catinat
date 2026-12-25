@@ -151,7 +151,7 @@ function openMap(open) {
 function ch2Card() {
   // A new case: of Chapter 1's file Đông carries the blackmail letter, which this chapter is about.
   state.evidence = ["letter"];
-  state.flags = { ch2: true, seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }) };
+  state.flags = { ch2: true, seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
   state.pressure = 0;
   preload(CH2_ART);
   startCard(UI.chapter2, UI.chapter2Title, ch2Dawn);

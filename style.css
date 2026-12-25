@@ -907,3 +907,37 @@ div.ev-thumb { background: #4b3626; }
 .on-desk4 .watch4 { clip-path: circle(27.6% at 49.3% 57%); filter: none; }
 .on-desk4 .laid { position: absolute; }
 .on-desk4 .laid img { width: 100%; height: 100%; }
+
+/* ---------- Chapter 5: the trial ---------- */
+.motive5-sheet { width: 800px; height: 480px; }
+.motive5-sheet .sheet-art { width: 100%; height: 100%; }
+.face5 { width: 180px; padding: 8px; background: var(--paper); border: 4px solid var(--wood); border-radius: 8px; cursor: pointer; }
+.face5 img { display: block; width: 100%; height: 170px; object-fit: cover; object-position: 50% 15%; }
+.face5 span { font: 700 25px "EB Garamond", serif; color: var(--wood); }
+.face5:hover { border-color: #b2331f; }
+.fit5 { width: 610px; height: 610px; flex: none; overflow: hidden; border: 6px solid var(--wood); background: #e9dfc6; }
+.ring5 { gap: 26px; align-items: flex-start; }
+.ring5-col { width: 580px; }
+.ring5-head { font: 700 28px "EB Garamond", serif; color: var(--paper); text-align: center; margin-bottom: 8px; }
+.ring5-pic { height: 440px; background: #2a1d15; }
+.ring5-pic .doc-sheet { overflow: hidden; }
+.ring5-bar { justify-content: center; margin-top: 8px; }
+.ring5-names { gap: 8px; }
+.dig5 { position: relative; width: 1090px; height: 669px; flex: none; }
+.dig5-well { width: 430px; height: 430px; flex: none; }
+.heel5 { width: 330px; padding: 6px; background: #efe8d2; border: 5px solid var(--wood); border-radius: 8px; cursor: pointer; }
+.heel5 svg { display: block; width: 100%; }
+.heel5 text { fill: #2f2117; font-family: "Playfair Display", serif; font-weight: 800; }
+.heel5.on { border-color: #2b5fa8; }
+.floor5 { width: 520px; height: 520px; }
+.floor5-item { display: flex; align-items: center; gap: 20px; width: 560px; padding: 8px 14px; background: var(--paper); border: 4px solid var(--wood); border-radius: 8px; cursor: pointer; font: 700 30px "EB Garamond", serif; color: var(--wood); }
+.floor5-item img { width: 100px; height: 100px; object-fit: cover; }
+.floor5-item.on { border-color: #b2331f; }
+.insert5 { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 6300; animation: cg .25s ease-out; }
+/* The defence stands on the left and the witnesses on the right: the portrait sits inside the dialogue box. */
+#stage.court:not(.dialog-cg) #portrait { left: 92px; bottom: 58px; width: 186px; height: 240px; border-width: 6px; box-shadow: none; z-index: 21; }
+#stage.court:not(.dialog-cg):has(#portrait:not([hidden])) #dialog { padding-left: 190px; }
+#stage.court:not(.dialog-cg) #nametag { left: 176px; top: -88px; }
+#stage.court #gauge { right: auto; left: 34px; } /* clear of the witnesses' faces */
+#stage.court:has(.work) #gauge { visibility: hidden; }
+#stage.court:has(.closeup) :is(.testimony-head, #gauge) { visibility: hidden; }

@@ -6,11 +6,11 @@
 Object.assign(CH1_HEIGHT, {
   cubi: 0.72, lemaire: 1.02,
   ba: 0.88, lyvan: 0.97, hoa: 0.95, ut: 0.89, constable: 1.03, bayghe: 1, map: 0.96, fabre: 1.03, bachin: 0.87, merchant: 0.95, nurse: 0.9,
-  nguyen: 0.98, hanh: 0.89, thai: 0.93, van: 0.92,
+  nguyen: 0.98, hanh: 0.89, thai: 0.93, van: 0.92, seo: 0.97, bertrand: 1, girard: 1.04,
 });
 // Pictures that are not of someone standing: their height against the same person on their feet.
-const POSE_TALL = { hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29, nguyen_hurt: 0.8 };
-for (const who of ["ba", "lyvan", "hoa", "ut", "constable", "bayghe", "map", "fabre", "bachin", "merchant", "nurse", "nguyen", "hanh", "thai", "van"]) RIG_FACES[who] = { neutral: "" };
+const POSE_TALL = { hoa_sit: 0.78, ut_sit: 0.6, tu2_coffee: 0.79, dong2_ledger: 0.79, dong2_crouch: 0.66, ut_run: 0.94, ut_hurt: 0.27, ut_rescue: 0.55, dong2_asleep: 0.29, nguyen_hurt: 0.8, ut_court: 0.82, dong2_cell: 0.78, dong2_table: 0.96 };
+for (const who of ["ba", "lyvan", "hoa", "ut", "constable", "bayghe", "map", "fabre", "bachin", "merchant", "nurse", "nguyen", "hanh", "thai", "van", "seo", "bertrand", "girard"]) RIG_FACES[who] = { neutral: "" };
 
 function pictureActor(cid, x, { baseY = 1040, flip = false, hidden = false, pose, man = MAN, dim = "", tall = 0 } = {}) {
   const root = el("div", "rig actor sprite", $("#world"));

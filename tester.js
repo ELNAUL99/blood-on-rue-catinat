@@ -37,6 +37,9 @@
   const print = { print: { flip: false, zoom: 1, x: 0, y: 0 } };
   const ch4 = (more = {}, ...seen) => () => ({ ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(seen), ...more });
 
+  const CH5_LATE = { trialOpen: true, seoBroken: true, ringSolved: true, lampPressed: true, utTold: true };
+  const ch5 = (more = {}) => () => ({ ...ch4(print)(), ch5: true, hingeSeen: true, cornerSeen: true, boltSeen: true, lockTested: true, ...more });
+
   const none = () => ({});
   const studyDone = () => ({
     seen: new Set(["tea", "watch", "letter", "ash", "drawer", "scratch", "splinter", "key", "hinge", "corner", "sideDoor", "latch", "latchTest"]),
@@ -124,6 +127,23 @@
       ["ch4BadEnd", "Bad ending", CH4_CROSS, ch4(print)],
       ["ch4Order", "The order", CH4_CROSS, ch4(print)],
       ["ch4Van", "Ending", [...CH4_CROSS, "c4seo"], ch4(print)],
+    ],
+    "Chapter 5": [
+      ["ch5Card", "Chapter card", [], none],
+      ["ch5Cell", "Cell, morning", CH5_FILE, ch5()],
+      ["ch5Files", "Courtroom, the papers", CH5_FILE, ch5()],
+      ["ch5Seo", "Phase 1: Sẹo", CH5_FILE, ch5({ trialOpen: true })],
+      ["ch5Lai", "Phase 2: Lài", CH5_FILE, ch5({ trialOpen: true })],
+      ["ch5Quay", "Phase 3: the quay", [...CH5_FILE, "c5photo"], ch5({ trialOpen: true, seoBroken: true })],
+      ["ch5Ut", "Út", [...CH5_FILE, "c5photo"], ch5({ trialOpen: true, seoBroken: true, ringSolved: true })],
+      ["ch5Garden", "Phase 4: desk and garden", [...CH5_FILE, "c5photo"], ch5(CH5_LATE)],
+      ["ch5BadEnd", "Bad ending", CH5_FILE, ch5(CH5_LATE)],
+      ["ch5Confess", "Confession", [...CH5_FILE, "c5photo", "c5cloth", "c5shoes"], ch5(CH5_LATE)],
+      ["ch5Obeyed", "“I obeyed”", CH5_FILE, ch5(CH5_LATE)],
+      ["ch5Paper", "The folded paper", CH5_FILE, ch5(CH5_LATE)],
+      ["ch5Steps", "Courthouse steps, ball kept", CH5_FILE, ch5(CH5_LATE)],
+      ["ch5Cafe", "Café, that evening", CH5_FILE, ch5(CH5_LATE)],
+      ["ch5Night", "That night", CH5_FILE, ch5(CH5_LATE)],
     ],
   };
   const all = Object.values(SCENES).flat();

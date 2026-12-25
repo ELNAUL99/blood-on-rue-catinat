@@ -8,7 +8,7 @@ const ROOM4 = 640; // how tall Đông is at baseY 1040 in the newsroom
 function ch4Card() {
   state.evidence = [...CH4_CARRIED];
   // Chapter 1's file comes back in this chapter, with the interviews that were held for it
-  state.flags = { ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }) };
+  state.flags = { ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
   state.pressure = 0;
   preload(CH4_ART);
   startCard(UI.chapter4, UI.chapter4Title, ch4News);
@@ -797,5 +797,5 @@ async function ch4Van() {
   fadeTo(ch4EndCard);
 }
 function ch4EndCard() {
-  endCard({ kicker: UI.endCh4Kicker, line: UI.nextChapter5, next: null });
+  endCard({ kicker: UI.endCh4Kicker, line: UI.toChapter5, on: UI.continueCh5, next: ch5Card });
 }

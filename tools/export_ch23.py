@@ -1,9 +1,9 @@
-"""Export the approved Chapter 2, 3 and 4 art (assets/v3, REVIEW-LOG.md) into web-demo/assets.
+"""Export the approved Chapter 2 to 5 art (assets/v3, REVIEW-LOG.md) into web-demo/assets.
 
 Backgrounds, scenes and close views become 1920x1080 jpg; evidence 720 px square. The whole-figure
 poses are cut off their plain background into assets/pose/<cid>_<pose>.png; assets/pose/poses.js gives
 each one's size and how tall it stands against the character's standing height. Busts become portraits.
-Usage: python tools/export_ch23.py [places] [evidence] [papers] [chase] [poses] [ch4]   (no argument: all)
+Usage: python tools/export_ch23.py [places] [evidence] [papers] [chase] [poses] [ch4] [ch5]   (no argument: all)
 "poses=nguyen,thai" cuts only those people again and keeps the rest of poses.js.
 """
 import json
@@ -47,7 +47,7 @@ POSES = {
               "accuse": "lyvan/lyvan.pose.accuse", "shaken": "lyvan/lyvan.pose.shaken"},
     "hoa": {"tell": "hoa/hoa.pose.tell", "ticket": "hoa/hoa.pose.ticket", "sit": "hoa/hoa.pose.sit"},
     "ut": {"caught": "ut/ut.pose.caught", "bundle": "ut/ut.pose.bundle", "speak": "ut/ut.pose.speak", "sit": "ut/ut.pose.sit",
-           "run": "ut/ut.pose.run", "hurt": "ut/ut.pose.hurt", "rescue": "ut/ut_dong.rescue"},
+           "run": "ut/ut.pose.run", "hurt": "ut/ut.pose.hurt", "rescue": "ut/ut_dong.rescue", "court": "ut/ut.pose.court"},
     "constable": {"ask": "constable/constable.pose.ask"},
     "bayghe": {"moustache": "bayghe/bayghe.pose.moustache", "caught": "bayghe/bayghe.pose.caught"},
     "map": {"tally": "map/map.pose.tally", "run": "map/map.pose.run"},
@@ -55,13 +55,20 @@ POSES = {
     "bachin": {"pour": "bachin/bachin.pose.pour"},
     "merchant": {"worried": "merchant/merchant.pose.worried"},
     "nurse": {"towel": "nurse/nurse.pose.towel"},
-    "khiem2": {"camen": "khiem/khiem.pose.camen"},
-    "tu2": {"coffee": "tu/tu.pose.coffee"},
+    "khiem2": {"camen": "khiem/khiem.pose.camen", "rail": "khiem/khiem.pose.rail", "confess": "khiem/khiem.pose.confess"},
+    "tu2": {"coffee": "tu/tu.pose.coffee", "carrier": "tu/tu.pose.carrier"},
+    "lai2": {"book": "lai/lai.pose.book"},
+    "lemaire2": {"cane": "lemaire/lemaire.pose.cane"},
+    "vasseur2": {"bundle": "vasseur/vasseur.pose.bundle"},
+    "seo": {"smug": "seo/seo.pose.smug", "shaken": "seo/seo.pose.shaken"},
+    "bertrand": {"listen": "bertrand/bertrand.pose.listen", "rule": "bertrand/bertrand.pose.rule"},
+    "girard": {"paper": "girard/girard.pose.paper", "point": "girard/girard.pose.point"},
     "nguyen": {"notes": "nguyen/nguyen.pose.notes", "hurt": "nguyen/nguyen.pose.hurt", "plate": "nguyen/nguyen.pose.plate"},
     "hanh": {"proofs": "hanh/hanh.pose.proofs", "headset": "hanh/hanh.pose.headset", "firm": "hanh/hanh.pose.firm"},
     "thai": {"desk": "thai/thai.pose.desk", "glasses": "thai/thai.pose.glasses", "receiver": "thai/thai.pose.receiver"},
-    "van": {"greet": "van/van.pose.greet"},
-    "dong2": {"bundle": "dong/dong2.pose.bundle", "crouch": "dong/dong2.pose.crouch", "ledger": "dong/dong2.pose.ledger", "asleep": "dong/dong2.pose.asleep"},
+    "van": {"greet": "van/van.pose.greet", "court": "van/van.pose.court"},
+    "dong2": {"bundle": "dong/dong2.pose.bundle", "crouch": "dong/dong2.pose.crouch", "ledger": "dong/dong2.pose.ledger", "asleep": "dong/dong2.pose.asleep",
+              "cell": "dong/dong2.pose.cell", "table": "dong/dong2.pose.table", "point": "dong/dong2.pose.point", "free": "dong/dong2.pose.free"},
 }
 LONG = 900  # px of the longer side of an exported pose
 
@@ -271,14 +278,14 @@ def clear_hair(fig):
 
 
 # Drawn facing right; the game expects every figure to face left.
-FACING_RIGHT = {"nguyen_hurt"}
+FACING_RIGHT = {"nguyen_hurt", "van_court"}
 
 
 def pose_group(cid):
     info = {}
     for i, (pose, src) in enumerate(POSES[cid].items()):
         fig = cut(V3 / "characters" / (src + ".jpg"), 3 if cid == "dong2" else 24)
-        if i == 0 and cid not in ("khiem2", "tu2", "dong2"):
+        if i == 0 and not cid.endswith("2"):
             portrait(cid, fig)
         if cid == "dong2":
             fig = clear_hair(fig)
@@ -286,6 +293,13 @@ def pose_group(cid):
             fig = fig.transpose(Image.FLIP_LEFT_RIGHT)
         k = LONG / max(fig.size)
         out = fig.resize((round(fig.width * k), round(fig.height * k)), Image.LANCZOS)
+        if f"{cid}_{pose}" == "dong2_cell":  # the cell has a bunk of its own: take away the one he was drawn on
+            m = Image.new("L", out.size, 255)
+            for poly in ([(0, 470), (149, 470), (149, 500), (154, 560), (163, 610), (176, 662), (170, 740), (0, 740)],
+                         [(577, 480), (574, 503), (556, 540), (520, 565), (507, 573), (499, 600), (493, 640), (480, 700), (709, 700), (709, 480)],
+                         [(326, 543), (398, 540), (400, 625), (262, 603), (257, 566), (280, 580), (306, 583), (326, 574)]):
+                ImageDraw.Draw(m).polygon(poly, fill=0)
+            out.putalpha(Image.fromarray(np.minimum(np.asarray(out.getchannel("A")), np.asarray(m.filter(ImageFilter.GaussianBlur(0.8))))))
         out.save(OUT / "pose" / f"{cid}_{pose}.png", optimize=True)
         info[f"{cid}_{pose}"] = [out.width, out.height]
     return info
@@ -321,6 +335,58 @@ def ch4():
         im.save(OUT / f"photo_c4{name}.jpg", "JPEG", quality=88, optimize=True, progressive=True)
 
 
+CH5 = {**{f"backgrounds/{n}.jpg": f"bg_{n}.jpg" for n in ("c5_court", "c5_cell", "c5_cell_night", "c5_steps")},
+       **{f"cg/{n}.jpg": f"{n}.jpg" for n in ("cg_5_khiem", "cg_5_gallery", "cg_5_tie", "cg_5_cafe", "cg_5_dawn")},
+       **{f"closeups/{n}.jpg": f"{n}.jpg" for n in ("cu_c5_table", "cu_c5_bundle", "cu_c5_cloth")}}
+# What stands in front of people in the courtroom, traced on the 1920 x 1080 picture: whole shapes, and for the
+# rail narrow strips in which only the wood is kept (the floor shows between the balusters).
+COURT_FRONT = {
+    "table": [[(131, 710), (390, 630), (563, 629), (563, 641), (378, 722), (131, 722)], [(150, 720), (374, 720), (374, 757), (150, 757)], [(372, 720), (553, 640), (553, 676), (384, 754)],
+              [(150, 720), (178, 720), (177, 942), (151, 942)], [(358, 720), (386, 720), (384, 942), (360, 942)], [(533, 655), (553, 648), (553, 806), (536, 806)], [(392, 738), (411, 734), (411, 802), (393, 802)],
+              [(170, 888), (362, 888), (362, 906), (170, 906)], [(384, 830), (470, 768), (538, 765), (538, 778), (478, 779), (384, 842)]],
+    "bench": [[(757, 487), (1161, 487), (1161, 503), (1152, 506), (1154, 641), (764, 641), (766, 506), (757, 503)]],
+    "pdesk": [[(1209, 515), (1385, 515), (1385, 526), (1382, 640), (1238, 640), (1212, 628), (1209, 526)]],
+    "rail": [[(1396, 575), (1424, 575), (1776, 667), (1920, 667), (1920, 693), (1766, 693), (1396, 591)], [(1402, 588), (1424, 594), (1424, 746), (1402, 744)], [(1753, 690), (1796, 690), (1796, 972), (1753, 972)],
+             [(1393, 741), (1424, 744), (1752, 962), (1796, 970), (1920, 970), (1920, 1040), (1764, 1040), (1393, 776)]],
+}
+BALUSTERS = [(1432, 14, 750), (1448, 14, 756), (1465, 15, 770), (1483, 16, 783), (1503, 17, 796), (1523, 18, 809), (1546, 19, 824), (1570, 20, 840), (1597, 21, 857), (1625, 23, 875),
+             (1655, 25, 895), (1689, 27, 917), (1725, 29, 940), (1834, 30, 972), (1888, 32, 972)]
+
+def ch5():
+    """The trial. Pictures that are not drawn yet are only reported."""
+    for src, dst in CH5.items():
+        if not (V3 / src).exists():
+            print("  not drawn yet:", src)
+            continue
+        Image.open(V3 / src).convert("RGB").resize((1920, 1080), Image.LANCZOS).save(OUT / dst, "JPEG", quality=84, optimize=True, progressive=True)
+    for name in ("photo", "shoes"):
+        src = V3 / f"evidence/ch5/ev_c5_{name}.jpg"
+        if not src.exists():
+            print("  not drawn yet:", src.name)
+            continue
+        im = Image.open(src).convert("RGB")
+        s = min(im.size)
+        im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2))
+        im.resize((720, 720), Image.LANCZOS).save(OUT / f"ev_c5{name}.jpg", "JPEG", quality=88, optimize=True, progressive=True)
+    import cv2
+    room = Image.open(OUT / "bg_c5_court.jpg").convert("RGB")
+    a = np.asarray(room).astype(int)
+    wood = ((a[..., 0] - a[..., 2] > 26) & (a[..., 0] - a[..., 1] > 14) & (a.max(2) < 178)).astype(np.uint8)
+    wood = cv2.morphologyEx(wood, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    wood = cv2.dilate(wood, np.ones((3, 3), np.uint8))
+    for name, shapes in COURT_FRONT.items():
+        m = Image.new("L", room.size, 0)
+        for poly in shapes:
+            ImageDraw.Draw(m).polygon(poly, fill=255)
+        m = np.asarray(m).copy()
+        for x, w, foot in BALUSTERS if name == "rail" else []:
+            top = 590 + max(0, x - 1396) * 0.275 if x < 1760 else 690
+            m[int(top):foot, x - w // 2:x + w // 2 + 1] = np.maximum(m[int(top):foot, x - w // 2:x + w // 2 + 1], wood[int(top):foot, x - w // 2:x + w // 2 + 1] * 255)
+        layer = room.convert("RGBA")
+        layer.putalpha(Image.fromarray(m).filter(ImageFilter.GaussianBlur(0.7)))
+        layer.save(OUT / f"fg_c5_{name}.png", optimize=True)
+
+
 def no_hands(im):
     """Fill the hands of the darkroom clock with the dial around them."""
     import cv2
@@ -351,7 +417,7 @@ def portrait(cid, fig):
     """Head and shoulders on the paper colour of the Chapter 1 portraits."""
     ref = Image.open(OUT / "portrait_tu.jpg")
     a = np.asarray(fig.getchannel("A"))
-    side = round(fig.height * 0.30)
+    side = round(fig.height * (0.76 if cid == "bertrand" else 0.30))  # the judge is drawn from the waist up
     top = np.nonzero(a.any(1))[0][0]
     rows = a[top + round(side * 0.15): top + round(side * 0.55)]
     cx = int(np.median(np.nonzero(rows > 128)[1]))
@@ -364,7 +430,7 @@ def portrait(cid, fig):
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["places", "evidence", "papers", "chase", "poses", "ch4"]
+    want = sys.argv[1:] or ["places", "evidence", "papers", "chase", "poses", "ch4", "ch5"]
     for name in want:
         name, _, only = name.partition("=")
         globals()[name](only.split(",")) if only else globals()[name]()
