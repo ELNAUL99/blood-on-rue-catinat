@@ -163,6 +163,20 @@ function portraitFor(line) {
   }
 }
 
+// Every line fits inside the frame: a long one gets smaller letters (42 px down to 34), and if that is
+// not enough the box itself grows, away from the edge of the screen it is fixed to.
+function fitText(full) {
+  const box = $("#dialog");
+  const txt = $("#text");
+  box.style.height = txt.style.fontSize = "";
+  txt.textContent = full;
+  const cs = getComputedStyle(box);
+  const room = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  let size = parseFloat(getComputedStyle(txt).fontSize);
+  while (txt.offsetHeight > room && size > 34) txt.style.fontSize = (size -= 2) + "px";
+  if (txt.offsetHeight > room) box.style.height = box.offsetHeight + txt.offsetHeight - room + "px";
+}
+
 function showLine(line, instant) {
   dialogLine = line;
   const box = $("#dialog");
@@ -179,6 +193,7 @@ function showLine(line, instant) {
 
   const full = t(line);
   clearInterval(typing);
+  fitText(full);
   if (typeof rigSpeak === "function") rigSpeak(line.who, line.face, !instant);
   if (instant) {
     txt.textContent = full;
@@ -1079,7 +1094,7 @@ async function street() {
   // Đông suggests going up only once the player has examined EVERY spot on the street and talked to
   // both witnesses (rule: the way on appears only after the whole scene is explored).
   const seen = (state.flags.streetSeen ||= new Set());
-  const STREET_SPOTS = ["pipe", "cafe", "rickshaw", "bicycle", "pigeons", "plate", "cubi", "sang"];
+  const STREET_SPOTS = ["pipe", "cafe", "rickshaw", "bicycle", "swept", "glass", "plate", "cubi", "sang"];
   const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("fur", "cubi", "night", "sang");
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
@@ -1101,12 +1116,48 @@ async function street() {
     W.setPose("idle");
     await checkReady();
   };
+  // The shoe shine: while Đông asks, Cu Bi brushes; when Cu Bi answers, he stops and looks up.
+  const SHINE = ["cg_shine_work1.jpg", "cg_shine_work2.jpg", "cg_shine_talk.jpg", "cg_shine_scared.jpg"];
+  for (const f of SHINE) new Image().src = A(f);
+  let shine = null;
+  const stage = $("#stage");
+  state.lineHook = (line) => {
+    if (line.shine) {
+      shine = el("div", "shine", $("#world"));
+      for (const f of SHINE) el("img", "", shine).src = A(f);
+      stage.classList.remove("dialog-top");
+      stage.classList.add("dialog-shine");
+    }
+    if (line.shineEnd && shine) {
+      shine.remove();
+      shine = null;
+      stage.classList.remove("dialog-shine");
+      stage.classList.add("dialog-top");
+    }
+    if (shine) shine.className = "shine " + (line.who !== "cubi" ? "working" : line.face === "scared" ? "scared" : "talking");
+  };
+  // The pigeons: Đông crosses to the kerb and crouches, then a closer view shows what was swept to the drain.
+  new Image().src = A("cu_p_pigeons.jpg");
+  const lookGutter = async () => {
+    W.setPose("crouch");
+    if (!seen.has("swept") && !seen.has("glass")) await say(SCRIPT.streetSpots.pigeons);
+    await closeUp({
+      img: "cu_p_pigeons.jpg", top: true, // the glass lies low in the picture
+      seen,
+      spots: [
+        ["swept", 205, 555, 600, 215, () => say(SCRIPT.streetSpots.swept)],
+        ["glass", 810, 610, 740, 345, () => say(SCRIPT.streetSpots.glass)],
+      ],
+    });
+    W.setPose("idle");
+    await checkReady();
+  };
   const spots = [
     addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: examine("pipe", "magnify"), done: () => seen.has("pipe") }), // No. 14's drainpipe
     addHotspot({ x: 4, y: 650, w: 328, h: 416, walkTo: 330, onUse: examine("cafe"), done: () => seen.has("cafe") }), // the rolled mat, the table and its chairs
     addHotspot({ x: 355, y: 780, w: 236, h: 180, walkTo: 560, onUse: examine("rickshaw"), done: () => seen.has("rickshaw") }),
     addHotspot({ x: 584, y: 852, w: 240, h: 184, walkTo: 700, onUse: examine("bicycle"), done: () => seen.has("bicycle") }),
-    addHotspot({ x: 870, y: 835, w: 290, h: 95, walkTo: 1010, onUse: examine("pigeons", "crouch"), done: () => seen.has("pigeons") }), // pigeons at the gutter
+    addHotspot({ x: 870, y: 835, w: 375, h: 95, walkTo: 1010, onUse: lookGutter, label: UI.lookGutter, done: () => seen.has("swept") && seen.has("glass"), notice: false }), // pigeons and drain at the gutter
     addHotspot({ x: 1290, y: 925, w: 175, h: 85, walkTo: 1225, onUse: examine("plate", "crouch"), done: () => seen.has("plate") }), // the smashed fish plate, under the balconies
   ];
   await Promise.all([whenPlaced(cubi), whenPlaced(sang)]);

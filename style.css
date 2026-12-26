@@ -186,6 +186,15 @@ html, body {
 #stage.dialog-cg #dialog { top: auto; bottom: 28px; left: 560px; height: 260px; }
 #stage.dialog-cg #portrait { display: none; }
 #stage.dialog-cg.dialog-side #dialog { left: 1180px; }
+/* The shoe shine: both faces are in the picture, so no portrait; the box lies on the empty pavement. */
+#stage.dialog-shine #dialog { height: 250px; bottom: 16px; }
+#stage.dialog-shine #portrait { display: none; }
+#stage.dialog-shine #toast { left: 740px; } /* over the street, not over Đông's face */
+.shine { position: absolute; inset: 0; z-index: 6000; animation: cg .5s ease-out; }
+.shine img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.shine.talking img:nth-child(3), .shine.scared img:nth-child(4), .shine.working img:nth-child(1) { visibility: visible; }
+.shine.working img:nth-child(2) { animation: brush .56s steps(1) infinite; }
+@keyframes brush { 0% { visibility: visible; } 50%, 100% { visibility: hidden; } }
 
 #portrait.pending {
   display: flex;
@@ -660,6 +669,7 @@ html, body {
 .closeup img.keyshadow, .closeup img.key { pointer-events: none; }
 .closeup > img { transform-origin: 0 0; transition: transform 1.3s ease-in-out, opacity 1.3s ease; }
 .closeup .closeup-bar { position: absolute; left: 30px; top: 16px; display: flex; gap: 18px; }
+#stage.dialog-top.talking .closeup-bar { visibility: hidden; } /* it would show behind the portrait */
 /* the key lifted off the floor: the view moves in on it, the key comes up, the splinter stays */
 .closeup.lifting > img { transform: translate(-1210px, -20px) scale(2); }
 .closeup.lifting > img.key { transform: translate(-1150px, -250px) scale(2) rotate(-4deg); }

@@ -17,6 +17,7 @@ const UI = {
   badTitle: { vi: "Không ai gõ cửa nữa", en: "Nobody Knocks Any More" },
   badLine: { vi: "Chưa hết tháng Chín, Đông đã phải gỡ tấm biển trước cửa xuống.", en: "Before September was out, Đông took down the sign on his door." },
   examine: { vi: "Xem xét", en: "Examine" },
+  lookGutter: { vi: "Xem rãnh nước", en: "Look at the gutter" },
   talk: { vi: "Nói chuyện", en: "Talk" },
   newEvidence: { vi: "Vật chứng mới: ", en: "New evidence: " },
   lostEvidence: { vi: "Đã trao lại: ", en: "Handed over: " },
@@ -100,8 +101,8 @@ const EVIDENCE = {
     img: "ev_glass.jpg",
     name: { vi: "Mảnh kính vỡ dưới rãnh nước", en: "Glass shards in the gutter" },
     desc: {
-      vi: "Mấy mảnh kính vụn dưới rãnh nước trước số 14. Ai đó đã quét, nhưng sót lại. Có thứ gì trên kia đã vỡ đêm qua.",
-      en: "A few shards of glass in the gutter outside No. 14. Someone swept up, but missed these. Something up there broke last night.",
+      vi: "Mấy mảnh kính cửa sổ dưới rãnh nước trước số 14. Có người đã quét chúng về phía miệng cống, mảnh to không lọt qua song sắt. Mảnh lớn nhất còn dính một dải ma tít cũ dọc theo cạnh.",
+      en: "Pieces of window glass in the gutter outside No. 14. Someone swept them to the drain, but the big ones would not fit between the bars. The biggest still has a strip of old putty along one edge.",
     },
   },
   cubi: {
@@ -238,9 +239,14 @@ const SCRIPT = {
     ],
     cafe: [{ who: "dong", face: "neutral", vi: "Quán cà phê bên kia đường, mái hiên rộng, trú mưa tốt. Trong góc khuất sau chồng ghế có một chiếc chiếu cói cuộn tròn: có người ngủ ở đây đêm qua.", en: "The café across the street — wide awning, good cover from the rain. In a hidden corner behind the stacked chairs there's a rolled-up rush mat. Someone slept here last night." }],
     rickshaw: [{ who: "dong", face: "neutral", vi: "Xe kéo đậu chờ khách, đệm còn ướt nhẹp. Phu xe chắc đang uống trà đâu đó.", en: "A rickshaw waiting for a fare, the seat still soaked. The puller's probably off having tea somewhere." }],
-    pigeons: [
-      { who: "dong", face: "neutral", vi: "Bồ câu mổ lách cách quanh rãnh nước. Dưới rãnh… mấy mảnh kính vụn.", en: "Pigeons pecking along the gutter. And in the gutter… a few shards of glass." },
-      { who: "dong", face: "thinking", vi: "Ai đó đã quét, nhưng sót lại. Mảnh kính văng tận xuống đây. Có thứ gì trên kia đã vỡ đêm qua.", en: "Someone swept up, but missed these. Glass, all the way down here. Something up there broke last night.", give: "glass" },
+    pigeons: [{ who: "dong", face: "neutral", vi: "Bồ câu mổ lách cách quanh rãnh nước. Dưới rãnh, sát miệng cống, có thứ gì lấp lánh.", en: "Pigeons pecking along the gutter. And down by the drain, something is glinting." }],
+    swept: [
+      { who: "dong", face: "neutral", vi: "Vệt chổi còn in trên lớp bùn ướt. Có người đã quét dọc theo rãnh, dồn hết về phía miệng cống.", en: "Broom marks in the wet dirt. Somebody swept along the gutter and pushed it all towards the drain." },
+      { who: "dong", face: "thinking", vi: "Mảnh nhỏ thì lọt xuống cống. Mảnh to mắc lại trên song sắt, và người ta bỏ đó luôn.", en: "The small bits went down. The big ones wouldn't fit between the bars, so they were left." },
+    ],
+    glass: [
+      { who: "dong", face: "neutral", vi: "Kính cửa sổ, vỡ thành từng mảnh. Mảnh lớn nhất còn dính một dải ma tít cũ dọc theo cạnh.", en: "Window glass, in pieces. The biggest one still has a strip of old putty along one edge." },
+      { who: "dong", face: "thinking", vi: "Vậy là nó bật ra khỏi khung cửa. Có thứ gì trên kia đã vỡ đêm qua.", en: "So it came out of a window frame. Something up there broke last night.", give: "glass" },
     ],
     plate: [
       { who: "dong", face: "neutral", vi: "Sứ trắng vỡ tung toé dưới lòng đường, ngay bên dưới ban công số 14. Mấy mảnh vành còn viền men xanh.", en: "White china, smashed all over the road, right below the balconies of No. 14. The bits of rim still have a line of green glaze." },
@@ -252,15 +258,16 @@ const SCRIPT = {
     { who: "cubi", face: "scared", vi: "Ơ… anh là cớm hả? Em đánh giày đàng hoàng mà, không có móc túi ai đâu!", en: "Huh… you a cop? I just shine shoes, honest — I don't pick nobody's pockets!" },
     { who: "dong", face: "smile", vi: "Không phải cớm. Thám tử tư. Mà giày anh cũng cần đánh thật.", en: "Not a cop. Private detective. Though my shoes could use a shine." },
     { who: "cubi", face: "grin", vi: "Thám tử! Giày da xịn thế kia mà để bụi thì phí lắm. Ngồi đi anh!", en: "A detective! Nice leather shoes like those — shame to let 'em get dusty. Sit down, mister!" },
-    { who: "dong", face: "smile", vi: "Đánh đi. Một xu — kèm một câu trả lời.", en: "Go on, then. One cent — and an answer thrown in." },
+    { who: "dong", face: "smile", shine: true, vi: "Đánh đi. Một xu — kèm một câu trả lời.", en: "Go on, then. One cent — and an answer thrown in." },
     { who: "dong", face: "neutral", vi: "Sáng nay em có thấy con mèo Xiêm lông kem của bà đầm tầng hai không?", en: "Did you see a cream Siamese cat this morning? She belongs to the French lady on the second floor." },
     { who: "cubi", face: "proud", vi: "Thấy chứ! Sáu giờ, anh Sang nhà bà đầm xách giỏ không đi chợ. Lúc ấy con mèo còn đang chơi với quả bóng nhỏ trên ban công tầng hai.", en: "Sure did! At six, the lady's houseboy, Sang, went off to market with an empty basket. The cat was still up on the second-floor balcony, playing with a little ball." },
-    { who: "cubi", face: "whisper", vi: "Rồi lát sau, ông Tây tầng trên thò tay ra, đặt một đĩa cá lên lan can nhà ổng. Em ngước lên lần nữa thì con mèo đã ngồi chễm chệ trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang thì vẫn còn đang xách giỏ ở tít đầu đường, chưa khuất. Nó lên bằng cách nào thì em không thấy.", en: "Then a bit later, the Frenchman upstairs reached out and put a plate of fish on his railing. Next time I looked up, the cat was sitting pretty on the upstairs railing, right by the plate — and Sang was still way up the street with his basket, not out of sight yet. How she got up there, I didn't see.", give: "cubi" },
-    { who: "dong", face: "thinking", vi: "Còn đêm qua? Chiếc chiếu trong góc quán bên kia đường là của em, phải không?", en: "And last night? That mat in the corner of the café across the street — that's yours, isn't it?" },
+    { who: "cubi", face: "whisper", vi: "Rồi lát sau, ông Tây tầng trên thò tay ra, đặt một đĩa cá lên lan can nhà ổng.", en: "Then a bit later, the Frenchman upstairs reached out and put a plate of fish on his railing." },
+    { who: "cubi", face: "whisper", vi: "Em ngước lên lần nữa thì con mèo đã ngồi chễm chệ trên lan can tầng trên, ngay chỗ đĩa cá — mà anh Sang thì vẫn còn đang xách giỏ ở tít đầu đường, chưa khuất. Nó lên bằng cách nào thì em không thấy.", en: "Next time I looked up, the cat was sitting pretty on the upstairs railing, right by the plate — and Sang was still way up the street with his basket, not out of sight yet. How she got up there, I didn't see.", give: "cubi" },
+    { who: "dong", face: "thinking", vi: "Còn đêm qua? Chiếc chiếu cuộn sau lưng em là của em, phải không?", en: "And last night? That rolled-up mat behind you — that's yours, isn't it?" },
     { who: "cubi", face: "scared", vi: "…Dạ. Em ngủ ở góc đó, khuất sau chồng ghế. Khoảng ba giờ, có tiếng kính vỡ trên lầu, cao hơn nhà bà đầm một tầng.", en: "…Yeah. I sleep in that corner, behind the chairs. Around three, I heard glass break upstairs — one floor above the French lady's." },
     { who: "cubi", face: "scared", vi: "Một ông kêu lên, lắp ba lắp bắp… rồi tắt ngấm. Như bị ai bịt miệng.", en: "Some man cried out, stammering away… then nothing. Like someone clapped a hand over his mouth.", give: "night" },
-    { who: "cubi", face: "whisper", vi: "Em trùm chiếu nằm im re, không dám ngóc đầu dậy nhìn. Ở phố này, nghe thấy gì thì cũng coi như không nghe, anh ạ.", en: "I pulled the mat over my head and kept dead still — didn't dare look up. Round here, mister, what you hear, you didn't hear." },
-    { who: "dong", face: "thinking", vi: "Ba giờ sáng. Tầng ba. Cảm ơn, Cu Bi. Đây, hai xu.", en: "Three in the morning. Third floor. Thanks, Cu Bi. Here — two cents." },
+    { who: "cubi", face: "scared", vi: "Em trùm chiếu nằm im re, không dám ngóc đầu dậy nhìn. Ở phố này, nghe thấy gì thì cũng coi như không nghe, anh ạ.", en: "I pulled the mat over my head and kept dead still — didn't dare look up. Round here, mister, what you hear, you didn't hear." },
+    { who: "dong", face: "thinking", shineEnd: true, vi: "Ba giờ sáng. Tầng ba. Cảm ơn, Cu Bi. Đây, hai xu.", en: "Three in the morning. Third floor. Thanks, Cu Bi. Here — two cents." },
   ],
   cubiAgain: [{ who: "cubi", face: "whisper", vi: "Chuyện đêm qua… anh đừng nói là em kể nha.", en: "About last night… don't tell nobody you heard it from me." }],
   sangFirst: [

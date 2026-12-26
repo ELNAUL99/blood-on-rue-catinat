@@ -109,7 +109,7 @@ function opening(options) {
 // A closer view laid over the room. `spots` are [key, x, y, w, h, onUse]; `buttons` are
 // [label, onUse, shownWhen]; `layers` are [file, class] drawn over the picture. Resolves when the
 // player steps back.
-function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.flags.seen ||= new Set()), onOpen }) {
+function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.flags.seen ||= new Set()), top = false, onOpen }) {
   return new Promise((resolve) => {
     const stage = $("#stage");
     const view = el("div", "closeup", $("#world"));
@@ -120,7 +120,7 @@ function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.fla
     // spots and buttons must still answer.
     stage.classList.remove("busy");
     stage.classList.remove("dialog-top");
-    stage.classList.add("dialog-cg"); // the dialogue box goes low, clear of the things
+    stage.classList.add(top ? "dialog-top" : "dialog-cg"); // the dialogue box goes low, clear of the things, or high if they lie low
     const menus = [...document.querySelectorAll(".scene-btn")];
     menus.forEach((m) => (m.hidden = true));
     const free = () => !state.inDialog && $("#modal").hidden && !stage.classList.contains("busy");
@@ -165,7 +165,7 @@ function closeUp({ img, layers = [], spots = [], buttons = [], seen = (state.fla
       view.remove();
       state.rerender = outer;
       stage.classList.remove("dialog-cg");
-      if (wasTop) stage.classList.add("dialog-top");
+      stage.classList.toggle("dialog-top", wasTop);
       menus.forEach((m) => (m.hidden = false));
       resolve();
     };
