@@ -95,7 +95,16 @@ function toast(text) {
 function giveEvidence(id) {
   if (state.evidence.includes(id)) return;
   state.evidence.push(id);
+  pinUp(id);
   toast(t(UI.newEvidence) + t(EVIDENCE[id].name));
+}
+// The corkboard in the office keeps the finds of every case, oldest first (flags.board, which each
+// chapter's opening card carries on), so a card stays where it was pinned. Not the bloodstained ball, which he hides, nor whole police files.
+const BOARD_SIZE = 48, OFF_BOARD = ["ball", "bail", "statements", "autopsy"];
+function pinUp(id) {
+  if (OFF_BOARD.includes(id)) return;
+  const board = state.flags.board || [];
+  if (!board.includes(id)) state.flags.board = [...board, id].slice(-BOARD_SIZE);
 }
 // Evidence that leaves the bag (P7: the ball handed to Lemaire).
 function takeEvidence(id) {
@@ -917,15 +926,56 @@ const OFFICE_CHAIR_FLOOR = 1050; // the client chair's front legs
 // a 1.78 m man is ≈495 px behind the desk and ≈780 px by the door; Madame Duval, shorter, ≈720.
 const OFFICE_VISITOR = { x: 690, baseY: 1045 };
 
+// What he has pinned on the corkboard, the same board in all three pictures of the room. Every other
+// place is filled first, scattered over the whole board, then the gaps between.
+const BOARD_COLS = 8, BOARD_ROWS = 6;
+const BOARD_SLOTS = [0, 1].flatMap((pass) => Array.from({ length: BOARD_SIZE }, (_, i) => [BOARD_COLS - 1 - (i % BOARD_COLS), Math.floor(i / BOARD_COLS)])
+  .filter(([col, row]) => (col + row) % 2 !== pass).map((_, i, all) => all[(i * 7 + 1) % all.length]));
+const EVENING_LIGHT = "brightness(.8) sepia(.25) saturate(.9)";
+function pinnedBoard(light = "") {
+  const board = el("div", "corkboard", $("#world"));
+  board.style.filter = light;
+  const draw = () => {
+    board.innerHTML = "";
+    const pins = (state.flags.board || []).filter((id) => EVIDENCE[id]).map((id, i) => {
+      const [col, row] = BOARD_SLOTS[i];
+      const u = (col + 0.5) / BOARD_COLS, v = (row + 0.5) / BOARD_ROWS;
+      const x = 415 * u + ((i * 37) % 9) - 4;
+      // the frame narrows a little to the right
+      const y = 8 + 13 * u + v * (262 - 20 * u) + ((i * 23) % 5) - 2;
+      const card = el("div", "pinned", board);
+      Object.assign(card.style, { left: x + "px", top: y + "px", rotate: ((i * 47) % 11) - 5 + "deg" });
+      evidenceArt(id, card);
+      return [x, y - 17];
+    });
+    // a red thread through the latest finds, left to right so that it never crosses itself
+    if (pins.length > 2) el("svg", "", board).outerHTML = `<svg class="thread" viewBox="0 0 415 274"><polyline points="${pins.slice(-4).sort((a, b) => a[0] - b[0]).map((p) => p.join()).join(" ")}"/></svg>`;
+    pins.forEach(([x, y]) => Object.assign(el("i", "pin", board).style, { left: x + "px", top: y + "px" }));
+    // no blank cards: the board is shown once every picture on it is there
+    const waiting = [...board.querySelectorAll("img")].filter((img) => !img.complete);
+    let left = waiting.length;
+    const shown = () => (board.style.visibility = left > 0 ? "hidden" : "");
+    waiting.forEach((img) => (img.onload = img.onerror = () => { left -= 1; shown(); }));
+    shown();
+  };
+  draw();
+  const before = state.rerender;
+  state.rerender = () => {
+    before?.();
+    draw();
+  };
+}
+
 function officeSet(evening) {
   $("#bg").src = A(evening ? "bg_office_evening.jpg" : "bg_office.jpg");
+  pinnedBoard(evening && EVENING_LIGHT);
   // Dialogue at the bottom: life-size visitors by the door have their heads where a top box would be.
   const smoke = el("img", "smoke", $("#world"));
   smoke.src = A("fx_smoke.png");
   const desk = addProp("fg_office_desk.png", OFFICE_DESK_FLOOR);
   const chair = addProp("fg_office_chair.png", OFFICE_CHAIR_FLOOR);
   // the cut-outs come from the morning picture: dim them to the evening light
-  if (evening) desk.style.filter = chair.style.filter = "brightness(.8) sepia(.25) saturate(.9)";
+  if (evening) desk.style.filter = chair.style.filter = EVENING_LIGHT;
   // The smoke rises from the ashtray on the desk, so it sits just in front of the desk.
   Object.assign(smoke.style, { left: 1021 - 50 + "px", top: 693 - 235 + "px", zIndex: OFFICE_DESK_FLOOR + 1 });
   // Đông stands behind his desk, between the ashtray and the telephone; the desk hides his legs.
@@ -1091,23 +1141,32 @@ async function street() {
 
   addProp("prop_street_shards.png", 900); // most of Lemaire's fish plate, below the balconies' pipe end
   let upBtn = null;
-  // Đông suggests going up only once the player has examined EVERY spot on the street and talked to
-  // both witnesses (rule: the way on appears only after the whole scene is explored).
+  // The way up is offered from the start. Before every spot is examined and both witnesses heard, Đông
+  // says something is left and the player may skip it; once all is done he says so and it goes straight up.
   const seen = (state.flags.streetSeen ||= new Set());
   const STREET_SPOTS = ["pipe", "cafe", "rickshaw", "bicycle", "swept", "glass", "plate", "cubi", "sang"];
   const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("fur", "cubi", "night", "sang");
+  let readySaid = ready();
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
     upBtn.parentElement.hidden = true;
     W.locked = true; // no clicks or keys can redirect him now, or the scene would never change
     W.running = true;
     await W.goTo(2120, { offstage: true }); // right out of the picture
-    fadeTo(flat);
+    fadeTo(has("fish", "ball") ? testimony : flat); // back from the bad ending, the flat and balcony are done
   };
   const checkReady = async () => {
-    if (upBtn || !ready()) return;
+    if (readySaid || !ready()) return;
+    readySaid = true;
     await say(SCRIPT.readyUp);
-    upBtn = sceneButton(UI.goUpstairs, leaveForFlat);
+  };
+  const goUp = async () => {
+    if (W.locked || $("#stage").classList.contains("busy")) return; // on his way to a spot
+    if (ready()) return leaveForFlat();
+    W.goTo(W.x); // he stops where he is
+    await say(seen.size ? SCRIPT.streetSomeLeft : SCRIPT.streetNothingYet);
+    // A skip has its price: without Cu Bi's word Madame Duval's claims stand, and the case ends badly (streetProof).
+    if ((await choosePrologue([UI.keepLooking, UI.skipStreet])) === 1) leaveForFlat();
   };
   const examine = (key, pose) => async () => {
     seen.add(key);
@@ -1176,9 +1235,10 @@ async function street() {
   );
   state.rerender = () => {
     spots.forEach((s) => s.refresh());
-    if (upBtn) upBtn.refresh();
+    upBtn?.refresh();
   };
-  if (ready()) upBtn = sceneButton(UI.goUpstairs, leaveForFlat);
+  upBtn = sceneButton(UI.goUpstairs, goUp);
+  upBtn.parentElement.classList.add("high"); // over the awning: it is there all the time and must not cover the house
   await wait(500);
   await say(SCRIPT.streetIntro);
 }
@@ -1326,9 +1386,12 @@ function hintButton(bar, tell) {
   return write;
 }
 
+// Leaves out the lines about something Đông never learned (the street and the study can be left early).
+const knownLines = (lines) => lines.filter((line) => !line.when || line.when());
+
 // The last card of a bad ending: play that cross-examination again from its start, or give up.
 // `cls` dresses the picture behind it.
-function badEndCard({ bg, cls = "", title, line, retry }) {
+function badEndCard({ bg, cls = "", title, line, retry, retryLabel = UI.badRetry }) {
   $("#bg").src = A(bg);
   $("#btn-case").hidden = true;
   el("div", `bad-shade ${cls}`, $("#world"));
@@ -1343,7 +1406,7 @@ function badEndCard({ bg, cls = "", title, line, retry }) {
     kick.textContent = t(UI.badKicker);
     h2.textContent = t(title);
     p.textContent = t(line);
-    again.textContent = t(UI.badRetry);
+    again.textContent = t(retryLabel);
     back.textContent = t(UI.backToTitle);
   };
   state.rerender();
@@ -1361,12 +1424,18 @@ async function badEndPrologue() {
   const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true, pose: "paper" }); // on his paper round
   state.lineHook = (line) => line.enter && line.who === "cubi" && enterThroughDoor(cubi);
   await wait(600);
-  await say(SCRIPT.badEnd);
+  await say(knownLines(SCRIPT.badEnd));
   fadeTo(badCardPrologue);
 }
 function badCardPrologue() {
-  badEndCard({ bg: "bg_office_evening.jpg", title: UI.badTitle, line: UI.badLine, retry: testimony });
+  pinnedBoard(EVENING_LIGHT);
+  // Without them the questioning cannot be won: the second chance starts down in the street.
+  const canWin = streetProof();
+  badEndCard({ bg: "bg_office_evening.jpg", title: UI.badTitle, line: UI.badLine, retry: canWin ? testimony : street, retryLabel: canWin ? UI.badRetry : UI.badRetryStreet });
 }
+
+// What this case needs. The other clues of the street may be missed: he still wins, only knowing less.
+const streetProof = () => has("cubi", "fish");
 
 // Cross-examination: three statements contradict the evidence; one is a red herring.
 async function testimony() {
@@ -1400,7 +1469,8 @@ async function testimony() {
     const { hints } = SCRIPT.statements[idx];
     const n = told.get(idx) || 0;
     told.set(idx, n + 1);
-    await say([hints[Math.min(n, hints.length - 1)]]);
+    const proof = Object.keys(SCRIPT.statements[idx].solve).some((id) => has(id));
+    await say([proof ? hints[Math.min(n, hints.length - 1)] : SCRIPT.hintNoProof]);
     showStatement();
   }));
   const next = el("button", "paper-btn tm-arrow", bar, "▶");
@@ -1451,7 +1521,7 @@ async function testimony() {
     await stamp("objection");
     if (s.solve && s.solve[id] && !solved.has(idx)) {
       await stamp("contradiction");
-      await say(s.solve[id]);
+      await say(knownLines(s.solve[id]));
       solved.add(idx);
       state.rerender();
       if (solved.size === need) {

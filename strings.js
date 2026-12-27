@@ -25,6 +25,9 @@ const UI = {
   noEvidence: { vi: "Chưa có vật chứng nào.", en: "No evidence yet." },
   clickAnItem: { vi: "Nhấp vào một vật chứng để xem.", en: "Select an item to examine it." },
   goUpstairs: { vi: "Lên căn hộ bà Duval", en: "Go up to Mme Duval's flat" },
+  keepLooking: { vi: "Ở lại xem tiếp", en: "Keep investigating" },
+  badRetryStreet: { vi: "Quay lại điều tra dưới phố", en: "Go back and search the street" },
+  skipStreet: { vi: "Bỏ qua, lên luôn", en: "Skip it and go up" },
   questionDuval: { vi: "Hỏi lại bà Duval", en: "Question Mme Duval again" },
   toBalcony: { vi: "Ra ban công", en: "Step out onto the balcony" },
   backInside: { vi: "Vào lại trong nhà", en: "Go back inside" },
@@ -280,6 +283,13 @@ const SCRIPT = {
     { who: "dong", face: "thinking", vi: "(Trông anh ấy như người vừa thấy ma.) Lời của chính anh thì bà Duval khó tin. Phải có người khác làm chứng.", en: "(He looks like he's seen a ghost.) Madame Duval won't take your word for it. Someone else has to vouch for you.", give: "sang" },
   ],
   sangAgain: [{ who: "sang", vi: "Cậu tin tôi chứ ạ…?", en: "You do believe me, sir…?" }],
+  // going up before the street is done: nothing examined yet / something left
+  streetNothingYet: [
+    { who: "dong", face: "thinking", vi: "Khoan. Mình chưa xem xét gì dưới phố này cả. Bỏ qua, lên thẳng nhà bà Duval luôn sao?", en: "Hold on. I haven't investigated anything down here yet. Skip it and go straight up to Madame Duval's?" },
+  ],
+  streetSomeLeft: [
+    { who: "dong", face: "thinking", vi: "Khoan. Dưới phố này vẫn còn thứ để điều tra. Bỏ qua luôn sao?", en: "Hold on. There's still something more to investigate down here. Skip it?" },
+  ],
   readyUp: [
     { who: "dong", face: "thinking", vi: "Lông mèo trên ống máng. Ô kính lầu ba vỡ, chắn ván. Ba giờ sáng, Cu Bi nghe kính vỡ trên đó và một người kêu lên rồi tắt ngấm…", en: "Cat fur on the drainpipe. A third-floor pane broken and boarded. At three, Cu Bi heard glass break up there and a man cry out, then nothing…" },
     { who: "dong", face: "neutral", vi: "Lên xem căn hộ bà Duval đã.", en: "Time to take a look at Madame Duval's flat." },
@@ -394,7 +404,7 @@ const SCRIPT = {
       solve: {
         fish: [
           { who: "dong", face: "angry", vi: "Vậy mảnh đĩa với cái đầu cá này ở đâu ra? Nó nằm dưới chân ống máng, ngoài ban công nhà bà!", en: "Then where did this piece of plate and this fish head come from? They were lying at the foot of the drainpipe, on your own balcony!" },
-          { who: "dong", face: "smile", vi: "Cu Bi thấy người tầng trên đặt đĩa cá ra lan can. Bijou ngửi thấy, trèo ống máng lên ăn.", en: "Cu Bi saw your upstairs neighbour put a plate of fish out on his railing. Bijou smelled it and climbed the drainpipe to eat it." },
+          { who: "dong", face: "smile", when: () => has("cubi"), vi: "Cu Bi thấy người tầng trên đặt đĩa cá ra lan can. Bijou ngửi thấy, trèo ống máng lên ăn.", en: "Cu Bi saw your upstairs neighbour put a plate of fish out on his railing. Bijou smelled it and climbed the drainpipe to eat it." },
           { who: "dong", face: "smile", vi: "Nó ăn xong thì cái đĩa mất thăng bằng, lật khỏi lan can. Một mảnh văng vào ban công nhà bà, còn lại vỡ tan dưới phố.", en: "When she'd finished, the plate lost its balance and tipped off the railing. One piece landed on your balcony; the rest smashed on the street." },
           { who: "dong", face: "thinking", vi: "Chẳng ai trộm con mèo cả. Nó đi ăn sáng ở nhà hàng xóm.", en: "Nobody stole your cat. She went upstairs for breakfast." },
         ],
@@ -405,6 +415,8 @@ const SCRIPT = {
       ],
     },
   ],
+  // the hint for a claim when he holds nothing that answers it (the street was skipped)
+  hintNoProof: { who: "dong", face: "sad", vi: "(Bà ấy nói vậy mà mình chẳng có gì trong tay để bác lại. Đáng lẽ phải điều tra kỹ dưới phố trước đã.)", en: "(She says that, and I have nothing in hand to prove her wrong. I should have searched the street properly first.)" },
   wrong: [
     { who: "duval", face: "indignant", vi: "Cái đó thì liên quan gì đến con Bijou?! Cậu có biết mình đang nói chuyện với ai không?", en: "And what has that got to do with Bijou?! Do you know who you're talking to?" },
     { who: "dong", face: "sad", vi: "…Không đúng chỗ rồi.", en: "…That wasn't the right moment." },
@@ -427,7 +439,7 @@ const SCRIPT = {
     { who: "cubi", face: "scared", enter: true, vi: "Anh ơi… ngoài phố người ta kể anh tìm con mèo không ra, còn dám nói bà đầm khai láo.", en: "Mister… they're saying in the street that you couldn't find one cat, so you called the lady a liar." },
     { who: "dong", face: "sad", vi: "…Còn con mèo thì sao?", en: "…And the cat?" },
     { who: "cubi", vi: "Nó về rồi. Sạch bong, thơm phức, cổ đeo cái nơ mới tinh. Bà đầm mừng quá, chẳng hỏi ai đã tắm cho nó.", en: "She's home. Clean as a whistle, smelling of soap, brand-new ribbon round her neck. The lady's so happy she never asked who washed her." },
-    { who: "dong", face: "thinking", vi: "(Ai tắm cho nó? Ai kêu lên lúc ba giờ sáng? …Giờ mình có hỏi, cũng chẳng ai mở cửa.)", en: "(Who washed her? Who cried out at three in the morning? …I could ask. Nobody would open the door to me now.)" },
+    { who: "dong", face: "thinking", when: () => has("night"), vi: "(Ai tắm cho nó? Ai kêu lên lúc ba giờ sáng? …Giờ mình có hỏi, cũng chẳng ai mở cửa.)", en: "(Who washed her? Who cried out at three in the morning? …I could ask. Nobody would open the door to me now.)" },
     { who: "cubi", face: "whisper", vi: "Hôm nay em đánh giày cho anh, không lấy tiền đâu.", en: "I'll do your shoes today, mister. No charge." },
   ],
   allSolved: [

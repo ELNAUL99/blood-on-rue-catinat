@@ -30,6 +30,8 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
   const presentBtn = button();
   let point = null, number = 0, at = 0, step = 0, told = 0, toldAt = 0, resolvePoint = null, views = null;
   const steps = () => [{ answer: point.answer }, ...(point.then || [])];
+  // something this step asks for was missed in the study long ago
+  const lacks = (s) => !!s.answer?.some((id) => state.flags.missed?.includes(id) && !has(id));
   // Once the lie is broken the witness has nothing more to say: the later steps hold on Đông's question.
   const current = () => (step ? steps()[step].ask : point.lines[at]);
   const show = () => {
@@ -49,6 +51,10 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     const later = step >= (point.laterFrom || Infinity);
     if (later && toldAt < point.laterFrom) told = 0;
     toldAt = step;
+    if (lacks(steps()[step])) {
+      await say(SCRIPT1.hintNoProof);
+      return show();
+    }
     const [first, second, third] = later ? point.laterHints : point.hints;
     await say(told ? third : [...first, ...second]);
     told += 1;
@@ -134,6 +140,7 @@ async function crossExam({ title, guide, points, fail, badEnd, done, onLine }) {
     const bears = [s, ...later].flatMap((o) => o.answer);
     if (!ids.every((id) => bears.includes(id))) return miss(s.wrong || point.wrong);
     if (!s.answer.every((id) => ids.includes(id))) {
+      if (lacks(s)) return miss(SCRIPT1.hintNoProof);
       await say(UI.partLine);
       return show();
     }

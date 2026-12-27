@@ -182,7 +182,8 @@ const SCRIPT2 = {
     { who: "dong", face: "sad", vi: "Cảm ơn em. Để tờ báo đó cho anh.", en: "Thank you. Leave me the paper." },
   ],
   officeAfter: [
-    { who: "dong", face: "thinking", vi: "(Chú Tư nói đem giấy lạ đi hỏi Dì Ba. Bắt đầu từ Chợ Lớn vậy.)", en: "(Uncle Tư said to take strange papers to Auntie Ba. Chợ Lớn it is, then.)" },
+    { who: "dong", face: "thinking", when: () => !has("letter"), vi: "(Mình chẳng có manh mối nào trong tay. Mà chuyện gì ở Chợ Lớn cũng tới tai Dì Ba. Bắt đầu từ đó vậy.)", en: "(I haven't a single thread to pull. But everything in Chợ Lớn reaches Auntie Ba's ears. I'll start there.)" },
+    { who: "dong", face: "thinking", when: () => has("letter"), vi: "(Chú Tư nói đem giấy lạ đi hỏi Dì Ba. Bắt đầu từ Chợ Lớn vậy.)", en: "(Uncle Tư said to take strange papers to Auntie Ba. Chợ Lớn it is, then.)" },
   ],
   // 2.2 — Auntie Ba's café
   cafeIntro: [
@@ -191,6 +192,11 @@ const SCRIPT2 = {
   baLetter: [
     { who: "dong", vi: "Dì coi giùm con tờ giấy này. Nó có mùi nhang.", en: "Would you look at this paper for me, Auntie? It smells of incense." },
     { who: "ba", vi: "Dãy phố đó cứ hai tiệm thì một tiệm đốt nhang. Đưa dì coi tờ giấy.", en: "They burn incense in every other shop on that street. Let me see the paper." },
+  ],
+  // the threatening letter was never found in the study
+  baNoLetter: [
+    { who: "dong", vi: "Dì Ba, dì có nghe ai nhắc tới cha con không?", en: "Auntie, have you heard anyone speak of my father?" },
+    { who: "ba", vi: "Nghe thì ít. Mà dì có giữ cho con cái này.", en: "Not much. But I've been keeping something for you." },
   ],
   baParcel: [
     { who: "narr", vi: "Dì Ba đưa ra một gói giấy sáng nay Út của tiệm Vạn Lợi giao tới.", en: "Auntie Ba brings out a parcel Út from Vạn Lợi delivered this morning." },

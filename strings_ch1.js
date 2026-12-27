@@ -20,6 +20,8 @@ Object.assign(UI, {
   liftCatch: { vi: "Nhấc chốt, vỗ khung cửa", en: "Lift the catch and jar the frame" },
   turnLeaf: { vi: "Lật tờ", en: "Turn the leaf" },
   stepBack: { vi: "Lùi lại", en: "Step back" },
+  leaveAnyway: { vi: "Cứ rời phòng", en: "Leave anyway" },
+  badRetryStudy: { vi: "Quay lại xem phòng làm việc", en: "Go back and search the study" },
   leaveStudy: { vi: "Rời phòng làm việc", en: "Leave the study" },
   reconstruct: { vi: "Dựng lại hiện trường", en: "Reconstruct the evening" },
   interrogation: { vi: "Thẩm vấn — Bót Catinat", en: "Interrogation — Bót Catinat" },
@@ -295,6 +297,9 @@ const SCRIPT1 = {
     { who: "dong", face: "thinking", vi: "(Nếu ông ta không chịu nhìn, thì mình nhìn. Bàn giấy, sàn nhà, cánh cửa, cửa ngách, cửa sổ.)", en: "(If he won't look, I will. The desk, the floor, the door, the side door, the window.)" },
   ],
   noKeyYet: [{ hint: true, who: "dong", face: "thinking", vi: "(Muốn thử ổ khoá thì phải có chìa. Chìa còn nằm dưới sàn, gần cửa. Xem nó trước đã.)", en: "(To try the lock I need the key. It's still on the floor by the door. I'll look at that first.)" }],
+  // the way out pressed too early: nothing examined yet, or something left. Once sealed, the room stays shut.
+  studyNothingYet: [{ who: "dong", face: "thinking", vi: "Khoan. Mình chưa xem xét gì trong phòng này cả. Bước ra là Vasseur niêm phong lại, không bao giờ vô được nữa. Vẫn ra sao?", en: "Hold on. I haven't examined anything in here. Once I step out, Vasseur seals the room and I'll never get back in. Leave anyway?" }],
+  studySomeLeft: [{ who: "dong", face: "thinking", vi: "Khoan. Trong phòng này vẫn còn thứ chưa xem. Bước ra là Vasseur niêm phong lại, không bao giờ vô được nữa. Vẫn ra sao?", en: "Hold on. There's still something in here I haven't looked at. Once I step out, Vasseur seals the room and I'll never get back in. Leave anyway?" }],
   studyDone: [{ who: "dong", face: "thinking", vi: "(Trong phòng này xem đủ rồi. Ra hỏi người trong nhà.)", en: "(I've seen what's in this room. Time to hear the household.)" }],
   studySeal: [{ who: "narr", vi: "Vasseur niêm phong phòng làm việc trở lại.", en: "Vasseur seals the study again." }],
   things: {
@@ -421,6 +426,7 @@ const SCRIPT1 = {
       vi: "Cha cậu tự khoá cửa bên trong. Chìa vẫn cắm trong ổ cho tới lúc người ta phá cửa.",
       en: "Your father locked himself in. The key stayed in the lock till they broke the door.",
       answer: ["statements", "studykey"],
+      tested: true, // the key proves nothing until he has tried it in the lock
       solve: [
         { who: "dong", show: ["ev_keyhole_empty.jpg", "ev_keyhole_key.jpg"], vi: "Bảy giờ mười hai, Lài thấy cây đèn với lưng ghế. Đây là hai hình lúc mình thử. Cắm chìa vào rồi, ông thấy gì?", en: "At twelve past, Lài saw the lamp and the back of the chair. Here are the two views we took. With the key in, what can you see?" },
         { who: "vasseur", face: "irritated", vi: "Chẳng thấy gì hết.", en: "Nothing." },
@@ -480,6 +486,12 @@ const SCRIPT1 = {
       ],
     },
   ],
+  // the study was left before he had what a claim needs
+  hintNoProof: hint("Mình không có đủ trong tay để bác lại câu này. Thứ còn thiếu là thứ mình đã bỏ qua trong phòng làm việc của cha.", "I don't have enough in hand to answer that. What's missing is something I passed over in Father's study."),
+  lockUntested: [
+    { who: "vasseur", face: "skeptical", vi: "Một chiếc chìa. Cậu đã thử nó vô ổ khoá chưa?", en: "A key. Did you ever try it in the lock?" },
+    { who: "dong", face: "sad", vi: "…Chưa. Giờ thì phòng đã niêm phong rồi.", en: "…No. And now the room is sealed." },
+  ],
   // four misses: arrested, then the bad ending in the interrogation room
   fail: [
     { who: "vasseur", face: "irritated", vi: "Đủ rồi. Cậu đang đoán mò.", en: "Enough. You're guessing." },
@@ -494,7 +506,8 @@ const SCRIPT1 = {
     { who: "dong", face: "sad", vi: "Tôi… không giết cha tôi.", en: "I… didn't kill my father." },
     { who: "vasseur", face: "skeptical", vi: "Đêm đầu cậu nói câu đó mười một lần. Đêm nay mới được hai.", en: "You said that eleven times the first night. Tonight, twice." },
     { who: "vasseur", face: "stern", vi: "Nửa đêm tôi hết ca. Người vào thay tôi không hỏi bằng miệng đâu.", en: "I go off at midnight. The man after me doesn't ask with words." },
-    { who: "dong", face: "sad", vi: "(Mình đã thấy hết rồi. Mình có đủ mọi thứ trong tay… mà không nói được cho ra lẽ.)", en: "(I saw it all. I had everything in my hands… and I couldn't make it make sense.)" },
+    { who: "dong", face: "sad", when: () => !studyProof(), vi: "(Thứ cứu được mình nằm trong căn phòng đó. Mình đã bước ra khi chưa xem hết… rồi họ dán niêm phong lại.)", en: "(What could have saved me was in that room. I walked out before I'd seen it all… and they sealed the door behind me.)" },
+    { who: "dong", face: "sad", when: () => studyProof(), vi: "(Mình đã thấy hết rồi. Mình có đủ mọi thứ trong tay… mà không nói được cho ra lẽ.)", en: "(I saw it all. I had everything in my hands… and I couldn't make it make sense.)" },
     { who: "sfx", fx: "black", vi: "Cạch. — Cửa mở. Tiếng giày lạ bước vào.", en: "Clack. — The door opens. Someone else's boots." },
     { who: "narr", vi: "Sáng ra, dưới bản khai đã có chữ ký của Đông. Nét chữ run tới mức không ai nhận ra.", en: "By morning the confession had his signature on it. The hand shook so badly that nobody would have known it for his." },
   ],
@@ -503,7 +516,10 @@ const SCRIPT1 = {
   // 1.10 — ending
   ending: [
     { who: "vasseur", to: "dong", vi: "Cậu không còn là người tôi nghi nhất nữa. Đừng đi khỏi thành phố.", en: "You're no longer my first choice. Stay in town." },
-    { who: "narr", vi: "Lài gom chén. Thím Năm xếp khăn bàn. Khiêm đóng cửa ra vườn. Đông lật mặt sau bản sao phong bì rỗng.", en: "Lài gathers the cups. Thím Năm folds the tablecloth. Khiêm closes the garden door. Đông turns the copy of the empty envelope over." },
-    { who: "dong", face: "sad", vi: "Thủ Dầu Một. Người ta gởi gì cho cha vậy, cha? Rồi ai lấy đi?", en: "Thủ Dầu Một. What did you get in the post, Father? And who took it?" },
+    { who: "narr", when: () => has("envelope"), vi: "Lài gom chén. Thím Năm xếp khăn bàn. Khiêm đóng cửa ra vườn. Đông lật mặt sau bản sao phong bì rỗng.", en: "Lài gathers the cups. Thím Năm folds the tablecloth. Khiêm closes the garden door. Đông turns the copy of the empty envelope over." },
+    { who: "dong", face: "sad", when: () => has("envelope"), vi: "Thủ Dầu Một. Người ta gởi gì cho cha vậy, cha? Rồi ai lấy đi?", en: "Thủ Dầu Một. What did you get in the post, Father? And who took it?" },
+    // the empty envelope was never found
+    { who: "narr", when: () => !has("envelope"), vi: "Lài gom chén. Thím Năm xếp khăn bàn. Khiêm đóng cửa ra vườn.", en: "Lài gathers the cups. Thím Năm folds the tablecloth. Khiêm closes the garden door." },
+    { who: "dong", face: "sad", when: () => !has("envelope"), vi: "(Có người bày ra mấy dấu giày đó để đổ tội cho mình. Là ai vậy, cha?)", en: "(Somebody laid those tracks to put this on me. Who was it, Father?)" },
   ],
 };

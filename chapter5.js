@@ -7,10 +7,10 @@ const CH5_FILE = ["statements", "autopsy", "watch", "studykey", "scratch", "spli
 
 function ch5Card() {
   const { print, gaveBallBack, lampPressed } = state.flags;
-  state.evidence = [...CH5_FILE];
+  state.evidence = carried(CH5_FILE);
   state.flags = {
     ch2: true, ch3: true, ch4: true, ch5: true, wellSeen: true, hingeSeen: true, cornerSeen: true, boltSeen: true, lockTested: true,
-    talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(["Lman", "Llog"]), print: print || WHOLE,
+    talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(["Lman", "Llog"]), print: print || WHOLE, ...carriedOver(),
     ...(gaveBallBack && { gaveBallBack }), ...(lampPressed && { lampPressed }),
   };
   state.pressure = 0;
@@ -593,6 +593,7 @@ function ch5Cafe() {
 async function ch5Night() {
   $("#btn-case").hidden = true;
   setBg("bg_office_predawn.jpg");
+  pinnedBoard("brightness(.5) saturate(.75)");
   const black = el("div", "blackout cut", $("#world"));
   await wait(700);
   await say(SCRIPT5.thatNight);
@@ -632,7 +633,7 @@ async function ch5BadCell() {
   await wait(600);
   const phase = { ch5Seo, ch5Lai, ch5Quay, ch5Garden }[state.flags.trialPhase] || ch5Seo;
   fadeTo(function ch5BadCard() {
-    badEndCard({ bg: "bg_c5_cell_night.jpg", title: SCRIPT5.badTitle, line: SCRIPT5.badLine, retry: phase });
+    badEndCard({ bg: "bg_c5_cell_night.jpg", title: SCRIPT5.badTitle, line: SCRIPT5.badLine, ...secondChance(phase, phase === ch5Garden && "tea") });
   });
 }
 // The folded corner of the spread cloth, turned back to show what is sewn on it.

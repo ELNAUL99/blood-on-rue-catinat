@@ -5,8 +5,8 @@ const CH3_ART = ["bg_c3_quay.jpg", "bg_c3_quay_gone.jpg", "bg_c3_quay_dawn.jpg",
 const CH3_CARRIED = ["letter", "c2ledger", "c2bundle"];
 
 function ch3Card() {
-  state.evidence = [...CH3_CARRIED];
-  state.flags = { ch2: true, ch3: true, seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
+  state.evidence = carried(CH3_CARRIED);
+  state.flags = { ch2: true, ch3: true, seen: new Set(), ...carriedOver(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
   state.pressure = 0;
   preload(CH3_ART);
   startCard(UI.chapter3, UI.chapter3Title, ch3Office);

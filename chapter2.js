@@ -150,8 +150,8 @@ function openMap(open) {
 
 function ch2Card() {
   // A new case: of Chapter 1's file Đông carries the blackmail letter, which this chapter is about.
-  state.evidence = ["letter"];
-  state.flags = { ch2: true, seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
+  state.evidence = carried(["letter"]);
+  state.flags = { ch2: true, seen: new Set(), ...carriedOver(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
   state.pressure = 0;
   preload(CH2_ART);
   startCard(UI.chapter2, UI.chapter2Title, ch2Dawn);
@@ -161,6 +161,7 @@ const PREDAWN = "brightness(.62) saturate(.8)";
 // 2.0 — before dawn: he has fallen asleep at his desk. Khiêm comes with the tiffin carrier.
 async function ch2Dawn() {
   $("#bg").src = A("bg_office_predawn.jpg");
+  pinnedBoard("brightness(.5) saturate(.75)");
   addProp("fg_office_desk_predawn.png", OFFICE_DESK_FLOOR);
   addProp("fg_office_chair_predawn.png", OFFICE_CHAIR_FLOOR);
   const asleep = pictureActor("dong2", 1150, { baseY: 716, pose: "asleep", tall: 150, dim: PREDAWN });
@@ -203,7 +204,7 @@ async function ch2Office() {
   await wait(600);
   await say(SCRIPT2.office);
   await showPaper(PAPER2);
-  await say(SCRIPT2.officeAfter);
+  await say(knownLines(SCRIPT2.officeAfter));
   const menu = sceneMenu([[UI.openMap, () => openMap([["cafe", ch2Cafe]])]]);
   onLang(() => menu.refresh(), $("#world"));
 }
@@ -273,7 +274,7 @@ async function ch2Cafe() {
   };
   place.talk(ba, "ba", async (again) => {
     if (again) return say(SCRIPT2.baAgain);
-    await say(SCRIPT2.baLetter);
+    await say(has("letter") ? SCRIPT2.baLetter : SCRIPT2.baNoLetter);
     ba.rig.setPose("parcel");
     await say(SCRIPT2.baParcel);
     ba.rig.setPose("smile");
@@ -885,7 +886,7 @@ async function ch2BadEnd() {
   fadeTo(ch2BadCard);
 }
 function ch2BadCard() {
-  badEndCard({ bg: "bg_c2_papershop_night.jpg", cls: "bars", title: SCRIPT2.badTitle, line: SCRIPT2.badLine, retry: ch2Cross });
+  badEndCard({ bg: "bg_c2_papershop_night.jpg", cls: "bars", title: SCRIPT2.badTitle, line: SCRIPT2.badLine, ...secondChance(ch2Cross, "letter") });
 }
 
 /* ---------------- 2.8 ---------------- */

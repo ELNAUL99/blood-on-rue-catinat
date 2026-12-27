@@ -170,6 +170,10 @@
     state.evidence = [...evidence];
     state.flags = flags;
     state.pressure = 0;
+    if (!flags.board) { // what earlier cases left on the office corkboard, then this one's finds
+      const at = Object.values(SCENES).findIndex((g) => g.some((s) => s[0] === id));
+      [FLAT_OUT, VILLA, CH2_CROSS, CH3_CROSS, CH4_CROSS].slice(0, at).flat().concat(evidence).forEach(pinUp);
+    }
     $("#btn-case").hidden = !evidence.length;
     fadeTo(window[id]);
   }

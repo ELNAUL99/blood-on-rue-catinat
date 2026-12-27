@@ -180,7 +180,7 @@ function ch1Card() {
   $("#btn-case").hidden = true;
   // A fresh case file: the Prologue's clues belong to the cat case.
   state.evidence = [];
-  state.flags = state.flags.gaveBallBack ? { gaveBallBack: true } : {}; // Chapter 2 opens his desk drawer
+  state.flags = { board: state.flags.board, ...(state.flags.gaveBallBack && { gaveBallBack: true }) }; // Chapter 2 opens his desk drawer
   state.pressure = 0;
   for (const f of [...Object.values(CH1_ART), ...CH1_VIEWS]) new Image().src = A(f); // no blank frame on a cut
   const box = el("div", "card-text");
@@ -502,34 +502,41 @@ async function ch1Study() {
     [90, 935, 470, 145, UI.lookFloor, floor, () => all("scratch", "splinter", "key")],
     [1045, 730, 585, 320, UI.lookDesk, desk, () => all("tea", "watch", "letter", "ash", "drawer")],
   ];
-  let menu = null;
   const done = () => ROOM.every((r) => r[6]());
+  let doneSaid = false;
   const spots = ROOM.map(([x, y, w, h, label, open, examined, low]) =>
     addHotspot({ x, y, w, h, stage: true, low, label, done: examined, notice: label === UI.examine, onUse: async () => { // the others open a closer view
       await open();
       await check();
     } })
   );
-  const leave = () => {
-    menu.remove();
+  // The way out is there from the start. Leaving early is allowed, but Vasseur seals the room for good
+  // behind him, so Đông warns first; what he has not found by then he will not have at the questioning.
+  const leave = async () => {
+    if (!done()) {
+      const begun = STUDY_KEYS.some((k) => seen.has(k));
+      await say(begun ? SCRIPT1.studySomeLeft : SCRIPT1.studyNothingYet);
+      if ((await choosePrologue([UI.keepLooking, UI.leaveAnyway])) === 0) return;
+    }
     fadeTo(ch1Sealed);
   };
+  const menu = sceneMenu([[UI.leaveStudy, leave]]);
+  menu.classList.add("high"); // clear of the window
   const check = async () => {
     spots.forEach((s) => s.tick());
-    if (done() && !menu) {
-      await say(SCRIPT1.studyDone);
-      menu = sceneMenu([[UI.leaveStudy, leave]]);
-    }
+    if (doneSaid || !done()) return;
+    doneSaid = true;
+    await say(SCRIPT1.studyDone);
   };
   const signs = state.rerender;
   state.rerender = () => {
     signs?.();
     spots.forEach((s) => s.refresh());
-    menu?.refresh();
+    menu.refresh();
   };
   await wait(500);
   await say(SCRIPT1.studyIntro);
-  await check(); // a study restored with everything already found still offers the way out
+  await check(); // a study restored with everything already found
 }
 
 // The first reveal: the key comes up off the floor and the splinter is seen lying across the mark.
@@ -598,7 +605,9 @@ async function ch1Sealed() {
   hallSeals();
   await wait(900);
   await say(SCRIPT1.studySeal);
-  fadeTo(ch1Corridor);
+  if (state.flags.later) return backToLaterCase();
+  // back from the bad ending, the household and the board are done: straight to the questioning
+  fadeTo(state.flags.boardDone ? ch1Cross : ch1Corridor);
 }
 
 // The second: the view through the keyhole from the hall, first empty, then with the key. No words.
@@ -620,10 +629,45 @@ async function keyholeScene() {
 /* ---------------- 1.6 – 1.7: the household and the garden ---------------- */
 
 const talkedTo = () => (state.flags.talked ||= new Set());
+// Everything that can still be seen. The study is sealed by now: what was missed there stays missed.
 const boardReady = () =>
-  has("watch", "letter", "studykey", "scratch", "splinter", "window", "web", "tea", "footprints", "scrap") &&
+  has("web", "footprints") &&
   ["khiem", "lai", "thimnam", "tu"].every((k) => talkedTo().has(k)) &&
-  ["tuLetter", "ledgerSeen", "wellSeen", "kitchenDoorSeen"].every((f) => state.flags[f]);
+  ["ledgerSeen", "wellSeen", "kitchenDoorSeen"].every((f) => state.flags[f]) &&
+  (!has("letter") || !!state.flags.tuLetter);
+const STUDY_KEYS = ["hinge", "corner", "sideDoor", "latch", "latchTest", "scratch", "splinter", "key", "tea", "watch", "letter", "ash", "drawer"];
+// What this case needs from the study. Without it he cannot show Vasseur that it was someone else: prison.
+const studyProof = () => has("window", "studykey", "scratch", "splinter") && !!state.flags.lockTested;
+// What lies in the study for a later case: the letter in Chapter 2, the burnt scrap in 4, the tea tray in 5.
+// Missing it does not lose this one. The gap goes along instead (flags.missed), and that case is lost by it.
+const FOR_LATER = ["letter", "scrap", "tea"];
+const carried = (ids) => ids.filter((id) => !state.flags.missed?.includes(id));
+// what every later chapter's opening card keeps: the office corkboard and what is still missing from Chapter 1
+const carriedOver = () => ({ board: state.flags.board, ...(state.flags.missed?.length && { missed: state.flags.missed, ch1: state.flags.ch1 }) });
+// The second chance after a bad ending: the same questioning again or, when `needs` was missed in the
+// study, the study first (ch1Sealed leads back from there).
+function secondChance(cross, needs) {
+  if (!needs || !state.flags.missed?.includes(needs) || has(needs)) return { retry: cross };
+  return {
+    retryLabel: UI.badRetryStudy,
+    retry: function ch1StudyAgain() {
+      const { ch1 } = state.flags;
+      const later = { scene: cross.name, needs, evidence: state.evidence, flags: state.flags };
+      state.evidence = [...ch1.evidence];
+      state.flags = { ...ch1.flags, later };
+      ch1Study();
+    },
+  };
+}
+function backToLaterCase() {
+  const { later, ...flags } = state.flags;
+  const missed = FOR_LATER.filter((id) => !has(id));
+  const ch1 = { evidence: state.evidence, flags };
+  state.evidence = has(later.needs) ? [...later.evidence, later.needs] : later.evidence;
+  state.flags = { ...later.flags, missed, ch1 };
+  if (has(later.needs)) pinUp(later.needs);
+  fadeTo(window[later.scene]);
+}
 
 // The travel buttons of one of the four places, plus its own. Returns a check to run after each
 // thing done there: once everything has been seen the reconstruction is offered.
@@ -876,6 +920,7 @@ async function ch1Board() {
   await say(SCRIPT1.boardIntro);
   await runBoard();
   await say(SCRIPT1.boardEnd);
+  state.flags.boardDone = true;
   fadeTo(ch1Cross);
 }
 
@@ -1053,7 +1098,8 @@ async function ch1Cross() {
   const writeHint = hintButton(bar, async () => {
     bar.hidden = true;
     const [ask1, look, proof] = current.hints;
-    await say(told ? proof : [...ask1, ...look]);
+    const holds = has(...current.answer) && (!current.tested || state.flags.lockTested);
+    await say(!holds ? SCRIPT1.hintNoProof : told ? proof : [...ask1, ...look]);
     told += 1;
     show();
   });
@@ -1102,13 +1148,15 @@ async function ch1Cross() {
         const ids = await openCaseFile(UI.pickMany, { multi: true });
         if (!ids) return show();
         await stamp("objection");
-        if (ids.length === point.answer.length && point.answer.every((a) => ids.includes(a))) {
+        const right = ids.length === point.answer.length && point.answer.every((a) => ids.includes(a));
+        const untested = point.tested && !state.flags.lockTested;
+        if (right && !untested) {
           await stamp("contradiction");
           await say(point.solve);
           views?.remove();
           return done();
         }
-        await say(point.wrong);
+        await say(right ? SCRIPT1.lockUntested : point.wrong);
         state.pressure += 1;
         setGauge();
         if (state.pressure >= 4) {
@@ -1131,11 +1179,11 @@ async function ch1BadEnd() {
   black.style.zIndex = 5000; // over the actors, whose depth is their stage y
   state.lineHook = (line) => line.fx === "black" && black.classList.add("on");
   await wait(700);
-  await say(SCRIPT1.badEnd);
+  await say(knownLines(SCRIPT1.badEnd));
   fadeTo(ch1BadCard);
 }
 function ch1BadCard() {
-  badEndCard({ bg: CH1_ART.room, cls: "bars", title: SCRIPT1.badTitle, line: SCRIPT1.badLine, retry: ch1Cross });
+  badEndCard({ bg: CH1_ART.room, cls: "bars", title: SCRIPT1.badTitle, line: SCRIPT1.badLine, ...(studyProof() ? { retry: ch1Cross } : { retry: ch1Study, retryLabel: UI.badRetryStudy }) });
 }
 
 /* ---------------- 1.10 ---------------- */
@@ -1151,7 +1199,9 @@ async function ch1Ending() {
   [nam, lai, khiem].forEach((a) => (a.noTurn = true));
   state.lineHook = (line) => line === SCRIPT1.ending[1] && dong.rig.setPose("envelope");
   await wait(700);
-  await say(SCRIPT1.ending);
+  await say(knownLines(SCRIPT1.ending));
+  const missed = FOR_LATER.filter((id) => !has(id));
+  if (missed.length) state.flags = { ...state.flags, missed, ch1: { evidence: [...state.evidence], flags: state.flags } };
   await wait(600);
   fadeTo(ch1End);
 }

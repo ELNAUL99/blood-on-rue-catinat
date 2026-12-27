@@ -6,9 +6,9 @@ const CH4_CARRIED = ["paper", "scrap"];
 const ROOM4 = 640; // how tall Đông is at baseY 1040 in the newsroom
 
 function ch4Card() {
-  state.evidence = [...CH4_CARRIED];
+  state.evidence = carried(CH4_CARRIED);
   // Chapter 1's file comes back in this chapter, with the interviews that were held for it
-  state.flags = { ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
+  state.flags = { ch2: true, ch3: true, ch4: true, wellSeen: true, talked: new Set(["khiem", "lai", "thimnam", "tu"]), seen: new Set(), ...carriedOver(), ...(state.flags.gaveBallBack && { gaveBallBack: true }), ...(state.flags.lampPressed && { lampPressed: true }) };
   state.pressure = 0;
   preload(CH4_ART);
   startCard(UI.chapter4, UI.chapter4Title, ch4News);
@@ -773,7 +773,7 @@ async function ch4BadEnd() {
   fadeTo(ch4BadCard);
 }
 function ch4BadCard() {
-  badEndCard({ bg: "bg_c4_newsroom_wrecked.jpg", title: SCRIPT4.badTitle, line: SCRIPT4.badLine, retry: ch4Cross });
+  badEndCard({ bg: "bg_c4_newsroom_wrecked.jpg", title: SCRIPT4.badTitle, line: SCRIPT4.badLine, ...secondChance(ch4Cross, "scrap") });
 }
 
 /* ---------------- 4.6 ---------------- */
