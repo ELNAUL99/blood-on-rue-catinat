@@ -23,6 +23,8 @@ PICTURES = {
     "backgrounds/p_office_evening.jpg": "bg_office_evening.jpg",
     "backgrounds/p_street.jpg": "bg_street.jpg",
     "backgrounds/cu_p_pigeons.jpg": "cu_p_pigeons.jpg",
+    "backgrounds/cu_p_pipe_up.jpg": "cu_p_pipe_up.jpg",
+    "backgrounds/cu_p_pipe.jpg": "cu_p_pipe.jpg",
     "backgrounds/p_duval.jpg": "bg_duval.jpg",
     "backgrounds/p_duval_balcony.jpg": "bg_duval_balcony.jpg",
     "cg/p_night_street.jpg": "cg_night_street.jpg",

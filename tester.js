@@ -9,8 +9,8 @@
 
   // What the case file holds on reaching each part (the `give`s of the scripts before it).
   const STREET = ["photo"];
-  const FLAT_IN = [...STREET, "fur", "glass", "cubi", "night", "sang"];
-  const FLAT_OUT = [...FLAT_IN, "fish", "ball"];
+  const FLAT_IN = [...STREET, "glass", "cubi", "night", "sang"];
+  const FLAT_OUT = [...FLAT_IN, "fur", "fish", "ball"];
   const DESK = ["bail", "autopsy", "statements"];
   const STUDY = [...DESK, "watch", "letter", "tea", "scrap", "envelope", "scratch", "splinter", "studykey", "window"];
   const VILLA = [...STUDY, "web", "footprints"];

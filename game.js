@@ -1144,8 +1144,8 @@ async function street() {
   // The way up is offered from the start. Before every spot is examined and both witnesses heard, Đông
   // says something is left and the player may skip it; once all is done he says so and it goes straight up.
   const seen = (state.flags.streetSeen ||= new Set());
-  const STREET_SPOTS = ["pipe", "cafe", "rickshaw", "bicycle", "swept", "glass", "plate", "cubi", "sang"];
-  const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("fur", "cubi", "night", "sang");
+  const STREET_SPOTS = ["tuft", "pane", "cafe", "rickshaw", "bicycle", "swept", "glass", "plate", "cubi", "sang"];
+  const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("cubi", "night", "sang");
   let readySaid = ready();
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
@@ -1211,8 +1211,25 @@ async function street() {
     W.setPose("idle");
     await checkReady();
   };
+  // The drainpipe: from its foot Đông looks up along it. Something is caught beside Madame Duval's
+  // balcony, too high to make out: he gets to it from the balcony itself (see balcony()).
+  new Image().src = A("cu_p_pipe_up.jpg");
+  const lookUp = async () => {
+    W.setPose("magnify");
+    if (!seen.has("tuft") && !seen.has("pane")) await say(SCRIPT.streetSpots.pipe);
+    await closeUp({
+      img: "cu_p_pipe_up.jpg",
+      seen,
+      spots: [
+        ["tuft", 1085, 505, 230, 170, () => say(SCRIPT.streetSpots.tuft)],
+        ["pane", 600, 160, 355, 130, () => say(SCRIPT.streetSpots.pane)],
+      ],
+    });
+    W.setPose("idle");
+    await checkReady();
+  };
   const spots = [
-    addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: examine("pipe", "magnify"), done: () => seen.has("pipe") }), // No. 14's drainpipe
+    addHotspot({ x: 1405, y: 140, w: 90, h: 740, walkTo: 1450, onUse: lookUp, label: UI.lookUp, done: () => seen.has("tuft") && seen.has("pane"), notice: false }), // No. 14's drainpipe
     addHotspot({ x: 4, y: 650, w: 328, h: 416, walkTo: 330, onUse: examine("cafe"), done: () => seen.has("cafe") }), // the rolled mat, the table and its chairs
     addHotspot({ x: 355, y: 780, w: 236, h: 180, walkTo: 560, onUse: examine("rickshaw"), done: () => seen.has("rickshaw") }),
     addHotspot({ x: 584, y: 852, w: 240, h: 184, walkTo: 700, onUse: examine("bicycle"), done: () => seen.has("bicycle") }),
@@ -1266,7 +1283,7 @@ const FLAT = {
 // Every spot in the flat and on its balcony. "Question Mme Duval" appears only once all are examined.
 const FLAT_SPOTS = ["basket", "chair", "door", "pipe", "plate", "ball"];
 const flatLooked = () => (state.flags.flatLooked ||= new Set());
-const flatReady = () => FLAT_SPOTS.every((k) => flatLooked().has(k)) && has("fish", "ball");
+const flatReady = () => FLAT_SPOTS.every((k) => flatLooked().has(k)) && has("fur", "fish", "ball");
 
 // Madame Duval's flat: search the room (the balcony is its own scene through the ajar door), then question her.
 async function flat() {
@@ -1303,7 +1320,7 @@ async function flat() {
   const spots = [
     addHotspot({ x: 540, y: 785, w: 210, h: 120, onUse: look("basket"), done: seenIt("basket") }),
     // the French doors, ajar: ticked once nothing is left to find outside
-    addHotspot({ x: 1385, y: 140, w: 330, h: 820, onUse: goOut, label: UI.toBalcony, done: seenIt("door", "pipe", "plate", "ball"), notice: false }),
+    addHotspot({ x: 1385, y: 200, w: 330, h: 760, onUse: goOut, label: UI.toBalcony, done: seenIt("door", "pipe", "plate", "ball"), notice: false }),
     addHotspot({ x: 310, y: 565, w: 280, h: 315, onUse: look("chair"), done: seenIt("chair") }),
   ];
   await whenPlaced(duval);
@@ -1326,19 +1343,19 @@ async function flat() {
   } else state.inDialog = false; // back from the balcony: no opening line, so free the clicks here
 }
 
-// Madame Duval's balcony (bg p_duval_balcony): the drainpipe at the far end of the railing, a piece
-// of the fish plate and the fish head at its foot and the wet ball against the railing. The two props are cut-out layers
+// Madame Duval's balcony (bg p_duval_balcony): the drainpipe just past the far end, a piece
+// of the fish plate and the fish head at that end and the wet ball against the railing. The two props are cut-out layers
 // (assets/v3/layers) that disappear once Đông has picked them up.
-// Scale from the railing (≈1 m, waist-high): ≈195 px a metre at y 800 (by the piece of plate), ≈390 at y 1000.
-const balconyPxPerM = (baseY) => 195 + (baseY - 800) * 0.975;
+// Scale from the end railing (≈1 m, waist-high): ≈184 px a metre at y 800 (by the piece of plate), ≈311 at y 1000.
+const balconyPxPerM = (baseY) => 184 + (baseY - 800) * 0.636;
 async function balcony() {
   $("#bg").src = A("bg_duval_balcony.jpg");
   const looked = flatLooked();
   // The piece of plate (with the fish head) and the ball are two separate finds, each with its own
   // cut-out, hotspot and lines. What Đông makes of the two together comes once he has both.
   const finds = [
-    { key: "plate", prop: "prop_balcony_shard.png", depth: 800, area: { x: 1010, y: 710, w: 200, h: 150 } }, // at the foot of the pipe
-    { key: "ball", prop: "prop_balcony_ball.png", depth: 1000, area: { x: 1205, y: 900, w: 190, h: 220 } }, // against the railing
+    { key: "plate", prop: "prop_balcony_shard.png", depth: 805, area: { x: 885, y: 740, w: 105, h: 90 } }, // at the pipe end
+    { key: "ball", prop: "prop_balcony_ball.png", depth: 960, area: { x: 1205, y: 885, w: 105, h: 105 } }, // against the railing
   ].filter((f) => !looked.has(f.key));
   finds.forEach((f) => (f.cutout = addProp(f.prop, f.depth)));
   const DONG_Y = 960;
@@ -1353,8 +1370,14 @@ async function balcony() {
     f.spot.remove();
     if (looked.has("plate") && looked.has("ball")) await say(SCRIPT.flatSpots.plateAndBall);
   };
+  // The pipe: a closer view, where the thing he saw from the street turns out to be cat fur.
+  new Image().src = A("cu_p_pipe.jpg");
+  const lookPipe = async () => {
+    if (!looked.has("pipe")) await say(SCRIPT.flatSpots.pipe);
+    await closeUp({ img: "cu_p_pipe.jpg", seen: looked, spots: [["pipe", 900, 420, 215, 290, () => say(SCRIPT.flatSpots.fur)]] });
+  };
   const spots = [
-    addHotspot({ x: 1150, y: 120, w: 90, h: 620, onUse: look("pipe"), done: () => looked.has("pipe") }), // No. 14's drainpipe, outside the railing's end
+    addHotspot({ x: 835, y: 320, w: 90, h: 400, onUse: lookPipe, label: UI.lookCloser, done: () => looked.has("pipe"), notice: false }), // No. 14's drainpipe, just past the end railing
     ...finds.map((f) => (f.spot = addHotspot({ ...f.area, onUse: pickUp(f) }))),
   ];
   const back = sceneButton(UI.backInside, () => fadeTo(flat));

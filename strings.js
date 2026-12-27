@@ -18,6 +18,8 @@ const UI = {
   badLine: { vi: "Chưa hết tháng Chín, Đông đã phải gỡ tấm biển trước cửa xuống.", en: "Before September was out, Đông took down the sign on his door." },
   examine: { vi: "Xem xét", en: "Examine" },
   lookGutter: { vi: "Xem rãnh nước", en: "Look at the gutter" },
+  lookUp: { vi: "Nhìn lên", en: "Look up" },
+  lookCloser: { vi: "Nhìn gần", en: "Look closer" },
   talk: { vi: "Nói chuyện", en: "Talk" },
   newEvidence: { vi: "Vật chứng mới: ", en: "New evidence: " },
   lostEvidence: { vi: "Đã trao lại: ", en: "Handed over: " },
@@ -137,8 +139,8 @@ const EVIDENCE = {
     img: "ev_fish.jpg",
     name: { vi: "Mảnh đĩa và đầu cá", en: "Piece of plate and fish head" },
     desc: {
-      vi: "Một mảnh đĩa sứ viền men xanh và cái đầu cá trơ xương, tìm thấy dưới chân ống máng ngoài ban công nhà bà Duval. Không cùng bộ với chén đĩa trong nhà. Những mảnh còn lại vỡ tan dưới đường, trước số 14. Mảnh đĩa khô — còn quả bóng nằm gần đó thì ướt sũng.",
-      en: "A piece of a china plate with a green rim, and a fish head picked down to the bone, found at the foot of the drainpipe on Madame Duval's balcony. It doesn't match the china in the flat. The rest of the plate is smashed on the road outside No. 14. The piece is dry — the ball near it is soaked.",
+      vi: "Một mảnh đĩa sứ viền men xanh và cái đầu cá trơ xương, tìm thấy ở đầu ban công nhà bà Duval, ngay cạnh ống máng. Không cùng bộ với chén đĩa trong nhà. Những mảnh còn lại vỡ tan dưới đường, trước số 14. Mảnh đĩa khô — còn quả bóng nằm gần đó thì ướt sũng.",
+      en: "A piece of a china plate with a green rim, and a fish head picked down to the bone, found at the end of Madame Duval's balcony, next to the drainpipe. It doesn't match the china in the flat. The rest of the plate is smashed on the road outside No. 14. The piece is dry — the ball near it is soaked.",
     },
   },
   ball: {
@@ -237,8 +239,15 @@ const SCRIPT = {
   streetSpots: {
     pipe: [
       { who: "dong", face: "thinking", vi: "Ống máng chạy thẳng từ mặt đất lên sát ban công tầng hai, rồi lên tiếp, sát lan can tầng ba. Mấy cái đai sắt giữ ống máng nhô ra như bậc thang.", en: "This drainpipe runs straight up from the pavement, past the second-floor balcony and on up beside the third-floor railing. Its iron brackets stick out like rungs." },
-      { who: "dong", face: "surprised", vi: "Có một nhúm lông màu kem mắc trên đinh tán. Lông mèo!", en: "There's a tuft of cream fur snagged on a rivet. Cat fur!", give: "fur" },
-      { who: "dong", face: "thinking", vi: "Cao hơn nữa là ban công tầng ba. Ô cửa sổ trên đó vỡ một mảng, đã chắn tạm bằng một tấm ván.", en: "Further up is the third-floor balcony. Its window is smashed, boarded over for now." },
+    ],
+    // in the closer view, looking up from the foot of the pipe
+    tuft: [
+      { who: "dong", face: "surprised", vi: "Có cái gì mắc trên ống máng kìa, ngay cạnh ban công tầng hai.", en: "Something's stuck up there on the pipe, right beside the second-floor balcony." },
+      { who: "dong", face: "thinking", vi: "Trăng trắng, bay phất phơ… Cao quá, đứng dưới này không nhìn ra là gì.", en: "Pale, and fluttering a little… It's too high. I can't tell what it is from down here." },
+      { who: "dong", face: "neutral", vi: "Tầng hai là nhà bà Duval. Lát nữa lên đó, mình ra ban công xem cho kỹ.", en: "The second floor is Madame Duval's. When I'm up there, I'll step out on her balcony and take a closer look." },
+    ],
+    pane: [
+      { who: "dong", face: "thinking", vi: "Cao hơn nữa là ban công tầng ba. Ô cửa sổ trên đó vỡ một mảng, đã chắn tạm bằng mấy tấm ván.", en: "Further up is the third-floor balcony. Its window is smashed, boarded over for now." },
       { who: "dong", face: "thinking", vi: "Chuyện gì làm vỡ cửa sổ một căn nhà sang trọng như thế, giữa đêm mưa?", en: "What breaks a window in a fine house like this, in the middle of a rainy night?" },
     ],
     cafe: [{ who: "dong", face: "neutral", vi: "Quán cà phê bên kia đường, mái hiên rộng, trú mưa tốt. Trong góc khuất sau chồng ghế có một chiếc chiếu cói cuộn tròn: có người ngủ ở đây đêm qua.", en: "The café across the street — wide awning, good cover from the rain. In a hidden corner behind the stacked chairs there's a rolled-up rush mat. Someone slept here last night." }],
@@ -291,7 +300,7 @@ const SCRIPT = {
     { who: "dong", face: "thinking", vi: "Khoan. Dưới phố này vẫn còn thứ để điều tra. Bỏ qua luôn sao?", en: "Hold on. There's still something more to investigate down here. Skip it?" },
   ],
   readyUp: [
-    { who: "dong", face: "thinking", vi: "Lông mèo trên ống máng. Ô kính lầu ba vỡ, chắn ván. Ba giờ sáng, Cu Bi nghe kính vỡ trên đó và một người kêu lên rồi tắt ngấm…", en: "Cat fur on the drainpipe. A third-floor pane broken and boarded. At three, Cu Bi heard glass break up there and a man cry out, then nothing…" },
+    { who: "dong", face: "thinking", vi: "Có thứ gì mắc trên ống máng. Ô kính lầu ba vỡ, chắn ván. Ba giờ sáng, Cu Bi nghe kính vỡ trên đó và một người kêu lên rồi tắt ngấm…", en: "Something caught on the drainpipe. A third-floor pane broken and boarded. At three, Cu Bi heard glass break up there and a man cry out, then nothing…" },
     { who: "dong", face: "neutral", vi: "Lên xem căn hộ bà Duval đã.", en: "Time to take a look at Madame Duval's flat." },
   ],
 
@@ -307,11 +316,17 @@ const SCRIPT = {
     ],
     door: [{ who: "dong", face: "thinking", vi: "Cửa ban công khép hờ, hở một khe vừa đủ. Một con mèo lách qua dễ như không.", en: "The balcony door is ajar — just a narrow gap. More than enough for a cat to slip through." }],
     pipe: [
-      { who: "dong", face: "neutral", vi: "Cái ống máng có lông mèo — sát mép ban công đến mức chỉ cần một cú nhảy.", en: "The drainpipe with the fur on it — so close to the balcony, one jump would do it." },
-      { who: "dong", face: "thinking", vi: "Ngước lên thấy ô cửa sổ tầng ba: kính vỡ, đã chắn tạm bằng một tấm ván.", en: "Looking up, I can see the third-floor window: broken, and boarded over for now." },
+      { who: "dong", face: "neutral", when: () => state.flags.streetSeen?.has("tuft"), vi: "Cái ống máng đây rồi. Để xem thứ gì mắc trên đó.", en: "Here's that drainpipe. Now, let's see what's caught on it." },
+      { who: "dong", face: "thinking", when: () => !state.flags.streetSeen?.has("tuft"), vi: "Ống máng chạy sát đầu ban công. Có cái gì mắc trên đai sắt…", en: "A drainpipe runs right past the end of the balcony. There's something caught on its bracket…" },
+    ],
+    // in the closer view of the pipe
+    fur: [
+      { who: "dong", face: "surprised", vi: "Một nhúm lông màu kem, mắc trên đinh tán. Lông mèo!", en: "A tuft of cream fur, snagged on a rivet. Cat fur!", give: "fur" },
+      { who: "dong", face: "thinking", vi: "Ống máng sát mép ban công đến mức chỉ cần một cú nhảy.", en: "The pipe is so close to the balcony, one jump would do it." },
+      { who: "dong", face: "thinking", vi: "Nhoài người ra nhìn lên: ống máng chạy tiếp, lên sát lan can ban công tầng ba.", en: "I lean out and look up: the pipe carries on, right up beside the third-floor railing." },
     ],
     plate: [
-      { who: "dong", face: "surprised", vi: "Dưới chân ống máng… một mảnh đĩa sứ vỡ. Cạnh đó là cái đầu cá, chỉ còn trơ xương!", en: "By the foot of the drainpipe… a piece of a broken china plate. And next to it a fish head, picked down to the bone!", give: "fish" },
+      { who: "dong", face: "surprised", vi: "Ở đầu ban công, ngay cạnh ống máng… một mảnh đĩa sứ vỡ. Cạnh đó là cái đầu cá, chỉ còn trơ xương!", en: "At the end of the balcony, next to the drainpipe… a piece of a broken china plate. And next to it a fish head, picked down to the bone!", give: "fish" },
       { who: "dong", face: "thinking", vi: "Không cùng bộ với chén đĩa trong nhà này. Viền men xanh thì y như mấy mảnh vỡ dưới đường.", en: "It doesn't match any of the china in this flat. But that green rim is the same as on the pieces down in the road." },
       { who: "dong", face: "thinking", vi: "Vậy là cái đĩa rơi từ trên cao xuống. Một mảnh văng vào đây, còn lại vỡ tan dưới phố.", en: "So the plate fell from somewhere higher up. One piece landed in here, and the rest smashed on the street." },
     ],
@@ -403,7 +418,7 @@ const SCRIPT = {
       ],
       solve: {
         fish: [
-          { who: "dong", face: "angry", vi: "Vậy mảnh đĩa với cái đầu cá này ở đâu ra? Nó nằm dưới chân ống máng, ngoài ban công nhà bà!", en: "Then where did this piece of plate and this fish head come from? They were lying at the foot of the drainpipe, on your own balcony!" },
+          { who: "dong", face: "angry", vi: "Vậy mảnh đĩa với cái đầu cá này ở đâu ra? Nó nằm ngay cạnh ống máng, trên ban công nhà bà!", en: "Then where did this piece of plate and this fish head come from? They were lying next to the drainpipe, on your own balcony!" },
           { who: "dong", face: "smile", when: () => has("cubi"), vi: "Cu Bi thấy người tầng trên đặt đĩa cá ra lan can. Bijou ngửi thấy, trèo ống máng lên ăn.", en: "Cu Bi saw your upstairs neighbour put a plate of fish out on his railing. Bijou smelled it and climbed the drainpipe to eat it." },
           { who: "dong", face: "smile", vi: "Nó ăn xong thì cái đĩa mất thăng bằng, lật khỏi lan can. Một mảnh văng vào ban công nhà bà, còn lại vỡ tan dưới phố.", en: "When she'd finished, the plate lost its balance and tipped off the railing. One piece landed on your balcony; the rest smashed on the street." },
           { who: "dong", face: "thinking", vi: "Chẳng ai trộm con mèo cả. Nó đi ăn sáng ở nhà hàng xóm.", en: "Nobody stole your cat. She went upstairs for breakfast." },
@@ -411,7 +426,7 @@ const SCRIPT = {
       },
       hints: [
         { who: "dong", face: "thinking", vi: "(Chỉ uống kem tươi thôi sao? Vậy thứ nằm ngoài ban công là bữa sáng của ai?)", en: "(Nothing but cream? Then whose breakfast was lying out on the balcony?)" },
-        { who: "dong", face: "thinking", vi: "(Mảnh đĩa với cái đầu cá nằm dưới chân ống máng. Bà ấy nói không ai khác cho Bijou ăn thì mình đưa nó ra.)", en: "(The piece of plate and the fish head lay at the foot of the pipe. When she says nobody else feeds Bijou, show her that.)" },
+        { who: "dong", face: "thinking", vi: "(Mảnh đĩa với cái đầu cá nằm trên ban công, cạnh ống máng. Bà ấy nói không ai khác cho Bijou ăn thì mình đưa nó ra.)", en: "(The piece of plate and the fish head lay on the balcony, next to the pipe. When she says nobody else feeds Bijou, show her that.)" },
       ],
     },
   ],
