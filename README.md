@@ -1,4 +1,4 @@
-# Huyết Án Phố Catinat / Blood on Rue Catinat — web demo (Prologue + Chapter 1)
+# Huyết Án Phố Catinat / Blood on Rue Catinat — web demo (Prologue to Chapter 3)
 
 A Đông Tóc Đỏ (The Red-Haired Detective) mystery.
 
@@ -11,6 +11,10 @@ python -m http.server 8137 --directory web-demo
 Then open http://localhost:8137. Opening `index.html` directly from disk also works, but fonts need internet.
 
 ## What's playable
+
+**Official demo** (the plain address): the Prologue and Chapters 1 to 3. It ends on the "To be continued" card of Chapter 3.
+
+**Test version** (the same address with `?test` at the end): everything built so far, now up to Chapter 5, plus the "Test" menu that jumps to any scene. New chapters go in the list in `index.html` until they are ready for players.
 
 The whole Prologue, "Madame Duval's Cat" (~15–25 min), then Chapter 1, "Death in a Locked Room" (title screen → "Chapter 1", or play on from the Prologue). Chapter 1 code is in `chapter1.js`, its text in `strings_ch1.js`.
 

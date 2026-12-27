@@ -38,6 +38,7 @@ const UI = {
   clickToClose: { vi: "Nhấp để đóng", en: "Click to close" },
   endKicker: { vi: "Hết phần Mở đầu", en: "End of the Prologue" },
   toBeContinued: { vi: "Còn tiếp…", en: "To be continued…" },
+  recall: { vi: "Gọi lại", en: "Recall" },
   nextChapter: { vi: "Chương 1 — Người chết trong phòng khoá", en: "Chapter 1 — Death in a Locked Room" },
   backToTitle: { vi: "Màn hình chính", en: "Title screen" },
   // lettering the game lays over the blank evidence art

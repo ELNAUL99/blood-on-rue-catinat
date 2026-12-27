@@ -15,7 +15,6 @@ Object.assign(UI, {
   testimonyLai: { vi: "Đối chất — Lài", en: "Cross-examination — Lài" },
   testimonyQuay: { vi: "Đối chất — bến tàu", en: "Cross-examination — the quay" },
   testimonyGarden: { vi: "Đối chất — bàn giấy và khu vườn", en: "Cross-examination — the desk and the garden" },
-  recall: { vi: "Gọi lại", en: "Recall" },
   recallTitle: { vi: "Gọi ai ra khai lại?", en: "Who is to be recalled?" },
   // who had reason to go in, who had the chance
   motiveTitle: { vi: "Ai có lý do vô phòng làm việc tối đó?", en: "Who had a reason to enter the study?" },
