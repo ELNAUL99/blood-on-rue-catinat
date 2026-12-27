@@ -107,9 +107,10 @@ const TABLE5 = [
   ["t_garden", "c5garden", 150, 610, 560, 2], ["t_return", "c5return", 790, 590, 440, -2], ["t_court", "c5court", 1290, 600, 480, 3],
 ];
 async function ch5Files() {
+  const card = firstTime("court") && timeCard(SCRIPT5.filesCard);
   $("#btn-case").hidden = false;
   const cast = courtroom({ sitting: false });
-  await wait(600);
+  await (card || wait(600));
   const place = explore({ low: true, keys: [...TABLE5.map(([k]) => k), "van5"], done: SCRIPT5.filesDone, exits: [[UI.openSession, () => fadeTo(ch5Seo)]] });
   place.spot(TABLE5.map(([k]) => k), 506, 505, 148, 96, () => closeUp({
     img: "cu_c5_table.jpg",

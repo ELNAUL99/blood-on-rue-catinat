@@ -67,7 +67,7 @@ async function fadeTo(fn) {
 function clearScene() {
   $("#world").innerHTML = "";
   $("#scene-ui").innerHTML = "";
-  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "portrait-right", "court", "busy");
+  $("#stage").classList.remove("dialog-top", "dialog-cg", "dialog-side", "portrait-right", "court", "busy", "riding");
   $("#cg").hidden = true;
   $("#bg").style.filter = "";
   state.rerender = null;
@@ -1086,6 +1086,7 @@ function chapterCard() {
 }
 
 async function office() {
+  packFor("street");
   officeSet();
   $("#btn-case").hidden = false;
   const duval = addActor({ img: "npc_duval.png", ...OFFICE_VISITOR, scale: 1, hidden: true, pose: "fret" }); // cat missing: wringing her handkerchief
@@ -1109,7 +1110,7 @@ async function office() {
         if (examined.size === spots.length && !knocked) {
           knocked = true;
           await say(SCRIPT.knock);
-          fadeTo(street);
+          fadeTo(toStreet);
         }
       },
     })
@@ -1147,13 +1148,14 @@ async function street() {
   const STREET_SPOTS = ["tuft", "pane", "cafe", "rickshaw", "bicycle", "swept", "glass", "plate", "cubi", "sang"];
   const ready = () => STREET_SPOTS.every((k) => seen.has(k)) && has("cubi", "night", "sang");
   let readySaid = ready();
+  packFor("stairs");
   // Đông runs off along the street to Madame Duval's door, then the scene changes.
   const leaveForFlat = async () => {
     upBtn.parentElement.hidden = true;
     W.locked = true; // no clicks or keys can redirect him now, or the scene would never change
     W.running = true;
     await W.goTo(2120, { offstage: true }); // right out of the picture
-    fadeTo(has("fish", "ball") ? testimony : flat); // back from the bad ending, the flat and balcony are done
+    fadeTo(has("fish", "ball") ? testimony : firstTime("stairs") ? toFlat : flat); // back from the bad ending, the flat and balcony are done
   };
   const checkReady = async () => {
     if (readySaid || !ready()) return;
@@ -1644,11 +1646,12 @@ async function resolution() {
 
 // That evening: the silent newspaper, who could silence it, then Father's note.
 async function evening() {
+  const card = timeCard(SCRIPT.eveningCard);
   officeSet(true);
   // Cu Bi is a child (≈1.25 m): ≈540 px by the door, his rig drawn 560 px at scale 1.
   const cubi = addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, hidden: true, pose: "paper" }); // delivering the evening paper
   state.lineHook = (line) => line.enter && line.who === "cubi" && enterThroughDoor(cubi);
-  await wait(600);
+  await card;
   await say(SCRIPT.evening);
   await showPaper();
   giveEvidence("paper");

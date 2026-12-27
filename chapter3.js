@@ -48,6 +48,7 @@ async function ch3Office() {
 /* ---------------- 3.2: the quay at ten ---------------- */
 
 async function ch3Quay() {
+  const card = firstTime("quay") && timeCard(SCRIPT3.quayCard);
   setBg("bg_c3_quay.jpg");
   quayLetters();
   const night = "brightness(.92) saturate(.95)";
@@ -83,9 +84,8 @@ async function ch3Quay() {
       await showSheets({ sheet: "mapring" });
     }]],
   }), UI.lookPlate);
-  await wait(500);
-  if (!place.seen.has("quayIn")) await say(SCRIPT3.quayIntro);
-  place.seen.add("quayIn");
+  await (card || wait(500));
+  state.inDialog = false;
   await place.check();
 }
 
@@ -371,6 +371,7 @@ function leafTable(view) {
   onLang(write, title);
 }
 async function ch3Customs() {
+  const card = firstTime("customs") && timeCard(SCRIPT3.customsCard);
   $("#btn-case").hidden = false;
   setBg("bg_c3_customs.jpg");
   const fabre = pictureActor("fabre", 720, { baseY: 900, pose: "write", man: 760, flip: true });
@@ -415,7 +416,7 @@ async function ch3Customs() {
     onOpen: leafTable,
     spots: LEAVES.map(([key, sheet], i) => [key, 110 + (i % 4) * 435, 172 + Math.floor(i / 4) * 385, 395, 350, () => showSheets({ sheet })]),
   }), UI.lookRack).style.zIndex = 5002;
-  await wait(500);
+  await (card || wait(500));
   if (!place.seen.has("customsIn")) await say(SCRIPT3.customsIn);
   place.seen.add("customsIn");
   state.inDialog = false;
@@ -672,11 +673,12 @@ function ch3BadCard() {
 /* ---------------- 3.8 ---------------- */
 
 async function ch3End() {
+  const card = timeCard(SCRIPT3.hospitalCard);
   setBg("bg_c3_hospital_ut.jpg");
   const nurse = pictureActor("nurse", 470, { baseY: 1010, pose: "towel", man: 760, flip: true });
   const dong = actor("dong", 760, { baseY: 1030, pose: "pockets", man: 760, flip: true });
   await dong.rig.ready;
-  await wait(700);
+  await card;
   await say(SCRIPT3.hospital);
   nurse.remove();
   dong.noTurn = true;

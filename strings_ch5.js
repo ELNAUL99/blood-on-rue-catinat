@@ -139,6 +139,7 @@ const SCRIPT5 = {
     { who: "van", to: "dong", vi: "Quả bóng anh kể với tôi ấy. Nếu có ngày Lemaire đứng ở bục nhân chứng, chỉ nhớ thôi thì chưa đủ. Có gì chứng minh được quả bóng đó là thứ gì thì anh giữ lấy.", en: "That ball you told me about. If Lemaire ever stands in a witness box, a memory won't be enough. Anything that proves what it was — keep it." },
   ],
   // the clerk's table, before the hearing
+  filesCard: { time: { vi: "Cũng sáng hôm đó", en: "Later that morning" }, place: { vi: "Toà án Sài Gòn", en: "The Saigon courthouse" } },
   filesIn: [{ who: "van", to: "dong", vi: "Toà chưa vào. Mình còn được xem giấy tờ trên bàn lục sự.", en: "The judge isn't in yet. We may still look at the papers on the clerk's table." }],
   filesVan: [{ who: "van", to: "dong", vi: "Xuất trình món nào, gọi ai ra khai lại, lục sự đều ghi vô hồ sơ ngay.", en: "Whatever we show, whoever we call back, the clerk puts it straight into the file." }],
   filesVanAgain: [{ who: "van", to: "dong", vi: "Lúc nào anh xong thì mình bắt đầu.", en: "We'll start when you're done." }],

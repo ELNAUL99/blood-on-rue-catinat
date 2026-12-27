@@ -198,6 +198,7 @@ async function ch2Dawn() {
 
 // 2.1 — Cu Bi with the evening paper of the 15th.
 async function ch2Office() {
+  packFor("tram");
   $("#btn-case").hidden = false;
   officeSet(false);
   addActor({ img: "npc_cubi.png", ...OFFICE_VISITOR, scale: 0.96, pose: "paper" });
@@ -205,7 +206,7 @@ async function ch2Office() {
   await say(SCRIPT2.office);
   await showPaper(PAPER2);
   await say(knownLines(SCRIPT2.officeAfter));
-  const menu = sceneMenu([[UI.openMap, () => openMap([["cafe", ch2Cafe]])]]);
+  const menu = sceneMenu([[UI.openMap, () => openMap([["cafe", ch2Tram]])]]);
   onLang(() => menu.refresh(), $("#world"));
 }
 
@@ -406,6 +407,7 @@ async function ch2Shop() {
 /* ---------------- 2.4: the alley, the chase, the catch ---------------- */
 
 async function ch2Alley() {
+  const card = firstTime("alley") && timeCard(SCRIPT2.alleyCard);
   setBg("bg_c2_alley.jpg");
   $("#stage").classList.add("dialog-top");
   el("div", "rain", $("#world"));
@@ -437,8 +439,8 @@ async function ch2Alley() {
   }, UI.lookBars);
   place.spot("stand", 55, 500, 155, 220, () => say(SCRIPT2.alleyStand), UI.lookStand);
   place.spot("backdoor", 1150, 300, 250, 460, () => say(SCRIPT2.alleyDoor), UI.lookBackDoor);
-  await wait(500);
-  await say(SCRIPT2.alleyIntro);
+  await (card || wait(500));
+  state.inDialog = false;
   await place.check();
 }
 
@@ -633,6 +635,7 @@ async function ch2Catch() {
 /* ---------------- 2.5: the kitchen book; 2.6: the rickshaw puller ---------------- */
 
 async function ch2Kitchen() {
+  const card = firstTime("kitchen") && timeCard(SCRIPT2.kitchenCard);
   const NIGHT = "brightness(.86) sepia(.12)"; // lamplight
   setBg("bg_v_kitchen_night.jpg");
   const nam = actor("thimnam", 760, { baseY: 985, pose: "cloth", flip: true, dim: NIGHT, man: 730 });
@@ -665,8 +668,8 @@ async function ch2Kitchen() {
     layBook();
   });
   if (seen.has("nam")) layBook();
-  await wait(500);
-  await say(SCRIPT2.kitchenIntro);
+  await (card || wait(500));
+  state.inDialog = false;
   await place.check();
 }
 

@@ -249,7 +249,7 @@ const SCRIPT2 = {
   hatch: [{ who: "narr", vi: "Ô cửa quầy nhìn thẳng ra bến xe kéo.", en: "The hatch looks straight out on the rickshaw stand." }],
   shopDone: [{ who: "dong", face: "thinking", vi: "(Bây giờ mà hỏi thì ổng chối hết. Tối nay mình coi thử cửa sau có gì.)", en: "(Ask him now and he'll deny the lot. Tonight I'll see what goes out by the back door.)" }],
   // 2.4 — the stakeout
-  alleyIntro: [{ who: "narr", vi: "Hẻm sau tiệm, đêm mưa.", en: "The alley behind the shop, a rainy night." }],
+  alleyCard: { time: { vi: "Tối hôm đó, trời mưa", en: "That night, in the rain" }, place: { vi: "Con hẻm sau tiệm giấy", en: "The alley behind the paper shop" } },
   alleyScrap: [
     { who: "narr", give: "c2scrap", vi: "Một mẩu lụa xám mắc trên song sắt, ngay cạnh bến xe.", en: "A scrap of grey silk caught on the bars, right beside the stand." },
     { who: "dong", face: "thinking", vi: "(Mép tưa này khớp với chỗ rách trên áo choàng.)", en: "(That ragged edge fits the tear in the cloak.)" },
@@ -276,9 +276,7 @@ const SCRIPT2 = {
     { who: "dong", face: "thinking", vi: "(Lề xanh này… giống giấy trong sổ nhà bếp.)", en: "(That blue margin… it's like the paper in our kitchen book.)" },
   ],
   // the kitchen book, opened again
-  kitchenIntro: [
-    { who: "narr", vi: "Đông ghé về nhà. Bếp còn sáng đèn.", en: "Đông stops at the house. The kitchen lamp is still lit." },
-  ],
+  kitchenCard: { time: { vi: "Khuya hôm đó", en: "Later that night" }, place: { vi: "Đông ghé về nhà. Bếp còn sáng đèn.", en: "Đông stops at the house. The kitchen lamp is still lit." } },
   kitchenNam: [
     { who: "dong", vi: "Thím cho con coi lại cuốn sổ nhà bếp.", en: "May I see the kitchen book again, Thím?" },
     { who: "thimnam", vi: "Tiền chợ thím ghi. Đồ vải con Lài lo. Đồ trong kho ông Khiêm lo. Ngày chót mỗi tháng đem nguyên cuốn lên văn phòng hãng. Trên đó coi xong mới gởi trả.", en: "I put down the market money. Lài does the linen. Mr Khiêm does the stores. Last day of the month the whole book goes to the company office. They send it back when they've checked it." },

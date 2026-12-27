@@ -514,8 +514,8 @@ const SCRIPT = {
   ],
 
   /* ---------- P8 · that evening ---------- */
+  eveningCard: { time: { vi: "Chiều hôm đó", en: "Later that afternoon" }, place: { vi: "Văn phòng nhỏ trên phố Catinat", en: "The little office on rue Catinat" } },
   evening: [
-    { who: "narr", vi: "Chiều hôm đó, văn phòng nhỏ trên phố Catinat.", en: "That evening. The little office on rue Catinat." },
     { who: "dong", face: "thinking", vi: "Mười đồng bạc cho một con mèo. Nhưng lúc ba giờ sáng có người kêu lên rồi tắt ngấm, và quả bóng dính máu ấy, có lẽ rơi xuống từ nhà Lemaire.", en: "Ten piastres for a cat. But at three this morning, a man cried out and went silent — and the ball that probably fell from Lemaire's flat has blood on it." },
     { who: "cubi", face: "grin", enter: true, vi: "Anh thám tử! Báo chiều nè. Với có ông bồi nhà anh gửi thư, dặn đưa tận tay!", en: "Mister detective! Evening paper. And a servant from your family's house dropped off a letter — said to give it to you and nobody else!" },
     { who: "dong", face: "neutral", vi: "Đưa tờ báo đây trước.", en: "The paper first." },

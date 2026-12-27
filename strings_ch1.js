@@ -234,8 +234,8 @@ const SCRIPT1 = {
     },
   ],
   // 1.3 — the dinner, 18:00
+  dinnerCard: { time: { vi: "Trước đó, 18 giờ", en: "Earlier that evening, 6 p.m." }, place: { vi: "Phòng ăn nhà họ Đông", en: "The dining room of the Đông villa" } },
   dinner: [
-    { who: "narr", vi: "Trước đó. 18 giờ. Phòng ăn.", en: "Earlier that evening. 6 p.m. The dining room." },
     { who: "father", vi: "Ngồi đi. Ăn đã. …Khiêm, đóng cửa ra hành lang lại.", en: "Sit. Eat first. …Khiêm, close the hall door." },
     { who: "khiem", vi: "Dạ, thưa ông.", en: "Yes, sir." },
     { who: "father", face: "stern", vi: "Đông. Chuyện làm ăn…—", en: "Đông. About the business…—" },
@@ -280,19 +280,29 @@ const SCRIPT1 = {
   ],
   roomAfter: [{ who: "vasseur", vi: "Không biết. Tiện thật. Đêm nay cậu ngủ lại đây.", en: "You don't know. How convenient. You'll spend the night here." }],
   // 1.4 — front desk, next morning
+  deskCard: { time: { vi: "Sáng hôm sau", en: "The next morning" }, place: { vi: "Bàn trực, Bót Catinat", en: "The front desk, Bót Catinat" } },
   desk: [
-    { who: "narr", vi: "Sáng hôm sau. Bàn trực, Bót Catinat.", en: "The next morning. The front desk, Bót Catinat." },
     { who: "narr", give: "bail", vi: "Chú Tư nộp tiền bảo lãnh, tự tay điền cả tờ giấy — họ tên, địa chỉ, quan hệ, tài sản thế chân, số tiền viết bằng chữ, ngày 15/9 — rồi ký. Viên thư ký Bót ký xác nhận.", en: "Uncle Tư pays the bail and fills in the whole form in his own hand — name, address, relationship, the security pledged, the sum in words, the date, 15/9 — then signs. The clerk countersigns." },
     { who: "tu", face: "scowl", vi: "Cha mày với tao cãi nhau ba chục năm. Vậy chớ tao đâu để người ta treo cổ con ổng.", en: "Your father and I fought for thirty years. Doesn't mean I'll let them hang his son." },
     { who: "vasseur", to: "dong", face: "stern", vi: "Cậu vẫn là nghi phạm chính trong vụ này. Cậu chỉ được đi lại trong hai thành phố Sài Gòn và Chợ Lớn.", en: "You're still the main suspect in this case. You are not to leave Saigon or Chợ Lớn." },
-    { who: "narr", vi: "Ra tới cửa, Chú Tư dúi cho Đông một xấp giấy.", en: "At the door, Uncle Tư slips Đông a sheaf of papers." },
+    { who: "dong", to: "vasseur", vi: "Vậy là tôi còn có cơ hội tự minh oan. Xin ông cho tôi xem lại phòng làm việc của cha tôi.", en: "Then I still have a chance to clear my name. Let me see my father's study, Captain." },
+    { who: "vasseur", to: "dong", face: "stern", vi: "Phòng đó tôi đã niêm phong. Cho nghi phạm vô làm gì?", en: "That room is under my seal. Why would I let a suspect in?" },
+    { who: "dong", to: "vasseur", vi: "Ông cứ đứng ngay đó mà coi. Nếu tôi có tội, thế nào tôi cũng lộ ra. Còn nếu không, ông khỏi treo cổ lầm người.", en: "Stand there and watch me. If I did it, I'm bound to give myself away. If I didn't, you'll be spared hanging the wrong man." },
+    { who: "vasseur", to: "dong", face: "thinking", vi: "…Được. Một lần thôi. Tôi đi với cậu.", en: "…Very well. Once. And I come with you." },
+    { who: "narr", door: true, vi: "Ra tới cửa, Chú Tư dúi cho Đông một xấp giấy.", en: "At the door, Uncle Tư slips Đông a sheaf of papers." },
     { who: "tu", to: "dong", give: "autopsy", vi: "Họ cho tao một bản sao hồ sơ. Lát ra nhớ ký nhận.", en: "They let me have a copy of the file. Sign for it on your way out." },
-    { who: "dong", give: "statements", face: "thinking", vi: "(Biên bản khám nghiệm. Lời khai của cả nhà. Về biệt thự thôi.)", en: "(The autopsy report. Everyone's statements. Back to the villa.)" },
+    { who: "dong", give: "statements", face: "thinking", vi: "(Biên bản khám nghiệm. Lời khai của cả nhà.)", en: "(The autopsy report. Everyone's statements.)" },
+    { who: "tu", to: "dong", vi: "Xe tao đậu ngoài kia. Lên đi, tao chở về. Ông Vasseur ngồi băng sau.", en: "My car's outside. Get in, I'll drive you home. The captain can sit in the back." },
+  ],
+  // the drive to the villa (ch1Drive)
+  drive: [
+    { who: "vasseur", to: "dong", face: "stern", vi: "Nhớ cho kỹ. Phòng đó tôi chỉ mở một lần. Cậu bước ra là tôi niêm phong lại.", en: "Remember this. I open that room once. The moment you step out, I seal it again." },
+    { who: "dong", face: "sad", vi: "(Tối qua mình bước ra khỏi cổng nhà, không hề ngoái lại nhìn cha.)", en: "(Last night I walked out of our gate and never looked back at him.)" },
   ],
   // 1.5 — the study
   studyIntro: [
     { who: "narr", vi: "Biệt thự họ Đông. Vasseur cho xem niêm phong từ đêm qua rồi gỡ ra. Đồng hồ nằm trong hộp vật chứng ông mang theo.", en: "The Đông villa. Vasseur shows last night's seal and breaks it. He has brought the watch in its evidence box." },
-    { who: "vasseur", face: "stern", vi: "Xem đi. Tôi đứng đây. Xong tôi niêm phong lại.", en: "Look, then. I'll be standing right here. When you're done it gets sealed again." },
+    { who: "vasseur", face: "stern", vi: "Xem đi. Tôi đứng đây.", en: "Look, then. I'll be standing right here." },
     { who: "dong", face: "sad", vi: "(Phòng làm việc của cha. Cửa chính bị phá. Cửa ngách vẫn cài then.)", en: "(Father's study. The main door broken in. The side door still bolted.)" },
     { who: "dong", face: "thinking", vi: "(Nếu ông ta không chịu nhìn, thì mình nhìn. Bàn giấy, sàn nhà, cánh cửa, cửa ngách, cửa sổ.)", en: "(If he won't look, I will. The desk, the floor, the door, the side door, the window.)" },
   ],

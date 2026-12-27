@@ -161,7 +161,7 @@ const SCRIPT3 = {
     { who: "dong", to: "merchant", vi: "Ông để lại tên với số biên nhận cho tôi. Tôi sẽ lo vụ này.", en: "Leave me your name and the receipt number. I'll look into it." },
   ],
   // 3.2 — the quay at ten
-  quayIntro: [{ who: "narr", vi: "Bến Nghé, mười giờ đêm.", en: "Bến Nghé, ten at night." }],
+  quayCard: { time: { vi: "Mười giờ đêm", en: "Ten at night" }, place: { vi: "Bến Nghé", en: "The quay at Bến Nghé" } },
   bachin: [
     { who: "bachin", vi: "Đèn bến tắt hồi chín rưỡi, như mọi tối. Tối thui, chỉ còn cái đèn trên mũi ghe số 3.", en: "The quay lamps went out at half past nine, same as every night. Pitch black — only the lantern on the bow of No. 3." },
     { who: "bachin", give: "c3bachin", vi: "À, chiều nay có ông Lý bên tiệm giấy ra hỏi thằng Út hay ghé ghe nào. Chạng vạng ổng còn quay lại, mặc áo dài đen, đứng nhìn đăm đăm mấy chiếc ghe một hồi lâu. Rồi khách kéo tới đông quá. Lúc ngó lại tôi chẳng thấy ổng đâu nữa.", en: "Oh, and this afternoon Mr Lý from the paper shop came asking which barge young Út visits. At dusk he came back in a black áo dài and stood staring at the barges a good while. Then I had a rush on. I lost sight of him." },
@@ -212,8 +212,8 @@ const SCRIPT3 = {
   khSign: [{ who: "narr", vi: "Tấm bảng gắn trên bờ đá.", en: "A board fixed to the stone quay." }],
   khLoad: [{ who: "narr", vi: "Mấy bao số 3 đỏ rời khoang ghe, đong đưa trên dây cẩu rồi hạ xuống tàu Jeanne-Marie.", en: "The red-3 sacks leave the barge, swing on the crane rope and come down aboard the Jeanne-Marie." }],
   // 3.6 — the customs post
+  customsCard: { time: { vi: "Rạng sáng 18 tháng Chín", en: "Before sunrise, 18 September" }, place: { vi: "Trạm quan thuế Bến Nghé", en: "The Bến Nghé customs post" } },
   customsIn: [
-    { who: "narr", vi: "Trạm quan thuế Bến Nghé, rạng sáng 18/9.", en: "The Bến Nghé customs post, before sunrise on 18 September." },
     { who: "fabre", vi: "Cậu tới thật. Giấy tờ đây, cậu cứ coi.", en: "So you came. Here are the papers. Go through them." },
   ],
   duty: [{ who: "narr", vi: "Sổ trực của trạm, mục đêm 17/9.", en: "The station's duty book, the entry for the night of the 17th." }],
@@ -253,8 +253,8 @@ const SCRIPT3 = {
   badTitle: { vi: "Đèn bến tắt", en: "The Quay Lamps Go Out" },
   badLine: { vi: "Ba ngày sau, một người chèo đò vớt được cuốn sổ tay. Trang nào mực cũng nhoè hết.", en: "Three days later a boatman fished out a notebook. The ink had run on every page." },
   // 3.8 — the hospital
+  hospitalCard: { time: { vi: "Sáng 18 tháng Chín", en: "The morning of 18 September" }, place: { vi: "Nhà thương Chợ Rẫy", en: "Chợ Rẫy hospital" } },
   hospital: [
-    { who: "narr", vi: "Nhà thương Chợ Rẫy, sáng 18/9.", en: "Chợ Rẫy hospital, the morning of 18 September." },
     { who: "nurse", vi: "Cậu ấy sẽ qua khỏi. Nhưng tôi chưa nói được chừng nào cậu ấy tỉnh.", en: "He'll live. But I can't tell you when he'll wake." },
   ],
   hospitalLast: [

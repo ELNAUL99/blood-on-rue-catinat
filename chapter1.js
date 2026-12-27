@@ -284,6 +284,7 @@ function pressThrough(statements, title) {
 
 // 1.3 — flashback, 18:00: the dinner. Sepia. The player picks what Đông brings up first; the talk covers both and he walks out.
 async function ch1Dinner() {
+  const card = timeCard(SCRIPT1.dinnerCard);
   setBg(CH1_ART.dining);
   $("#bg").style.filter = "sepia(.45) brightness(.92)";
   // The portrait goes on the right: on the left it would cover Khiêm in the doorway.
@@ -302,7 +303,7 @@ async function ch1Dinner() {
   const cast = [khiem, lai, father, dong, table];
   [khiem, lai, dong].forEach(tint);
   [father, table].forEach((p) => (p.style.filter = $("#bg").style.filter)); // lit exactly like the room
-  await wait(600);
+  await card;
   await say(SCRIPT1.dinner);
   await say((await opening(SCRIPT1.dinnerOpenings)) === 0 ? SCRIPT1.dinnerLemaire : SCRIPT1.dinnerDetective);
   // Đông stands up: the argument as a full picture, the cane on the veranda behind them (script 1.3).
@@ -374,6 +375,8 @@ const deskNotices = () => letters($("#world"), (L) => NOTICES.map(([x, y, size, 
 
 // 1.4 — the front desk, next morning: Uncle Tư pays the bail and slips Đông the file.
 async function ch1Desk() {
+  const card = timeCard(SCRIPT1.deskCard);
+  packFor("car");
   setBg(CH1_ART.desk);
   deskNotices();
   $("#btn-case").hidden = false;
@@ -383,14 +386,14 @@ async function ch1Desk() {
   const vasseur = ch1Actor("vasseur", 1450, { baseY: 1030, pose: "behind" });
   // "At the door, Uncle Tư slips Đông the file": the two have left the captain at the counter.
   state.lineHook = (line) => {
-    if (line !== SCRIPT1.desk[4]) return;
+    if (!line.door) return;
     [tu, dong, vasseur].forEach((a) => a.remove());
     ch1Actor("tu", 400, { baseY: 1040, flip: true, pose: "papers" });
     ch1Actor("dong", 640, { baseY: 1045, pose: "pockets" });
   };
-  await wait(600);
+  await card;
   await say(SCRIPT1.desk);
-  fadeTo(ch1Study);
+  fadeTo(ch1Drive);
 }
 
 /* ---------------- 1.5: the study ---------------- */
